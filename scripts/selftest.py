@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""包自检 / 安装校验（v3.8 新增）
+
+只读、离线、纯标准库。回答一个问题：**这份安装是不是完整的、可用的、没被改坏的。**
+
+和 check_env.py 的分工：
+  - check_env.py 看「机器」（ffmpeg / auto-editor / Whisper / HyperFrames 在不在）
+  - selftest.py  看「包」（文件齐不齐、脚本能不能编译、模板过不过门禁、文档引用有没有断）
+
+用法：
+  python3 scripts/selftest.py            # 人类可读
+  python3 scripts/selftest.py --json     # 机器可读，fail 退出码 1
+  python3 scripts/selftest.py --require-ready   # 额外要求 check_env 为 ready
+  python3 scripts/selftest.py --skip-env        # 只校验包本身，不碰环境（换机前可跑）
+
+退出码：0 通过 / 1 失败
+"""
+import argparse
+import json
+import os
+import py_compile
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(SKILL_DIR, "scripts")
+REFS = os.path.join(SKILL_DIR, "references")
+TEMPLATES = os.path.join(REFS, "templates", "broll")
+
+REQUIRED_FILES = [
+    "SKILL.md",
+    "VERSION",
+    "CHANGELOG.md",
+    "scripts/check_env.py",
+    "scripts/preflight_composition.py",
+    "scripts/qc_gate.py",
+    "scripts/transcribe_local.py",
+    "scripts/setup_model.py",
+    "scripts/probe_segments.py",
+    "scripts/render_edl_template.py",
+    "scripts/build_srt_template.py",
+    "scripts/selftest.py",
+    "references/environment.md",
+    "references/pipeline-stage-a.md",
+    "references/pipeline-stage-b.md",
+    "references/stage-b-rendering.md",
+    "references/broll-variety.md",
+    "references/director-patterns.md",
+    "references/cost-control.md",
+    "references/pitfalls.md",
+    "references/troubleshooting.md",
+    "references/upgrade-options.md",
+    "references/templates/broll/shot1.html",
+    "references/templates/broll/shot8.html",
+    "references/templates/broll/shot9.html",
+    "references/templates/broll/shot10.html",
+]
+
+TEMPLATE_FILES = ["shot1.html", "shot2.html", "shot3.html", "shot4.html",
+                  "shot5.html", "shot6.html", "shot7.html", "shot8.html",
+                  "shot9.html", "shot10.html", "decision.html"]
+
+
+def _result(name, ok, detail, error=None):
+    return {"check": name, "ok": bool(ok), "detail": detail, "error": error}
+
+
+def check_files():
+    missing = [p for p in REQUIRED_FILES if not os.path.isfile(os.path.join(SKILL_DIR, p))]
+    empty = [p for p in REQUIRED_FILES
+             if os.path.isfile(os.path.join(SKILL_DIR, p))
+             and os.path.getsize(os.path.join(SKILL_DIR, p)) == 0]
+    problems = ["缺失: " + p for p in missing] + ["空文件: " + p for p in empty]
+    n = len(REQUIRED_FILES) - len(missing) - len(empty)
+    return _result("files", not problems,
+                   "{}/{} 必需文件在位".format(n, len(REQUIRED_FILES)),
+                   "; ".join(problems) if problems else None)
+
+
+def check_frontmatter():
+    path = os.path.join(SKILL_DIR, "SKILL.md")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    if not text.startswith("---"):
+        return _result("frontmatter", False, "SKILL.md 缺少 YAML frontmatter", "首行必须是 ---")
+    end = text.find("\n---", 3)
+    if end < 0:
+        return _result("frontmatter", False, "frontmatter 未闭合", "找不到结束的 ---")
+    block = text[3:end]
+    name = re.search(r"^name:\s*(\S+)", block, re.M)
+    desc = re.search(r"^description:\s*(.+)$", block, re.M)
+    problems = []
+    if not name or name.group(1) != "talking-head-video-pipeline":
+        problems.append("name 必须是 talking-head-video-pipeline")
+    if not desc or len(desc.group(1)) < 80:
+        problems.append("description 缺失或过短（<80 字）")
+    return _result("frontmatter", not problems,
+                   "name/description 合法 (description {} 字)".format(
+                       len(desc.group(1)) if desc else 0),
+                   "; ".join(problems) if problems else None)
+
+
+def check_version():
+    vpath = os.path.join(SKILL_DIR, "VERSION")
+    if not os.path.isfile(vpath):
+        return _result("version", False, "VERSION 缺失", "补 VERSION 文件")
+    ver = open(vpath, encoding="utf-8").read().strip()
+    with open(os.path.join(SKILL_DIR, "SKILL.md"), encoding="utf-8") as fh:
+        head = fh.read()
+    match = ver.split(".")[:2]
+    tag = "v{}.{}".format(match[0], match[1]) if len(match) == 2 else ver
+    ok = tag in head
+    return _result("version", ok, "VERSION={} / SKILL.md 标记 {}".format(ver, tag),
+                   None if ok else "VERSION 与 SKILL.md 标题版本不一致")
+
+
+def check_compile():
+    bad = []
+    for fname in sorted(os.listdir(SCRIPTS)):
+        if not fname.endswith(".py"):
+            continue
+        src = os.path.join(SCRIPTS, fname)
+        try:
+            py_compile.compile(src, cfile=os.path.join(tempfile.gettempdir(),
+                                                       "selftest_" + fname + "c"),
+                               doraise=True)
+        except py_compile.PyCompileError as exc:
+            bad.append("{}: {}".format(fname, str(exc).splitlines()[-1][:120]))
+    return _result("compile", not bad,
+                   "{} 个脚本全部可编译".format(
+                       len([f for f in os.listdir(SCRIPTS) if f.endswith(".py")])),
+                   "; ".join(bad) if bad else None)
+
+
+def check_doc_links():
+    """SKILL.md / references 里点名的相对路径必须真实存在，防止改写后引用漂移。"""
+    pattern = re.compile(r"(references/[A-Za-z0-9_\-./]+\.(?:md|html)|scripts/[A-Za-z0-9_\-]+\.py)")
+    broken = set()
+    docs = [os.path.join(SKILL_DIR, "SKILL.md")]
+    docs += [os.path.join(REFS, f) for f in os.listdir(REFS) if f.endswith(".md")]
+    for doc in docs:
+        with open(doc, encoding="utf-8") as fh:
+            body = fh.read()
+        for rel in pattern.findall(body):
+            if ".." in rel:  # 形如 shot1..5.html 的简写范围，不是真实路径
+                continue
+            target = os.path.join(SKILL_DIR, rel)
+            if rel.endswith("/"):
+                continue
+            if not os.path.exists(target):
+                broken.add("{} → {}".format(os.path.basename(doc), rel))
+    return _result("doc_links", not broken,
+                   "文档交叉引用无断链" if not broken else "{} 处断链".format(len(broken)),
+                   "; ".join(sorted(broken)) if broken else None)
+
+
+def check_templates():
+    """每个模板单独放进空项目目录跑一次渲染前门禁，必须 0 error。"""
+    preflight = os.path.join(SCRIPTS, "preflight_composition.py")
+    bad, tested = [], 0
+    for fname in TEMPLATE_FILES:
+        src = os.path.join(TEMPLATES, fname)
+        if not os.path.isfile(src):
+            bad.append(fname + ": 缺失")
+            continue
+        tmp = tempfile.mkdtemp(prefix="selftest_tpl_")
+        try:
+            shutil.copyfile(src, os.path.join(tmp, "index.html"))
+            proc = subprocess.run(
+                [sys.executable, preflight, "--dir", tmp, "--mode", "preview", "--json"],
+                capture_output=True, text=True)
+            payload = proc.stdout.strip()
+            try:
+                data = json.loads(payload)
+            except json.JSONDecodeError:
+                bad.append("{}: 门禁输出非 JSON（{}）".format(fname, proc.stderr.strip()[:80]))
+                continue
+            tested += 1
+            errors = [f for f in data.get("findings", []) if f.get("severity") == "error"]
+            if data.get("status") != "pass" or errors:
+                bad.append("{}: {} 个 error（{}）".format(
+                    fname, len(errors), errors[0]["rule"] if errors else data.get("status")))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return _result("templates", not bad,
+                   "{}/{} 模板通过渲染前门禁".format(tested, len(TEMPLATE_FILES)),
+                   "; ".join(bad) if bad else None)
+
+
+def check_env(require_ready):
+    proc = subprocess.run([sys.executable, os.path.join(SCRIPTS, "check_env.py"), "--json"],
+                          capture_output=True, text=True)
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return _result("env", False, "check_env.py 输出异常",
+                       proc.stderr.strip()[:200] or "非 JSON 输出"), {}
+    status = data.get("status")
+    detail = "status={} · 阶段A={} · 阶段B={}".format(
+        status, data.get("stage_a"), data.get("stage_b"))
+    problems = []
+    if require_ready and status != "ready":
+        problems.append("要求 ready，实际 {}".format(status))
+        problems.extend(data.get("missing_stage_a", []))
+        problems.extend(data.get("missing_stage_b", []))
+    if data.get("broken_skill_links"):
+        problems.append("断链技能 {} 个".format(len(data["broken_skill_links"])))
+    return _result("env", not problems, detail,
+                   "; ".join(problems) if problems else None), data
+
+
+def main():
+    ap = argparse.ArgumentParser(description="口播流水线 Skill 包自检")
+    ap.add_argument("--json", action="store_true", help="输出 JSON")
+    ap.add_argument("--require-ready", action="store_true", help="环境必须为 ready 才算通过")
+    ap.add_argument("--skip-env", action="store_true", help="跳过环境检查（只验包）")
+    args = ap.parse_args()
+
+    checks = [check_files(), check_frontmatter(), check_version(),
+              check_compile(), check_doc_links(), check_templates()]
+    env_report = {}
+    if not args.skip_env:
+        env_check, env_report = check_env(args.require_ready)
+        checks.append(env_check)
+
+    failed = [c for c in checks if not c["ok"]]
+    payload = {
+        "skill_dir": SKILL_DIR,
+        "version": open(os.path.join(SKILL_DIR, "VERSION"), encoding="utf-8").read().strip()
+        if os.path.isfile(os.path.join(SKILL_DIR, "VERSION")) else "unknown",
+        "status": "fail" if failed else "pass",
+        "checks": checks,
+        "env_status": env_report.get("status"),
+        "env_exports": env_report.get("env_exports", []),
+        "commands": env_report.get("commands", {}),
+    }
+
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print("口播视频流水线 · 包自检  v{}".format(payload["version"]))
+        print("目录: {}".format(SKILL_DIR))
+        print("-" * 68)
+        for c in checks:
+            print("{:<4} {:<12} {}".format("OK  " if c["ok"] else "FAIL", c["check"], c["detail"]))
+            if c["error"]:
+                print("     └─ {}".format(c["error"]))
+        print("-" * 68)
+        print("结论: {}".format("通过，可以直接开工" if not failed else
+                              "失败 {} 项，先修再开工".format(len(failed))))
+        if payload.get("env_exports") and not failed:
+            print("\n渲染前（阶段 B）先执行：")
+            for line in payload["env_exports"]:
+                print("  " + line)
+    return 0 if not failed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

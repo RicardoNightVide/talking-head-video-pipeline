@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=540, height=960" />
+    <title>试看片 · 片尾 3.5s · 素材与规格决策页</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-400.woff2") format("woff2");
+        font-weight: 400; font-display: block;
+      }
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-700.woff2") format("woff2");
+        font-weight: 700; font-display: block;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 540px; height: 960px; overflow: hidden; background: #eef4fc;
+        font-family: "NotoSC", sans-serif;
+      }
+      #root { position: relative; width: 540px; height: 960px; overflow: hidden; }
+      .vp-fullbg {
+        position: absolute; inset: 0;
+        background: linear-gradient(158deg, #eef4fc 0%, #dbe8f8 62%, #cfe0f4 100%);
+        opacity: 0;
+      }
+      .vp-title {
+        position: absolute; top: 5.5%; left: 7%;
+        font-size: 32px; font-weight: 700; color: #102a4c; letter-spacing: 1px;
+      }
+      .vp-sub {
+        position: absolute; top: 11.5%; left: 7%;
+        font-size: 16px; color: #003b7d; letter-spacing: 0.5px;
+      }
+      .vp-rule {
+        position: absolute; top: 16.5%; left: 7%; width: 86%; height: 2px;
+        background: linear-gradient(90deg, #004da2 0%, rgba(0,77,162,0.12) 100%);
+      }
+      .vp-row {
+        position: absolute; left: 7%; width: 86%; height: 8.2%;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.80);
+        border: 1px solid rgba(0, 77, 162, 0.18);
+        box-shadow: 0 8px 22px rgba(0, 59, 125, 0.16);
+        display: flex; align-items: center; gap: 14px; padding: 0 16px;
+      }
+      .vp-r1 { top: 18.5%; } .vp-r2 { top: 27.5%; } .vp-r3 { top: 36.5%; }
+      .vp-r4 { top: 45.5%; } .vp-r5 { top: 54.5%; } .vp-r6 { top: 63.5%; }
+      .vp-num {
+        width: 36px; height: 36px; border-radius: 50%; flex: 0 0 auto;
+        background: #eef4fc; color: #003b7d; border: 2px solid #004da2;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 15px; font-weight: 700;
+      }
+      .vp-row-text { font-size: 17px; font-weight: 700; color: #102a4c; line-height: 1.3; }
+      .vp-foot {
+        position: absolute; top: 73.5%; left: 7%; width: 86%;
+        font-size: 15px; color: #003b7d; line-height: 1.5;
+      }
+      /* 底部 y78–100% 留空保持一致 */
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="decision" data-start="0" data-width="540" data-height="960" data-duration="3.5" data-fps="15">
+      <audio id="vp-audio" src="assets/silence.m4a" data-start="0" data-duration="3.5" data-track-index="10" data-volume="1"></audio>
+
+      <div id="vp-bg" class="clip vp-fullbg" data-start="0" data-duration="3.5" data-track-index="1"></div>
+      <div id="vp-t" class="clip vp-title" data-start="0.20" data-duration="3.30" data-track-index="2">素材与规格 · 待确认</div>
+      <div id="vp-s" class="clip vp-sub" data-start="0.35" data-duration="3.15" data-track-index="3">试看片为 draft 540×960 / 15fps，非最终清晰度</div>
+      <div id="vp-rule" class="clip vp-rule" data-start="0.45" data-duration="3.05" data-track-index="4"></div>
+
+      <div id="vp-r1" class="clip vp-row vp-r1" data-start="0.60" data-duration="2.90" data-track-index="5">
+        <div class="vp-num">01</div><div class="vp-row-text">公司标准色 #004da2 及蓝色阶是否确认</div>
+      </div>
+      <div id="vp-r2" class="clip vp-row vp-r2" data-start="0.75" data-duration="2.75" data-track-index="6">
+        <div class="vp-num">02</div><div class="vp-row-text">海报 / 证书 / 产品图是否入画、授权状态</div>
+      </div>
+      <div id="vp-r3" class="clip vp-row vp-r3" data-start="0.90" data-duration="2.60" data-track-index="7">
+        <div class="vp-num">03</div><div class="vp-row-text">字幕样式与底部安全区是否认可</div>
+      </div>
+      <div id="vp-r4" class="clip vp-row vp-r4" data-start="1.05" data-duration="2.45" data-track-index="8">
+        <div class="vp-num">04</div><div class="vp-row-text">未出样段是否补齐、final 档位</div>
+      </div>
+      <div id="vp-r5" class="clip vp-row vp-r5" data-start="1.20" data-duration="2.30" data-track-index="9">
+        <div class="vp-num">05</div><div class="vp-row-text">玻璃拟态 + 深蓝长投影手感是否认可</div>
+      </div>
+      <div id="vp-r6" class="clip vp-row vp-r6" data-start="1.35" data-duration="2.15" data-track-index="11">
+        <div class="vp-num">06</div><div class="vp-row-text">共享物件是否贯穿全片</div>
+      </div>
+      <div id="vp-foot" class="clip vp-foot" data-start="1.55" data-duration="1.95" data-track-index="12">
+        请一次性确认以上事项；确认后先出完整时间轴成片，再进 final 高清。
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#vp-bg", { opacity: 1, duration: 0.18, ease: "none" }, 0);
+      tl.fromTo("#vp-t",    { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.20);
+      tl.fromTo("#vp-s",    { y: -10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.40, ease: "power3.out" }, 0.35);
+      tl.fromTo("#vp-rule", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.45, ease: "power2.out", transformOrigin: "left center" }, 0.45);
+      const rows = ["#vp-r1","#vp-r2","#vp-r3","#vp-r4","#vp-r5","#vp-r6"];
+      rows.forEach(function (sel, i) {
+        tl.fromTo(sel, { x: 20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.40, ease: "power2.out" }, 0.60 + i * 0.15);
+      });
+      tl.fromTo("#vp-foot", { opacity: 0 }, { opacity: 1, duration: 0.40, ease: "power2.out" }, 1.55);
+      window.__timelines["decision"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+# talking-head-video-pipeline
+
+豆包工作台内运行的口播视频后期流水线 Skill：两步剪辑（auto-editor 静音粗剪 + 本地 Whisper 转写精修去口误重复）→ 配套 SRT / 逐字稿导出 → HyperFrames 动效包装与 B-roll 成片。
+
+已在真实口播片上全链路实测跑通：内置三档成本开关（经济档 / 标准档 / 极简档）、渲染前静态门禁、渲染后一次性质检、样式多样性与概念图解硬规则、镜头调度与素材承接规范。当前版本 `3.9.1`（见 `VERSION` / `CHANGELOG.md`）。
+
+## 目录结构
+
+```
+talking-head-video-pipeline/
+├── SKILL.md                       # 流水线主文档：偏好、门禁、档位、阶段 A/B 路由与常见坑
+├── VERSION                        # 当前版本号
+├── CHANGELOG.md                   # 逐版变更记录
+├── references/
+│   ├── pipeline-stage-a.md        # 阶段 A：两步剪辑完整 SOP 与复核清单
+│   ├── pipeline-stage-b.md        # 阶段 B：镜头规划、relay、技术契约与质检
+│   ├── stage-b-rendering.md       # HyperFrames 确定性渲染路径、命令、实测坑表
+│   ├── director-patterns.md       # 段落调度、导演表契约、素材演进链、镜头语法与转场
+│   ├── broll-variety.md           # 样式多样性硬规则、概念图解、结尾节奏、停顿剪辑
+│   ├── cost-control.md            # 三档开关、实测积分基线、零风险优化优先级
+│   ├── environment.md             # 本机环境路径、安装记录、跨平台差异
+│   ├── pitfalls.md                # 环境事实与平台坑
+│   ├── troubleshooting.md         # 按现象索引的故障速查（含已验证无效修法）
+│   ├── upgrade-options.md         # 可选外部转写/对齐工具升级方案
+│   └── templates/broll/            # 11 个 composition 模板，分属 6 种骨架家族
+└── scripts/
+    ├── check_env.py               # 环境自检：依赖路径与 ready/degraded/blocked 路由
+    ├── selftest.py                # 包自检：文件/版本/编译/文档引用/模板门禁
+    ├── install.sh                 # 一键安装升级（zip 或目录，自动备份旧版）
+    ├── preflight_composition.py   # 渲染前静态门禁（12 类断言 + 时间轴连续性）
+    ├── qc_gate.py                 # 成片一次性质检：规格/解码/黑段/静音/响度/时长对齐
+    ├── transcribe_local.py        # 本地 Whisper 转写（内置 PyAV 兼容补丁）
+    ├── setup_model.py             # 串行下载 faster-whisper 模型
+    ├── probe_segments.py          # VAD 分段，解决长静音处词级时间戳失真
+    ├── render_edl_template.py     # 保守 EDL 渲染参考实现（分段重编码 + 淡变 + 响度归一）
+    └── build_srt_template.py      # 字符级对齐生成 SRT / 逐字稿 / 时间码 md
+```
+
+## 安装
+
+把整个目录放到本机 Skill 搜索路径之一：
+
+- `~/.workbuddy/skills/talking-head-video-pipeline/`
+- 或 `~/Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace/.skills/talking-head-video-pipeline/`
+
+装完先跑包自检：
+
+```bash
+python3 scripts/selftest.py --skip-env
+```
+
+依赖外部组件（不在本仓库内，由工作台或本机 venv 提供）：`ffmpeg` / `ffprobe`、`auto-editor`、faster-whisper 模型、HyperFrames（erduo-broll-loop-engineering 及 `broll-*` stage）、Chrome 浏览器。
+
+## 运行环境要点
+
+- Python 脚本用独立 venv 解释器运行；系统 Python 版本过新时部分依赖可能装不上。
+- 转写必须走 `transcribe_local.py`；定剪辑切点用 `probe_segments.py` 的 VAD 分段，不用词级时间戳。
+- 凭据、token、本机真实学生 / 个案信息一律不进仓库、不进脚本、不进稿件。
+- 原片画面零滤镜零压暗；公司标准色 `#004da2` 及蓝色阶只作用于生成的叠加层；成片内嵌口播字幕；不放二维码（含占位框 / 假码）。
+
+## 迭代约定
+
+- 每次按指令改完：本地改稿 → 自检脚本与文档一致 → commit → push 到 `main`。
+- 参考文件与脚本的口径变更，同步更新 `SKILL.md` 路由、目录结构与本 README。
+- 版本号改动时：`VERSION`、`SKILL.md` 标题、`CHANGELOG.md` 三处一起更新，`selftest.py` 会校验一致性。
+- 不在仓库内提交任何凭据、token、真实个案信息；样片成片、关键帧截图与打包 zip 不进本仓库。

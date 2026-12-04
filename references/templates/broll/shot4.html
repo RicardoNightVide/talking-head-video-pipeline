@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=540, height=960" />
+    <title>试看片 · 镜头 3 · 人物退出全屏（信息密集）</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-400.woff2") format("woff2");
+        font-weight: 400; font-display: block;
+      }
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-700.woff2") format("woff2");
+        font-weight: 700; font-display: block;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 540px; height: 960px; overflow: hidden; background: #eef4fc;
+        font-family: "NotoSC", sans-serif;
+      }
+      #root { position: relative; width: 540px; height: 960px; overflow: hidden; }
+      /* 全屏信息底板：明亮浅蓝白，不用黑底。首帧 opacity:0 作 lint 静态豁免 */
+      .vp-fullbg {
+        position: absolute; inset: 0;
+        background: linear-gradient(158deg, #eef4fc 0%, #dbe8f8 62%, #cfe0f4 100%);
+        opacity: 0;
+      }
+      .vp-fullbg-deco {
+        position: absolute; inset: 0;
+        background:
+          radial-gradient(circle at 88% 8%, rgba(0,77,162,0.10) 0%, rgba(0,77,162,0) 34%),
+          radial-gradient(circle at 8% 62%, rgba(43,116,201,0.09) 0%, rgba(43,116,201,0) 30%);
+      }
+      .vp-title {
+        position: absolute; top: 6.5%; left: 8%;
+        font-size: 35px; font-weight: 700; color: #102a4c; letter-spacing: 1px;
+      }
+      .vp-subtitle {
+        position: absolute; top: 12.5%; left: 8%;
+        font-size: 19px; font-weight: 400; color: #003b7d; letter-spacing: 1px;
+      }
+      .vp-rule {
+        position: absolute; top: 17.5%; left: 8%; width: 84%; height: 2px;
+        background: linear-gradient(90deg, #004da2 0%, rgba(0,77,162,0.12) 100%);
+      }
+      .vp-card {
+        position: absolute; top: 20.5%; width: 40%; height: 20%;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(0, 77, 162, 0.20);
+        box-shadow: 0 18px 40px rgba(0, 59, 125, 0.22), inset 0 1px 0 rgba(255,255,255,0.8);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        padding: 18px 16px;
+      }
+      .vp-card-left { left: 7%; }
+      .vp-card-right { right: 7%; }
+      .vp-card-badge {
+        display: inline-block; padding: 4px 12px; border-radius: 999px;
+        background: #004da2; color: #ffffff; font-size: 14px; font-weight: 700; letter-spacing: 1px;
+      }
+      .vp-card-title { margin-top: 14px; font-size: 25px; font-weight: 700; color: #102a4c; }
+      .vp-card-desc { margin-top: 8px; font-size: 16px; color: #003b7d; line-height: 1.45; }
+      .vp-flow {
+        position: absolute; top: 44%; left: 7%; width: 86%; height: 13%;
+        border-radius: 18px;
+        background: rgba(238, 244, 252, 0.88);
+        border: 1px solid rgba(0, 77, 162, 0.20);
+        box-shadow: 0 14px 34px rgba(0, 59, 125, 0.20);
+        display: flex; align-items: center; justify-content: space-around;
+        padding: 0 12px;
+      }
+      .vp-flow-item { font-size: 17px; font-weight: 700; color: #003b7d; }
+      .vp-flow-arrow { font-size: 20px; font-weight: 700; color: #2b74c9; }
+      .vp-gap {
+        position: absolute; top: 60%; left: 7%; width: 86%; height: 13%;
+        border-radius: 18px;
+        background: #004da2;
+        box-shadow: 0 16px 38px rgba(0, 59, 125, 0.38);
+        display: flex; align-items: center; justify-content: center; gap: 14px;
+      }
+      .vp-gap-ring {
+        width: 34px; height: 34px; border-radius: 50%;
+        border: 5px solid rgba(255,255,255,0.92);
+        border-right-color: rgba(255,255,255,0.24);
+      }
+      .vp-gap-text { font-size: 22px; font-weight: 700; color: #ffffff; letter-spacing: 1px; }
+      .vp-switch {
+        position: absolute; top: 4.8%; right: 6.5%;
+        width: 92px; height: 92px; border-radius: 50%;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(0, 77, 162, 0.26);
+        box-shadow: 0 14px 36px rgba(0, 59, 125, 0.34), inset 0 1px 0 rgba(255,255,255,0.7);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
+      .vp-switch-dot {
+        width: 26px; height: 26px; border-radius: 50%; background: #004da2;
+        box-shadow: 0 0 0 5px rgba(0, 77, 162, 0.14), 0 6px 14px rgba(0, 59, 125, 0.45);
+      }
+      .vp-switch-label { margin-top: 7px; font-size: 14px; font-weight: 700; color: #003b7d; letter-spacing: 1px; }
+      /* 底部 y78–100% 为口播字幕安全区，字幕是唯一占用元素 */
+          /* 口播字幕：底部字幕安全区，白字 + 公司蓝半透明底板
+         实测坑：HyperFrames 渲染层在底部约 9% 处有裁切/覆盖，
+         bottom 必须 >= 11%，否则字幕条会被拦腰截断、白字只剩上半截 */
+      .vp-caption {
+        position: absolute !important; left: 4% !important; right: 4% !important; bottom: 11% !important;
+        height: 60px !important; min-height: 60px !important;
+        display: block !important; overflow: visible !important; z-index: 9999 !important;
+        padding: 0 16px !important; line-height: 60px !important; border-radius: 14px !important;
+        background: rgba(0, 41, 86, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 10px 26px rgba(0, 25, 60, 0.35);
+        color: #ffffff;
+        font-size: 24px; font-weight: 700;
+        letter-spacing: 0.5px; text-align: center; white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="shot3" data-start="0" data-width="540" data-height="960" data-duration="7.96" data-fps="15">
+      <audio id="vp-audio" src="assets/s3.m4a" data-start="0" data-duration="7.96" data-track-index="10" data-volume="1"></audio>
+
+      <div id="vp-bg3" class="clip vp-fullbg" data-start="0" data-duration="7.96" data-track-index="1">
+        <div class="vp-fullbg-deco"></div>
+      </div>
+
+      <div id="vp-title3" class="clip vp-title" data-start="0.25" data-duration="7.71" data-track-index="2">为什么这样是科学的？</div>
+      <div id="vp-sub3" class="clip vp-subtitle" data-start="0.55" data-duration="7.41" data-track-index="3">提取练习 · 教授他人</div>
+      <div id="vp-rule3" class="clip vp-rule" data-start="0.75" data-duration="7.21" data-track-index="4"></div>
+
+      <div id="vp-card1" class="clip vp-card vp-card-left" data-start="1.10" data-duration="6.86" data-track-index="5">
+        <div class="vp-card-badge">方法一</div>
+        <div class="vp-card-title">主动回忆</div>
+        <div class="vp-card-desc">合上书，闭眼回想今天学了什么</div>
+      </div>
+      <div id="vp-card2" class="clip vp-card vp-card-right" data-start="1.75" data-duration="6.21" data-track-index="6">
+        <div class="vp-card-badge">方法二</div>
+        <div class="vp-card-title">费曼技巧</div>
+        <div class="vp-card-desc">当小老师，用大白话讲给你听</div>
+      </div>
+
+      <div id="vp-flow3" class="clip vp-flow" data-start="2.80" data-duration="5.16" data-track-index="7">
+        <div class="vp-flow-item">提取练习</div>
+        <div class="vp-flow-arrow">›</div>
+        <div class="vp-flow-item">强化记忆</div>
+        <div class="vp-flow-arrow">›</div>
+        <div class="vp-flow-item">讲得出来</div>
+      </div>
+
+      <div id="vp-gap3" class="clip vp-gap" data-start="4.30" data-duration="3.66" data-track-index="8">
+        <div class="vp-gap-ring"></div>
+        <div class="vp-gap-text">发现自己的知识漏洞</div>
+      </div>
+
+      <div id="vp-switch3" class="clip vp-switch" data-start="0.35" data-duration="7.61" data-track-index="9">
+        <div class="vp-switch-dot"></div><div class="vp-switch-label">04 / 05</div>
+      </div>
+
+      <div id="vp-cap-s3-1" class="clip vp-caption" data-start="0.0" data-duration="1.64" data-track-index="20">为什么这样是科学的</div>
+      <div id="vp-cap-s3-2" class="clip vp-caption" data-start="1.64" data-duration="2.76" data-track-index="21">因为提取练习能强化记忆神经</div>
+      <div id="vp-cap-s3-3" class="clip vp-caption" data-start="4.4" data-duration="3.56" data-track-index="22">教授他人能逼他发现自己的知识漏洞</div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      // 全屏底板淡入严格 ≤0.18s，避免"白雾人像"开场
+      tl.to("#vp-bg3", { opacity: 1, duration: 0.18, ease: "none" }, 0);
+      tl.fromTo("#vp-title3", { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.25);
+      tl.fromTo("#vp-sub3",   { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.55);
+      tl.fromTo("#vp-rule3",  { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.6, ease: "power2.out", transformOrigin: "left center" }, 0.75);
+      tl.fromTo("#vp-card1",  { y: 26, scale: 0.94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" }, 1.10);
+      tl.fromTo("#vp-card2",  { y: 26, scale: 0.94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" }, 1.75);
+      tl.fromTo("#vp-flow3",  { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power2.out" }, 2.80);
+      tl.fromTo("#vp-gap3",   { y: 20, scale: 0.94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.55, ease: "power3.out" }, 4.30);
+      tl.fromTo("#vp-switch3",{ scale: 0.62, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)" }, 0.35);
+      // 停稳后整体退场
+      tl.to(["#vp-title3","#vp-sub3","#vp-rule3","#vp-card1","#vp-card2","#vp-flow3","#vp-gap3","#vp-switch3"],
+        { opacity: 0, duration: 0.35, ease: "power2.in" }, 7.50);
+      window.__timelines["shot3"] = tl;
+    </script>
+  </body>
+</html>

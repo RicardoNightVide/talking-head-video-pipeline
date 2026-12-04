@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=540, height=960" />
+    <title>模板 · 镜头 9 · 主持人 + 浮动证据窗（挂墙 / PIP 回归骨架）</title>
+    <!--
+      v3.9 新增异构骨架 ③：主持人 + 浮动证据窗
+      承接自参考仓库的"主持人是地面、证据挂墙不盖人"语法。
+      适用：补充说明、旁证、引用、原文要点；原画全幅保留，证据以玻璃卡/小窗浮在身侧。
+      与 shot1–5 的差异：无竖轴刻度；信息主体是浮动证据卡 + 来源小窗，主持人始终可见。
+      使用方法：改 data-duration / data-media-start / 音频文件名 / 文案与 cue 时间，
+      然后**必跑 preflight_composition.py 门禁**再渲染。
+    -->
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-400.woff2") format("woff2");
+        font-weight: 400; font-display: block;
+      }
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-700.woff2") format("woff2");
+        font-weight: 700; font-display: block;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 540px; height: 960px; overflow: hidden; background: #eef4fc;
+        font-family: "NotoSC", sans-serif;
+      }
+      #root { position: relative; width: 540px; height: 960px; overflow: hidden; }
+      #vp-base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+      .vp-topic {
+        position: absolute; top: 5.2%; left: 7%;
+        padding: 12px 22px; border-radius: 999px;
+        background: rgba(238, 244, 252, 0.86);
+        border: 1px solid rgba(0, 77, 162, 0.28);
+        box-shadow: 0 12px 34px rgba(0, 59, 125, 0.30), inset 0 1px 0 rgba(255,255,255,0.65);
+        color: #003b7d; font-size: 23px; font-weight: 700; letter-spacing: 1px;
+        white-space: nowrap;
+      }
+
+      /* 浮动证据卡：浮在主持人身侧，不盖满屏 */
+      .vp-evidence {
+        position: absolute; left: 24px; top: 262px; width: 312px; height: 332px;
+        border-radius: 22px; padding: 24px 20px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(0, 77, 162, 0.24);
+        box-shadow: 0 18px 44px rgba(0, 59, 125, 0.26), inset 0 1px 0 rgba(255,255,255,0.7);
+        display: flex; flex-direction: column;
+      }
+      .vp-evidence-label {
+        align-self: flex-start; padding: 6px 14px; border-radius: 999px;
+        background: rgba(0, 77, 162, 0.10); color: #004da2;
+        font-size: 16px; font-weight: 700; letter-spacing: 1.5px;
+      }
+      .vp-evidence-head { margin-top: 14px; font-size: 28px; font-weight: 700; line-height: 1.3; color: #003b7d; }
+      .vp-evidence-desc { margin-top: 12px; font-size: 18px; font-weight: 400; line-height: 1.55; color: #102a4c; }
+      .vp-evidence-foot {
+        margin-top: auto; padding-top: 12px; border-top: 1px dashed rgba(0, 77, 162, 0.35);
+        font-size: 16px; font-weight: 700; letter-spacing: 1px; color: #004da2;
+      }
+
+      /* 来源小窗：同一份素材的缩略形态，承接下一镜推满 */
+      .vp-source {
+        position: absolute; right: 24px; top: 262px; width: 164px; height: 164px;
+        border-radius: 20px; background: rgba(16, 42, 76, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 16px 38px rgba(0, 25, 60, 0.40);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      }
+      .vp-source-pin {
+        width: 46px; height: 46px; border-radius: 14px;
+        background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255,255,255,0.18);
+      }
+      .vp-source-label { font-size: 15px; font-weight: 700; letter-spacing: 1px; color: #8fb4dd; }
+
+      /* 角上"她在讲"小窗位：证据段主持人回归时复用此组件 */
+      .vp-pip-note {
+        position: absolute; right: 24px; top: 452px; width: 164px; padding: 12px 14px;
+        border-radius: 16px; background: rgba(238, 244, 252, 0.88);
+        border: 1px solid rgba(0, 77, 162, 0.22);
+        box-shadow: 0 12px 28px rgba(0, 59, 125, 0.22);
+        font-size: 16px; font-weight: 700; color: #003b7d; line-height: 1.4;
+      }
+
+      /* 共享开关（硬性偏好⑤⑥：贯穿全片保留） */
+      .vp-switch {
+        position: absolute; top: 4.8%; right: 6.5%;
+        width: 92px; height: 92px; border-radius: 50%;
+        background: rgba(238, 244, 252, 0.88);
+        border: 1px solid rgba(0, 77, 162, 0.26);
+        box-shadow: 0 14px 36px rgba(0, 59, 125, 0.34), inset 0 1px 0 rgba(255,255,255,0.7);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
+      .vp-switch-dot { width: 26px; height: 26px; border-radius: 50%; background: #004da2;
+        box-shadow: 0 0 0 5px rgba(0, 77, 162, 0.14), 0 6px 14px rgba(0, 59, 125, 0.45); }
+      .vp-switch-label { margin-top: 7px; font-size: 14px; font-weight: 700; color: #003b7d; letter-spacing: 1px; }
+
+      /* 口播字幕：bottom 必须 >=11%，块内禁 transform */
+      .vp-caption {
+        position: absolute !important; left: 4% !important; right: 4% !important; bottom: 11% !important;
+        height: 60px !important; min-height: 60px !important;
+        display: block !important; overflow: visible !important; z-index: 9999 !important;
+        padding: 0 16px !important; line-height: 60px !important; border-radius: 14px !important;
+        background: rgba(0, 41, 86, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 10px 26px rgba(0, 25, 60, 0.35);
+        color: #ffffff; font-size: 24px; font-weight: 700;
+        letter-spacing: 0.5px; text-align: center; white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="shot9" data-start="0" data-width="540" data-height="960" data-duration="7.20" data-fps="15">
+      <video id="vp-base" src="assets/base.mp4" data-start="0" data-duration="7.20" data-track-index="0" data-media-start="29.76" muted playsinline></video>
+      <audio id="vp-audio" src="assets/s9.m4a" data-start="0" data-duration="7.20" data-track-index="10" data-volume="1"></audio>
+
+      <div id="vp-topic9" class="clip vp-topic" data-start="0.25" data-duration="6.95" data-track-index="1">旁证要点</div>
+
+      <div id="vp-evidence9" class="clip vp-evidence" data-start="0.60" data-duration="6.60" data-track-index="2">
+        <div class="vp-evidence-label">原文要点</div>
+        <div class="vp-evidence-head">把它讲出来才算学会</div>
+        <div class="vp-evidence-desc">合上材料能讲清楚，卡壳的地方就是没掌握的部分</div>
+        <div class="vp-evidence-foot">来自这条原文 / 案例</div>
+      </div>
+
+      <div id="vp-source9" class="clip vp-source" data-start="1.10" data-duration="6.10" data-track-index="3">
+        <div class="vp-source-pin"></div>
+        <div class="vp-source-label">来源素材</div>
+      </div>
+
+      <div id="vp-pip9" class="clip vp-pip-note" data-start="1.60" data-duration="5.60" data-track-index="4">主持人未退出，证据挂在旁边讲</div>
+
+      <div id="vp-switch9" class="clip vp-switch" data-start="0.55" data-duration="6.65" data-track-index="9">
+        <div class="vp-switch-dot"></div><div class="vp-switch-label">05 / 05</div>
+      </div>
+
+      <!-- 字幕占位：按本项目 SRT cue 换算相对时间后替换 -->
+      <div id="vp-cap-s9-1" class="clip vp-caption" data-start="0.0" data-duration="2.8" data-track-index="20">字幕占位：第一句 cue 文案（替换）</div>
+      <div id="vp-cap-s9-2" class="clip vp-caption" data-start="2.8" data-duration="2.4" data-track-index="21">字幕占位：第二句 cue 文案（替换）</div>
+      <div id="vp-cap-s9-3" class="clip vp-caption" data-start="5.2" data-duration="2.0" data-track-index="22">字幕占位：第三句 cue 文案（替换）</div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#vp-topic9", { y: -22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.25);
+      tl.fromTo("#vp-switch9", { scale: 0.62, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)" }, 0.55);
+      // 证据卡上浮入场，来源小窗缩放入场（同一素材两种形态）
+      tl.fromTo("#vp-evidence9", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.60);
+      tl.fromTo("#vp-source9", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(1.6)" }, 1.10);
+      tl.fromTo("#vp-pip9", { x: 24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, 1.60);
+      // 停稳后统一退场
+      tl.to(["#vp-topic9", "#vp-evidence9", "#vp-source9", "#vp-pip9", "#vp-switch9"],
+        { opacity: 0, duration: 0.35, ease: "power2.in" }, 6.75);
+      window.__timelines["shot9"] = tl;
+    </script>
+  </body>
+</html>

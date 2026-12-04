@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=540, height=960" />
+    <title>成片 · 镜头 5 · 费曼技巧（补齐全片时间轴）</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-400.woff2") format("woff2");
+        font-weight: 400; font-display: block;
+      }
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-700.woff2") format("woff2");
+        font-weight: 700; font-display: block;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 540px; height: 960px; overflow: hidden; background: #eef4fc;
+        font-family: "NotoSC", sans-serif;
+      }
+      #root { position: relative; width: 540px; height: 960px; overflow: hidden; }
+      /* 原片全幅保留：零滤镜、零压暗、零调色 */
+      #vp-base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+      .vp-tag {
+        position: absolute; top: 5.0%; left: 7%;
+        padding: 12px 22px; border-radius: 999px;
+        background: rgba(238, 244, 252, 0.86);
+        border: 1px solid rgba(0, 77, 162, 0.28);
+        box-shadow: 0 12px 34px rgba(0, 59, 125, 0.30), inset 0 1px 0 rgba(255,255,255,0.65);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        color: #003b7d; font-size: 23px; font-weight: 700; letter-spacing: 1px;
+        white-space: nowrap;
+      }
+      .vp-switch {
+        position: absolute; top: 4.8%; right: 6.5%;
+        width: 92px; height: 92px; border-radius: 50%;
+        background: rgba(238, 244, 252, 0.88);
+        border: 1px solid rgba(0, 77, 162, 0.26);
+        box-shadow: 0 14px 36px rgba(0, 59, 125, 0.34), inset 0 1px 0 rgba(255,255,255,0.7);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
+      .vp-switch-dot {
+        width: 26px; height: 26px; border-radius: 50%; background: #004da2;
+        box-shadow: 0 0 0 5px rgba(0, 77, 162, 0.14), 0 6px 14px rgba(0, 59, 125, 0.45);
+      }
+      .vp-switch-label { margin-top: 7px; font-size: 14px; font-weight: 700; color: #003b7d; letter-spacing: 1px; }
+
+      /* 对比横幅：对应 cue9「这比反复看书有效得多」，放在题签下方且不压文字 */
+      .vp-compare {
+        position: absolute; top: 13.2%; left: 7%; width: 86%; height: 8.2%;
+        border-radius: 18px;
+        background: rgba(238, 244, 252, 0.88);
+        border: 1px solid rgba(0, 77, 162, 0.22);
+        box-shadow: 0 14px 34px rgba(0, 59, 125, 0.26), inset 0 1px 0 rgba(255,255,255,0.7);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        display: flex; align-items: center; justify-content: space-around;
+        padding: 0 16px;
+      }
+      .vp-compare-old { font-size: 19px; font-weight: 400; color: #4c5f75; text-decoration: line-through; }
+      .vp-compare-arrow { font-size: 20px; font-weight: 700; color: #003b7d; }
+      .vp-compare-new { font-size: 21px; font-weight: 700; color: #003b7d; letter-spacing: 1px; }
+
+      /* 右侧对话气泡：严格按 cue10 / cue11 依次点亮，避开居中人脸 */
+      .vp-bubble {
+        position: absolute; right: 4%; width: 150px;
+        padding: 12px 14px; border-radius: 18px;
+        background: rgba(255, 255, 255, 0.90);
+        border: 1px solid rgba(0, 77, 162, 0.22);
+        box-shadow: 0 14px 34px rgba(0, 59, 125, 0.28), inset 0 1px 0 rgba(255,255,255,0.8);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        color: #102a4c; font-size: 17px; font-weight: 700; line-height: 1.4;
+      }
+      .vp-bubble-1 { top: 27%; }
+      .vp-bubble-2 { top: 42%; }
+      .vp-bubble-badge {
+        display: inline-block; margin-bottom: 6px; padding: 3px 10px;
+        border-radius: 999px; background: #004da2; color: #ffffff;
+        font-size: 13px; font-weight: 700; letter-spacing: 1px;
+      }
+      /* 底部 y78–100% 为口播字幕安全区，字幕是唯一占用元素 */
+          /* 口播字幕：底部字幕安全区，白字 + 公司蓝半透明底板
+         实测坑：HyperFrames 渲染层在底部约 9% 处有裁切/覆盖，
+         bottom 必须 >= 11%，否则字幕条会被拦腰截断、白字只剩上半截 */
+      .vp-caption {
+        position: absolute !important; left: 4% !important; right: 4% !important; bottom: 11% !important;
+        height: 60px !important; min-height: 60px !important;
+        display: block !important; overflow: visible !important; z-index: 9999 !important;
+        padding: 0 16px !important; line-height: 60px !important; border-radius: 14px !important;
+        background: rgba(0, 41, 86, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 10px 26px rgba(0, 25, 60, 0.35);
+        color: #ffffff;
+        font-size: 24px; font-weight: 700;
+        letter-spacing: 0.5px; text-align: center; white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="shot5" data-start="0" data-width="540" data-height="960" data-duration="6.76" data-fps="15">
+      <video id="vp-base" src="assets/base.mp4" data-start="0" data-duration="6.76" data-track-index="0" data-media-start="14.62" muted playsinline></video>
+      <audio id="vp-audio" src="assets/s5.m4a" data-start="0" data-duration="6.76" data-track-index="10" data-volume="1"></audio>
+
+      <div id="vp-tag5" class="clip vp-tag" data-start="0.25" data-duration="6.51" data-track-index="1">费曼技巧 · 当小老师</div>
+
+      <div id="vp-compare5" class="clip vp-compare" data-start="0.55" data-duration="6.21" data-track-index="2">
+        <span class="vp-compare-old">反复看书</span>
+        <span class="vp-compare-arrow">→</span>
+        <span class="vp-compare-new">讲得出来 ✓</span>
+      </div>
+
+      <div id="vp-bubble1" class="clip vp-bubble vp-bubble-1" data-start="2.04" data-duration="4.72" data-track-index="3">
+        <div class="vp-bubble-badge">第一步</div>自己当小老师
+      </div>
+      <div id="vp-bubble2" class="clip vp-bubble vp-bubble-2" data-start="5.16" data-duration="1.60" data-track-index="4">
+        <div class="vp-bubble-badge">第二步</div>用大白话讲给你听
+      </div>
+
+      <div id="vp-switch5" class="clip vp-switch" data-start="0.45" data-duration="6.31" data-track-index="5">
+        <div class="vp-switch-dot"></div><div class="vp-switch-label">03 / 05</div>
+      </div>
+
+      <div id="vp-cap-s5-1" class="clip vp-caption" data-start="0.0" data-duration="2.04" data-track-index="20">这比反复看书有效得多</div>
+      <div id="vp-cap-s5-2" class="clip vp-caption" data-start="2.04" data-duration="3.12" data-track-index="21">费曼技巧是让孩子自己去当小老师</div>
+      <div id="vp-cap-s5-3" class="clip vp-caption" data-start="5.16" data-duration="1.6" data-track-index="22">用大白话讲给你听</div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#vp-tag5",     { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.60, ease: "power3.out" }, 0.25);
+      tl.fromTo("#vp-switch5",  { scale: 0.62, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.60, ease: "back.out(1.7)" }, 0.45);
+      tl.fromTo("#vp-compare5", { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.55);
+      tl.fromTo("#vp-bubble1",  { x: 24, scale: 0.94, opacity: 0 }, { x: 0, scale: 1, opacity: 1, duration: 0.50, ease: "power3.out" }, 2.04);
+      tl.fromTo("#vp-bubble2",  { x: 24, scale: 0.94, opacity: 0 }, { x: 0, scale: 1, opacity: 1, duration: 0.50, ease: "power3.out" }, 5.16);
+      tl.to(["#vp-tag5", "#vp-compare5", "#vp-bubble1", "#vp-bubble2", "#vp-switch5"],
+        { opacity: 0, duration: 0.32, ease: "power2.in" }, 6.40);
+      window.__timelines["shot5"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+# 变更记录 · talking-head-video-pipeline
+
+版本号见同目录 `VERSION`。每次改动都在本文件追加一条，`selftest.py` 会校验 `VERSION` 与 `SKILL.md` 标题一致。
+
+## v3.9.1 · 2026-12-04 · 取消硬性确认点 + 镜头切换落地补强
+
+- **取消阶段 B 硬性暂停确认点**：默认连贯出完整成片，不再"先出试看片等用户确认再出 final"；短试看片/决策页改为可选项，仅用户明确要样片时才出。`SKILL.md` 偏好 5、执行总原则、成本纪律，`pipeline-stage-b.md` 第 5/6 步，`cost-control.md` 决策树与边界同步改写；独立视觉检查仍保留至少一次（底线不省）。
+- **补强 wallstreet 镜头切换落地**：`director-patterns.md` 新增"走法在本流水线的落地"对照表——带过、cardFocus、popWindow、frameFill、钉住换料、flat、blurToBase、横推/through、首尾呼应，逐条映射到现有模板槽位与可实现方式。
+- **固化全屏信息镜底板硬规则**：shot6/7/8/10 全屏信息状态必须铺不透明浅色 stage 盖住原画，禁止半透明纱幕压原画后文字浮在人物/墙面杂讯上；漏出人物即 revise。
+- 入场手感统一：小元素 0.2–0.35s、换焦点 0.5–1s、朴素淡入不回弹；同一硬切走法不连用两次。
+
+## v3.9.0 · 2026-12-04 · 镜头调度 + 素材承接互补迭代
+
+方法吸收自外部参考仓库 `wallstreet-explainer` 与样片，**只借剪辑组织方法，不借皮肤、渲染器、题材设定**；降积分核心需求不变。
+
+- 新增 `references/director-patterns.md`：段落级调度（主持人地面 / 证据块 / 回归，低硬切高信息密度）、导演表契约（`says` / 画面状态 / 素材形态 / 承接对象 / 镜头目标 / 节奏作用）、素材多形态演进链、六种镜头语法、转场选择规则、与省积分的对应表。
+- 新增模板 `shot9.html`（主持人 + 浮动证据窗）、`shot10.html`（递进链落到结论）；模板库共 11 个、6 种骨架家族，均过 preflight 门禁。
+- `broll-variety.md` / `pipeline-stage-b.md` / `SKILL.md` 同步：分镜 plan 增加承接与素材形态字段，对照表、路由、硬性偏好、资源清单对齐 v3.9。
+- 省积分口径：素材复用（一份素材 2–3 个形态）、状态变化代替换镜、plan 前置减少返工；不新增第二套导演链或渲染器，不用样式复制堆数量。
+- 明确不搬：深蓝织金皮肤、底部黑条、美式红绿涨跌语义、逐站确认、自研 Playwright 渲染、40% 真素材硬配额。
+
+## v3.8.0 · 2026-12-04 · 可交付性加固（安装 / 校验 / 换机）
+
+本轮不改剪辑与动效规范，只解决「拿到包之后能不能确认它是好的、能不能稳定装上」。
+
+- **新增 `scripts/selftest.py`**：包自检。一条命令验完 6 件事——必需文件是否齐全、frontmatter 是否合法、版本号是否一致、8 个脚本能否编译、文档里的 `references/` `scripts/` 交叉引用有没有断链、9 个模板逐个放进空项目跑一遍渲染前门禁是否 0 error；可选 `--require-ready` 连环境一起判、`--skip-env` 只验包。`--json` + fail 退出码 1。
+- **新增 `scripts/install.sh`**：一键安装 / 升级。支持直接吃 zip 或已解压目录，自动备份旧版到 `~/.workbuddy/skill-backups/`，排除 `__pycache__`，装完自动跑 `check_env.py` + `selftest.py`；`--dry-run` 只预演。
+- **新增 `VERSION` / `CHANGELOG.md`**：版本与变更可追溯，不再靠 SKILL.md 正文判断装的是哪一版。
+- **`check_env.py` 新增 `--write-env PATH`**：把 `env_exports` 落成可直接 `source` 的 shell 文件，解决「新会话不继承环境变量、阶段 B 找不到浏览器」这个每次换机必踩的坑。
+- **SKILL.md 新增 Step 0.1 安装校验**：开工前的自检从「只查机器」扩成「先查包、再查机器」，并把三者分工写清（check_env=机器 / selftest=包 / preflight=composition）。
+- 修正文档里 `--mode draft` 的错写（实际只有 `preview` 与 `final` 两档）。
+
+## v3.7.0 · 2026-12-03 · 样式多样化 + 内容图解 + 结尾节奏 + 停顿剪辑
+
+- 样式多样性硬规则：单片 ≥3 种异构骨架、同骨架最多连续 1 镜、同构即 revise；新增 `references/broll-variety.md`。
+- 概念驱动图解：点名方法论先检索再设计专属可视化；新增模板 shot6（圆盘/循环）、shot7（对比双卡）、shot8（关键词大字报）。
+- 结尾节奏：尾句停留 ≥1.2s、落版 ≥2.5s、音频 0.6–0.8s 淡出、淡出到浅色禁黑。
+- 停顿剪辑精进：margin 按静音分位数自适应、句间保留 0.15–0.35s、字级重复检测。
+
+## v3.6.0 · 2026-12-03 · 返工前置拦截 + 账单校准
+
+- 新增 `preflight_composition.py`（12 类实测坑变成渲染前断言）与 `qc_gate.py`（成片一次性质检）。
+- 新增 `troubleshooting.md`（现象索引，含「已验证无效不要再试」的修法）。
+- 真实账单复盘：全流程 1,070.38 分，剪片 617.53 分，较旧工作流 −84.6%；积分主要去向是「渲完才发现」的返工串。
+
+## v3.5.0 · 2026-12-02 · 底部黑条根治 + 高清成片
+
+- 定位 HyperFrames 在 y>854(540×960) 偶发不绘制、露出 body 黑底的问题。
+- 正解：composition 的 `body` 一律 `#eef4fc` + 渲染后叠加恒定不透明公司蓝底板；`-loop 1` PNG 必须配 `shortest=1`。
+- 高清 final 路径：`--resolution=portrait --quality high --fps 30 --crf 15`。
+
+## v3.3.0 · 阶段 B 首次跑通
+
+- 新增 `stage-b-rendering.md` 与 5 个可复用 composition 模板；固化 9 个渲染坑。
+
+## v3.2.0 · 首次真实交付加固
+
+- 粗剪保守性校验、`probe_segments.py`、`render_edl_template.py`、`build_srt_template.py`。
+
+## v3.1.0 · 自检加固
+
+- 官方 HyperFrames Skill 实体化、断链假阳性修复、`env_exports` 字段。
+
+## v3.0.0 · 自适应环境
+
+- Step 0 环境自检与按结果路由；`check_env.py` / `transcribe_local.py` / `setup_model.py`。

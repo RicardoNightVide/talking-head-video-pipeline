@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=540, height=960" />
+    <title>模板 · 镜头 7 · 对比双卡（误区 vs 正解 / X vs Y）</title>
+    <!--
+      v3.7 新增异构骨架 ②：对比双卡
+      适用：对比类内容（误区 vs 正解、方法 A vs 方法 B、前后对照）
+      与 shot1–5 玻璃拟态家族的差异：人物旁保留但无竖轴；信息主体是
+      左右两张大卡从相反方向滑入 + 中央 VS 徽章 + 底部判定条横扫。
+      使用方法：改 data-duration / data-media-start / 音频文件名 / 文案与 cue 时间，
+      然后**必跑 preflight_composition.py 门禁**再渲染。
+    -->
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-400.woff2") format("woff2");
+        font-weight: 400; font-display: block;
+      }
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-700.woff2") format("woff2");
+        font-weight: 700; font-display: block;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 540px; height: 960px; overflow: hidden; background: #eef4fc;
+        font-family: "NotoSC", sans-serif;
+      }
+      #root { position: relative; width: 540px; height: 960px; overflow: hidden; }
+      #vp-base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+      .vp-topic {
+        position: absolute; top: 6.2%; left: 7%; right: 20%;
+        padding: 12px 22px; border-radius: 999px;
+        background: rgba(238, 244, 252, 0.86);
+        border: 1px solid rgba(0, 77, 162, 0.28);
+        box-shadow: 0 12px 34px rgba(0, 59, 125, 0.30), inset 0 1px 0 rgba(255,255,255,0.65);
+        color: #003b7d; font-size: 23px; font-weight: 700; letter-spacing: 1px;
+        white-space: nowrap;
+      }
+
+      /* 左右对比大卡 */
+      .vp-card {
+        position: absolute; width: 232px; top: 246px; height: 320px;
+        border-radius: 22px; padding: 22px 18px;
+        display: flex; flex-direction: column;
+      }
+      .vp-card-a {
+        left: 24px;
+        background: rgba(16, 42, 76, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 18px 44px rgba(0, 25, 60, 0.42);
+      }
+      .vp-card-b {
+        right: 24px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(0, 77, 162, 0.24);
+        box-shadow: 0 18px 44px rgba(0, 59, 125, 0.26), inset 0 1px 0 rgba(255,255,255,0.7);
+      }
+      .vp-card-label { font-size: 19px; font-weight: 700; letter-spacing: 2px; }
+      .vp-card-a .vp-card-label { color: #8fb4dd; }
+      .vp-card-b .vp-card-label { color: #2b74c9; }
+      .vp-card-head { margin-top: 10px; font-size: 27px; font-weight: 700; line-height: 1.3; }
+      .vp-card-a .vp-card-head { color: #ffffff; }
+      .vp-card-b .vp-card-head { color: #003b7d; }
+      .vp-card-desc { margin-top: 12px; font-size: 18px; font-weight: 400; line-height: 1.5; }
+      .vp-card-a .vp-card-desc { color: rgba(255, 255, 255, 0.78); }
+      .vp-card-b .vp-card-desc { color: #102a4c; }
+      .vp-card-foot {
+        margin-top: auto; font-size: 16px; font-weight: 700; letter-spacing: 1px;
+        padding-top: 12px; border-top: 1px dashed rgba(0, 77, 162, 0.35);
+      }
+      .vp-card-a .vp-card-foot { color: #8fb4dd; }
+      .vp-card-b .vp-card-foot { color: #004da2; }
+
+      /* 中央 VS 徽章 */
+      .vp-vs {
+        position: absolute; top: 372px; left: 50%; margin-left: -46px;
+        width: 92px; height: 92px; border-radius: 50%;
+        background: #004da2;
+        box-shadow: 0 0 0 8px rgba(0, 77, 162, 0.16), 0 16px 40px rgba(0, 25, 60, 0.5);
+        display: flex; align-items: center; justify-content: center;
+        color: #ffffff; font-size: 32px; font-weight: 700; letter-spacing: 1px;
+      }
+
+      /* 底部判定条：横扫填充 */
+      .vp-verdict {
+        position: absolute; top: 626px; left: 24px; right: 24px; height: 88px;
+        border-radius: 18px; background: rgba(238, 244, 252, 0.9);
+        border: 1px solid rgba(0, 77, 162, 0.26);
+        box-shadow: 0 14px 36px rgba(0, 59, 125, 0.28);
+        display: flex; align-items: center; justify-content: center; gap: 12px;
+      }
+      .vp-verdict-mark {
+        width: 40px; height: 40px; border-radius: 50%; background: #004da2;
+        display: flex; align-items: center; justify-content: center;
+        color: #ffffff; font-size: 24px; font-weight: 700;
+      }
+      .vp-verdict-text { font-size: 24px; font-weight: 700; color: #003b7d; letter-spacing: 1px; }
+
+      /* 共享开关（硬性偏好⑤⑥：贯穿全片保留） */
+      .vp-switch {
+        position: absolute; top: 4.8%; right: 6.5%;
+        width: 92px; height: 92px; border-radius: 50%;
+        background: rgba(238, 244, 252, 0.88);
+        border: 1px solid rgba(0, 77, 162, 0.26);
+        box-shadow: 0 14px 36px rgba(0, 59, 125, 0.34), inset 0 1px 0 rgba(255,255,255,0.7);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
+      .vp-switch-dot {
+        width: 26px; height: 26px; border-radius: 50%; background: #004da2;
+        box-shadow: 0 0 0 5px rgba(0, 77, 162, 0.14), 0 6px 14px rgba(0, 59, 125, 0.45);
+      }
+      .vp-switch-label { margin-top: 7px; font-size: 14px; font-weight: 700; color: #003b7d; letter-spacing: 1px; }
+
+      /* 口播字幕：bottom 必须 >=11% */
+      .vp-caption {
+        position: absolute !important; left: 4% !important; right: 4% !important; bottom: 11% !important;
+        height: 60px !important; min-height: 60px !important;
+        display: block !important; overflow: visible !important; z-index: 9999 !important;
+        padding: 0 16px !important; line-height: 60px !important; border-radius: 14px !important;
+        background: rgba(0, 41, 86, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 10px 26px rgba(0, 25, 60, 0.35);
+        color: #ffffff;
+        font-size: 24px; font-weight: 700;
+        letter-spacing: 0.5px; text-align: center; white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="shot7" data-start="0" data-width="540" data-height="960" data-duration="7.20" data-fps="15">
+      <video id="vp-base" src="assets/base.mp4" data-start="0" data-duration="7.20" data-track-index="0" data-media-start="29.76" muted playsinline></video>
+      <audio id="vp-audio" src="assets/s7.m4a" data-start="0" data-duration="7.20" data-track-index="10" data-volume="1"></audio>
+
+      <div id="vp-topic7" class="clip vp-topic" data-start="0.25" data-duration="6.95" data-track-index="1">两种做法 · 效果差多少</div>
+
+      <div id="vp-carda7" class="clip vp-card vp-card-a" data-start="0.60" data-duration="6.60" data-track-index="2">
+        <div class="vp-card-label">误区</div>
+        <div class="vp-card-head">反复重读划重点</div>
+        <div class="vp-card-desc">感觉熟悉 ≠ 记住了；考试一合上书就忘</div>
+        <div class="vp-card-foot">留存率低</div>
+      </div>
+      <div id="vp-cardb7" class="clip vp-card vp-card-b" data-start="1.10" data-duration="6.10" data-track-index="3">
+        <div class="vp-card-label">正解</div>
+        <div class="vp-card-head">合上书讲一遍</div>
+        <div class="vp-card-desc">讲不下去的地方，就是没学会的地方</div>
+        <div class="vp-card-foot">留存率高</div>
+      </div>
+
+      <div id="vp-vs7" class="clip vp-vs" data-start="1.60" data-duration="5.60" data-track-index="4">VS</div>
+
+      <div id="vp-verdict7" class="clip vp-verdict" data-start="4.80" data-duration="2.40" data-track-index="5">
+        <div class="vp-verdict-mark">✓</div>
+        <div class="vp-verdict-text">输出才是最快的记忆方式</div>
+      </div>
+
+      <div id="vp-switch7" class="clip vp-switch" data-start="0.55" data-duration="6.65" data-track-index="9">
+        <div class="vp-switch-dot"></div><div class="vp-switch-label">04 / 05</div>
+      </div>
+
+      <!-- 字幕占位：按本项目 SRT cue 换算相对时间后替换 -->
+      <div id="vp-cap-s7-1" class="clip vp-caption" data-start="0.0" data-duration="2.8" data-track-index="20">字幕占位：第一句 cue 文案（替换）</div>
+      <div id="vp-cap-s7-2" class="clip vp-caption" data-start="2.8" data-duration="2.4" data-track-index="21">字幕占位：第二句 cue 文案（替换）</div>
+      <div id="vp-cap-s7-3" class="clip vp-caption" data-start="5.2" data-duration="2.0" data-track-index="22">字幕占位：第三句 cue 文案（替换）</div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#vp-topic7", { y: -22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.25);
+      tl.fromTo("#vp-switch7", { scale: 0.62, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)" }, 0.55);
+      // 双卡从相反方向滑入
+      tl.fromTo("#vp-carda7", { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.65, ease: "power3.out" }, 0.60);
+      tl.fromTo("#vp-cardb7", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.65, ease: "power3.out" }, 1.10);
+      tl.fromTo("#vp-vs7", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(2)" }, 1.60);
+      // 判定条：横扫填充感（先位移入场再轻微上浮）
+      tl.fromTo("#vp-verdict7", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 4.80);
+      // 停稳后统一退场
+      tl.to(["#vp-topic7", "#vp-carda7", "#vp-cardb7", "#vp-vs7", "#vp-verdict7", "#vp-switch7"],
+        { opacity: 0, duration: 0.35, ease: "power2.in" }, 6.75);
+      window.__timelines["shot7"] = tl;
+    </script>
+  </body>
+</html>
