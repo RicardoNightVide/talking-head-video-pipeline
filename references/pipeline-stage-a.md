@@ -63,8 +63,9 @@
 **转写（确定性命令，不要临时改写脚本）：**
 
 ```bash
+mkdir -p <project>/edit/transcripts
 <commands.transcribe_python> <skill_dir>/scripts/transcribe_local.py \
-    roughcut.mp4 --output roughcut.words.json --language zh \
+    roughcut.mp4 --output <project>/edit/transcripts/roughcut.json --language zh \
     --model-dir <commands.whisper_model>
 ```
 
