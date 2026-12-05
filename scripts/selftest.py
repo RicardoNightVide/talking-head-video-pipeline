@@ -53,6 +53,7 @@ REQUIRED_FILES = [
     "references/viral-editing-director.md",
     "references/duration-profiles.md",
     "references/agent-compatibility.md",
+    "references/skill-integration-contract.md",
     "references/mainland-network.md",
     "references/transition-recipes.md",
     "schemas/director-plan.schema.json",
@@ -199,6 +200,21 @@ def check_templates():
                    "; ".join(bad) if bad else None)
 
 
+def check_integration_contract():
+    path = os.path.join(REFS, "skill-integration-contract.md")
+    with open(path, encoding="utf-8") as fh:
+        body = fh.read()
+    required = [
+        "erduo-broll-loop-engineering", "wallstreet-explainer",
+        "vibe-knowledge", "video-use", "skill-integration-report.json",
+        "PARTIAL", "vibe-assets.json",
+    ]
+    missing = [item for item in required if item not in body]
+    return _result("skill_integration", not missing,
+                   "四个专业 Skill 的调用边界与交付契约齐全" if not missing else "集成契约缺项",
+                   "缺少: " + ", ".join(missing) if missing else None)
+
+
 def check_env(require_ready):
     proc = subprocess.run([sys.executable, os.path.join(SCRIPTS, "check_env.py"), "--json"],
                           capture_output=True, text=True)
@@ -232,6 +248,7 @@ def main():
               check_compile(), check_doc_links(), check_templates()]
     plan_test = subprocess.run([sys.executable, os.path.join(SCRIPTS, "validate_director_plan.py"), "--self-test"], capture_output=True, text=True)
     checks.append(_result("director_plan", plan_test.returncode == 0, "导演计划正反例自检通过" if plan_test.returncode == 0 else "导演计划自检失败", None if plan_test.returncode == 0 else (plan_test.stdout + plan_test.stderr)[-500:]))
+    checks.append(check_integration_contract())
     env_report = {}
     if not args.skip_env:
         env_check, env_report = check_env(args.require_ready)
