@@ -37,6 +37,7 @@ REPOS = ROOT / "repos"
 ERDUO_REPO = REPOS / "erduo"
 SKILLS = HOME / ".workbuddy" / "skills"
 AGENT_SKILLS = HOME / ".agents" / "skills"
+EXTRA_SKILL_ROOTS = [HOME / ".claude" / "skills", HOME / ".codex" / "skills"]
 
 if SYSTEM == "darwin":
     ERDUO_APP = HOME / "Library" / "Application Support" / "erduo-hyperframes-broll"
@@ -209,7 +210,7 @@ def valid_skill_dir(item):
 
 def skill_dirs():
     found = {}
-    for root in (SKILLS, AGENT_SKILLS):
+    for root in (SKILLS, AGENT_SKILLS, *EXTRA_SKILL_ROOTS):
         if not root.is_dir():
             continue
         try:
@@ -236,9 +237,21 @@ def check_video_use():
     if not path:
         return comp(False, note="未安装 video-use")
     helpers = Path(path) / "helpers"
+    pack = helpers / "pack_transcripts.py"
+    timeline = helpers / "timeline_view.py"
     count = len(list(helpers.glob("*.py"))) if helpers.is_dir() else 0
-    return comp(count > 0, path, "{} 个 helper".format(count),
-                "" if count else "helpers/ 缺失，脚本不可用")
+    ok = pack.is_file()
+    note = "" if ok else "缺少 pack_transcripts.py；本地 Whisper 结果无法走兼容打包接口"
+    detail = "{} 个 helper · pack_transcripts={} · timeline_view={}".format(
+        count, "ok" if pack.is_file() else "missing", "ok" if timeline.is_file() else "missing")
+    return comp(ok, path, detail, note)
+
+
+def check_named_skill(name, label):
+    found = skill_dirs()
+    path = found.get(name)
+    return comp(bool(path), path, label if path else "",
+                "" if path else "未检测到 {}；对应模块不能报告为已调用".format(name))
 
 
 def check_official_skills():
@@ -264,6 +277,9 @@ def build_report():
         "erduo_repo": comp(
             (ERDUO_REPO / "scripts" / "install.mjs").is_file(), str(ERDUO_REPO),
             note="" if (ERDUO_REPO / "scripts" / "install.mjs").is_file() else "erduo 仓库未部署"),
+        "erduo_parent_skill": check_named_skill("erduo-broll-loop-engineering", "erduo 父 Skill"),
+        "wallstreet_explainer": check_named_skill("wallstreet-explainer", "Wallstreet 导演模块"),
+        "vibe_knowledge": check_named_skill("vibe-knowledge", "Vibe-Knowledge 视觉资产模块"),
         "pipeline_skill": check_group(["talking-head-video-pipeline"], "本技能"),
         "auto_editor_skills": check_group(AUTO_EDITOR_SKILLS, "auto-editor 技能"),
         "video_use": check_video_use(),
@@ -296,7 +312,10 @@ def build_report():
         if value["ok"] and value["path"]:
             commands[key] = value["path"]
     commands["skills_root"] = str(SKILLS)
+    commands["skill_roots_checked"] = [str(SKILLS), str(AGENT_SKILLS), *[str(p) for p in EXTRA_SKILL_ROOTS]]
     commands["pipeline_home"] = str(ROOT)
+    if components["erduo_parent_skill"]["ok"]:
+        commands["erduo_skill"] = components["erduo_parent_skill"]["path"]
 
     # 新会话不会继承上次 export 的环境变量。渲染前必须显式设置，
     # 否则 HyperFrames 找不到浏览器 / 会尝试外发遥测。
@@ -334,6 +353,19 @@ def build_report():
         hints.append("转写环境提示: " + components["transcribe_python"]["note"])
     if not components["hyperframes_official_skills"]["ok"]:
         hints.append("官方 HyperFrames Skill 数量不足，渲染前确认 stages 能加载。")
+    if not components["wallstreet_explainer"]["ok"]:
+        hints.append("未检测到 Wallstreet Skill：不能声称本次调用了 Wallstreet 原生导演模块。")
+    if not components["vibe_knowledge"]["ok"]:
+        hints.append("未检测到 Vibe-Knowledge Skill：不能声称本次调用了 Vibe-Knowledge 图片/分层资产生成。")
+    if not components["erduo_parent_skill"]["ok"]:
+        hints.append("未检测到 erduo 父 Skill：阶段 B 不能声称由 erduo 主引擎执行。")
+
+    creative_modules = {
+        "status": "ready" if components["wallstreet_explainer"]["ok"] and components["vibe_knowledge"]["ok"] and components["erduo_parent_skill"]["ok"] else "partial",
+        "erduo": components["erduo_parent_skill"],
+        "wallstreet": components["wallstreet_explainer"],
+        "vibe_knowledge": components["vibe_knowledge"],
+    }
 
     return {
         "os": SYSTEM,
@@ -345,6 +377,7 @@ def build_report():
         "missing_stage_a": missing_a,
         "missing_stage_b": missing_b,
         "components": components,
+        "creative_modules": creative_modules,
         "commands": commands,
         "env_exports": env_exports,
         "broken_skill_links": broken_links,
