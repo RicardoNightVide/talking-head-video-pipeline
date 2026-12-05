@@ -44,7 +44,14 @@ talking-head-video-pipeline/
     └── build_srt_template.py      # 字符级对齐生成 SRT / 逐字稿 / 时间码 md
 ```
 
-## v4.2 专业 Skill 集成原则\n\n- erduo 是唯一 B-roll 创作主引擎；Wallstreet 只负责逐镜导演调度；Vibe-Knowledge 只负责按需生成视觉资产；video-use 只负责兼容的转写打包与时间线辅助。\n- 只有实际读取、执行并生成对应产物，才可报告调用成功；安装或提及 Skill 名称不算调用。\n- 当前宿主不支持 erduo 所需的独立上下文时标记 PARTIAL，不把同上下文自评冒充独立审美审核。\n- HyperFrames + GSAP 是经用户同意后的降级路径，不再默认绕开 erduo。\n\n## v4.0 适配原则
+## v4.2 专业 Skill 集成原则
+
+- erduo 是唯一 B-roll 创作主引擎；Wallstreet 为 erduo Director 提供逐镜镜头调度输入；Vibe-Knowledge 按需生成视觉资产；video-use 只负责兼容的转写打包与时间线辅助。
+- 只有实际读取、执行并生成对应产物，才可报告调用成功；安装或提及 Skill 名称不算调用。
+- 当前宿主不支持 erduo 所需的独立上下文时标记 PARTIAL，不把同上下文自评冒充独立审美审核。
+- HyperFrames + GSAP 是经用户同意后的降级路径，不再默认绕开 erduo。
+
+## v4.0 适配原则
 
 - 目标成片45–300秒；按时长分档调整钩子、镜头密度、图解数量与结尾节奏。
 - 每次任务只选豆包或 WorkBuddy 一款软件；当前软件独立承担从素材读取到剪辑、渲染、质检和交付的全流程。不得跨软件分工。先检测当前软件权限，缺少权限就如实降级。
