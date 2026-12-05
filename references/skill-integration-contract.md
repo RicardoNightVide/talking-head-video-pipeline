@@ -40,6 +40,8 @@
 - `continuity_anchor`：与上一镜承接的具体人物、物件、数字、截图或标题；首镜可为 `none`；
 - `shot_purpose`：这一镜的叙事作用与视线落点。
 
+**导演权归属：** erduo Director 拥有最终镜头边界、视觉世界与制作决策；Wallstreet 只为这些镜头提供 camera_direction 输入，不另建第二份镜头计划。发生冲突时，保留用户明确要求与源视频事实，由 erduo Director 合并并在报告中记录取舍。
+
 只迁移导演方法，不复制 Wallstreet 的织物舞台、配色、字体、场景皮肤、素材、新闻内容或渲染代码。不得调用其 `render.mjs`、`mix.py`、配音/新闻搜集流程作为第二套成片引擎。Wallstreet 不只是被“参考”：必须在日志中记录读取路径，并且每镜有可检查的导演字段。
 
 ## 4. Vibe-Knowledge：只接入视觉资产生成
