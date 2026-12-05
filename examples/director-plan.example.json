@@ -8,6 +8,12 @@
     "platforms": [
       "视频号",
       "抖音"
+    ],
+    "creative_modules": [
+      "erduo-broll-loop-engineering",
+      "wallstreet-explainer",
+      "vibe-knowledge",
+      "video-use"
     ]
   },
   "shots": [
@@ -21,7 +27,19 @@
       "visual_family": "host",
       "visual_brief": "主持人中近景，标题只概括原话",
       "transition_in": "none",
-      "fact_status": "from_speech"
+      "fact_status": "from_speech",
+      "camera_direction": {
+        "framing": "medium",
+        "camera_move": "locked",
+        "host_state": "full",
+        "transition_mechanism": "none",
+        "continuity_anchor": "主持人原画",
+        "shot_purpose": "建立人物与开场问题"
+      },
+      "visual_asset_plan": {
+        "asset_mode": "host_original",
+        "reason": "开场由真人口播建立信任"
+      }
     },
     {
       "id": "S02",
@@ -33,7 +51,19 @@
       "visual_family": "kinetic_type",
       "visual_brief": "侧边关键词卡，不遮人物和字幕",
       "transition_in": "match_cut",
-      "fact_status": "from_speech"
+      "fact_status": "from_speech",
+      "camera_direction": {
+        "framing": "close",
+        "camera_move": "push_in",
+        "host_state": "full",
+        "transition_mechanism": "carry",
+        "continuity_anchor": "上一镜的核心关键词",
+        "shot_purpose": "把观众注意力推向关键概念"
+      },
+      "visual_asset_plan": {
+        "asset_mode": "native_graphic",
+        "reason": "关键词卡用原生排版即可表达，无需额外生图"
+      }
     },
     {
       "id": "S03",
@@ -45,7 +75,21 @@
       "visual_family": "diagram",
       "visual_brief": "不透明浅底的三节点流程图，按口播逐项点亮",
       "transition_in": "push",
-      "fact_status": "illustrative"
+      "fact_status": "illustrative",
+      "camera_direction": {
+        "framing": "graphic",
+        "camera_move": "parallax",
+        "host_state": "absent",
+        "transition_mechanism": "frame_fill",
+        "continuity_anchor": "由主持人段带入的因果关系",
+        "shot_purpose": "把抽象因果关系转成可视化"
+      },
+      "visual_asset_plan": {
+        "asset_mode": "generated_layers",
+        "reason": "抽象因果机制需要有主体和层次的知识插画",
+        "prompt": "根据口播中的因果关系，生成一张简洁、准确、可分层制作的知识插画；避免文字、品牌标识和未经证实的数据。",
+        "style_reference": "Vibe-Knowledge 的图解与设计家族"
+      }
     },
     {
       "id": "S04",
@@ -57,7 +101,19 @@
       "visual_family": "host",
       "visual_brief": "主持人回归，轻微推近，保留原声",
       "transition_in": "match_cut",
-      "fact_status": "from_speech"
+      "fact_status": "from_speech",
+      "camera_direction": {
+        "framing": "medium",
+        "camera_move": "pull_out",
+        "host_state": "full",
+        "transition_mechanism": "host_return",
+        "continuity_anchor": "回归主持人并承接图解结论",
+        "shot_purpose": "恢复人物信任并总结"
+      },
+      "visual_asset_plan": {
+        "asset_mode": "host_original",
+        "reason": "总结回归真人口播，不用生成图像"
+      }
     },
     {
       "id": "S05",
@@ -69,7 +125,21 @@
       "visual_family": "evidence_card",
       "visual_brief": "简洁结尾卡，逐字对齐原话",
       "transition_in": "card",
-      "fact_status": "from_speech"
+      "fact_status": "from_speech",
+      "camera_direction": {
+        "framing": "detail",
+        "camera_move": "locked",
+        "host_state": "floating_evidence",
+        "transition_mechanism": "evidence_enter",
+        "continuity_anchor": "前文结论关键词",
+        "shot_purpose": "让行动建议成为最后记忆点"
+      },
+      "visual_asset_plan": {
+        "asset_mode": "generated_still",
+        "reason": "用一张与行动建议直接相关的视觉资产强化记忆",
+        "prompt": "生成与行动建议语义直接相关的单主体静帧插画，不要添加文字或虚构证据。",
+        "style_reference": "Vibe-Knowledge 的明亮流行家族"
+      }
     }
   ]
 }

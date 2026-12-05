@@ -1,137 +1,85 @@
-# 阶段 B · B-roll 动效包装 SOP（v2）
+# 阶段 B · erduo 主引擎 + 专业 Skill 协作
 
-目标：在当前选定的单一宿主软件内，以干净版成片 + SRT 为输入，用现有 HyperFrames + GSAP 生成导演化动效包装。禁止把阶段 A 和阶段 B 分派给豆包与 WorkBuddy 两款软件；两阶段必须由当前宿主独立执行。默认连续完成全片；只有用户明确要求试看片时才先出短样片。执行前读取 viral-editing-director.md、duration-profiles.md、director-patterns.md 与 transition-recipes.md。
+目标：以阶段 A 的干净版成片和最终 SRT 为时间轴基准，保留 erduo 已验证的 B-roll 创作与审美返修方式；erduo Director 拥有最终镜头计划，Wallstreet 提供逐镜 camera_direction 输入；Vibe-Knowledge 按需生成视觉资产；video-use 只提供兼容的文本/时间线分析。**本阶段不再默认绕开 erduo、直接用通用 HyperFrames 模板重做 B-roll。**
 
-**前置（三条，缺一不可）：**
+开工前必须读取：
+- `references/skill-integration-contract.md`
+- 当前安装的 erduo 父 Skill 完整 `SKILL.md`
+- 当前安装的 Wallstreet `SKILL.md` 及对应导演参考
+- 当前安装的 Vibe-Knowledge `SKILL.md` 及视觉资产相关参考
+- 本文与 `director-patterns.md`、`broll-variety.md`、`transition-recipes.md`
 
-1. Step 0 环境自检的 `stage_b` 必须为 `ready`；若为 `degraded`，只交付阶段 A 结果并明确告知用户 B-roll 暂不可用及缺什么，不要硬跑渲染
-2. `broken_skill_links` 必须为空；非空说明有技能链接指向已删除目录，先按 `references/environment.md` 第九节修复
-3. **逐条执行 Step 0 JSON 里 `env_exports` 的 export 语句**（尤其是 `HYPERFRAMES_BROWSER_PATH` 与 `HYPERFRAMES_NO_TELEMETRY`）。这些变量是上次安装时手动 export 的，新会话不会继承；不设置会让 HyperFrames 找不到浏览器或触发遥测上报。浏览器路径取 `commands.browser`，不要假设系统默认
+## 0. 模块与宿主能力探测
 
-进入阶段 B 前，先按 SKILL.md 的「成本档位开关」判定档位（默认经济档）。三档共用第 1、2、4、5、6 步。档位只改变当前宿主软件内部的执行强度，不改变单软件端到端原则。
+1. 只选择当前宿主（豆包或 WorkBuddy），禁止跨软件协作。
+2. 检查 erduo v1.1.1 父 Skill、角色参考文件和 task preparer 是否在位；确认当前宿主是否能提供上游要求的独立 Director / fresh Creator / Parent / Reviewer 上下文。新流程只加载父 Skill 角色参考，不加载旧 broll-* stage Skills。
+3. 检查 Wallstreet、Vibe-Knowledge 的真实安装路径；不能仅凭主流水线文档里出现名称就认为已安装。
+4. 检查 video-use 的 `pack_transcripts.py`、`timeline_view.py` 是否存在且可运行。
+5. 输出模块状态：`FULL / PARTIAL / BLOCKED`。若 erduo 独立上下文能力不可用，暂停正式 B-roll 生产，报告 PARTIAL；只有用户明确接受质量降级后，才可使用后文 HyperFrames fallback。
 
-## 第 1 步 · 内容理解与镜头拆分
+## 1. 建立阶段 B 时间轴与内容基准
 
-1. 依托 SRT **通读理解全片在讲什么**（主线、段落结构、情感点、CTA），再拆镜头——禁止不看内容直接套模板
-2. 逐段定为三种处理之一：
-   - **保留原画**：开场钩子、收尾邀请等，最多加顶部题签/胶囊，只提问不抢答
-   - **人物旁动效**：原画全幅保留，旁侧加刻度轴/节点/小图标等轻量动效
-   - **人物退出·全屏**：信息密集段切全屏图形（信息空间用明亮浅蓝白，不用黑底）
-3. 共享物件贯穿全片（如"启动开关从缺到按下"），保证叙事连续性
-4. 镜头边界全部压在 SRT cue 上
-5. **v3.7 样式多样性与概念图解（硬规则，出 plan 前逐条自检，详见 `references/broll-variety.md`）**：
-   - 通读后先列**「可图解概念清单」**：凡被点名的方法论（番茄钟学习法、费曼学习法、艾宾浩斯曲线…），先 WebSearch 检索其标准定义与常见图示，再设计**专属可视化**，禁止通用竖轴硬套
-   - 按时长分档选择视觉骨架：45–75秒至少2种；75–180秒建议≥3种；180–300秒建议3–5种。内容不适合时允许减少并说明；同一骨架最多连续1镜、全片占比≤50%
-   - **省积分不得以样式复制为代价**——省积分的正道是门禁前置与减少重渲，不是同构批量复制（用户明确认定不可取）
-   - 可从模板库挑骨架混用：shot1–5 玻璃拟态系、shot6 全屏概念图解（圆盘/循环）、shot7 对比双卡、shot8 关键词大字报、shot9 主持人+浮动证据窗、shot10 递进链落地；成片交付后把本片最成功的新骨架回写模板库
-6. **v3.9 镜头调度与素材承接（硬规则，详见 `references/director-patterns.md`）**：
-   - 分镜 plan 每镜必填：`says`（观众多懂了什么）、画面状态（主持人/主持人+证据浮窗/全屏信息）、素材与形态、**承接对象**（接住上一镜的哪个具体物件/数字/人物/标题）、镜头目标、节奏作用
-   - 段落级调度：主持人是地面，证据成块进出，证据讲完有明确回归；低硬切频率、高信息状态密度，不每句换特效
-   - 素材多形态承接：同一份素材登记形态演进链（卡片→推满/截图→刷黄→大数字等），一份素材出 2–3 个状态，不用完就扔、不硬塞
-   - 转场先有承接对象再选手法（窗口缩入长出 / 画框推满 / 图形覆盖 / 硬切），禁止随机叠化与无目的推镜
+1. 只使用阶段 A 最终干净版和与它重新对齐的最终 SRT；禁止混用原片时间码和干净版时间码。
+2. 通读完整 SRT，标记段落、观点、证据、情绪峰值、结论与 CTA。
+3. 如 video-use 已安装且 helper 兼容，运行 `pack_transcripts.py` 生成 `takes_packed.md`；在歧义切点、转场或质检点按需运行 `timeline_view.py`。不运行其 Scribe 云转写或 render/grade 链。
+4. 保留原口播原声、原意和原有品牌规范；不使用 Vibe-Knowledge 的配音、音色克隆、默认 BGM 或 cine 成片流程。
 
-## 第 2 步 · 风格规范（v3 final 版，已验证）
+## 2. Wallstreet 镜头调度输入：必须落成逐镜字段
 
-| 维度 | 规范 |
-|---|---|
-| 原片画面 | 零 filter、零压暗，环境色/人脸/肤色/背景画质一个像素不动 |
-| 立体科技感 | 全靠叠加层：玻璃拟态卡、深蓝长投影、前后遮挡、静态轻透视、细线刻度、小图标/小 UI；**不用网格、粒子、通用模板** |
-| 公司标准色 | 主色 `#004da2`，蓝色阶：`#003b7d` / `#2b74c9` / `#3b86e0` / `#102a4c` / `#eef4fc`（信息空间底）；禁止青绿/暖橙残留 |
-| 安全区 | 动效避开人脸、手势；**底部 y78–100% 为口播字幕安全区**，字幕是唯一占用元素，其他元素一律不得进入 |
-| 动效纪律 | 元素动完必须停稳；不提前剧透答案；每个镜头有入场、停稳、退场三态 |
+读取 Wallstreet 原始 Skill，不只读取本仓库的摘要。Wallstreet 不另建第二套最终分镜，而是为 erduo Director 的最终镜头计划提供镜头调度输入。针对 9:16 口播，重点使用它的真人口播/竖屏导演规则。每一镜必须在导演计划中明确：
+- 景别：wide / medium / close / detail / graphic；
+- 镜头运动：locked / push_in / pull_out / pan / tilt / orbit / parallax / push_through；
+- 主持人状态：full / floating_evidence / pip / window / absent；
+- 转场机制：carry / match_cut / evidence_enter / evidence_exit / frame_fill / host_return / hard_cut；
+- 承接对象：上一镜留下的具体人物、物件、数字、截图或标题；
+- 镜头目的与观众视线落点。
 
-## 第 3 步 · 分档执行（v2 新增）
+本仓库的 `director-plan.json` 是模块交接简报，不是 erduo 最终 `broll-plan.json`。它必须通过 `validate_director_plan.py`，然后作为输入交给 erduo Director；erduo Director 结合完整原始 SRT/design 生成最终 `broll-plan.json` 与 shot cards。如果每镜只有 visual_family / visual_brief，却没有 camera_direction，不能声称调用了 Wallstreet。
 
-### 经济档（默认）
+只吸收镜头调度和视觉承接，不复制 Wallstreet 的深蓝织物舞台、金色皮肤、字体、素材、配音、混音或渲染器。
 
-1. **单智能体一气呵成**：在同一上下文内读 SRT + 设计简报 + 素材台账 → 输出分镜 plan（校验结构合法性）→ 直接写各镜头 composition。导演与创作者合并，省掉给每个子智能体重复塞简报/骨架/技术契约的开销，也少一处接缝校对
-2. 给该上下文发**已验证的技术骨架**（见第 4 步契约），并要求它逐条自检
-3. 父级渲染 draft（540×960/15fps）
-4. **独立视觉审核（保留）**：全新上下文、只看实际画面不看创作者解释，静帧抽样判 `revise` 或 `ready`
-5. revise → 退回同一上下文修复 → 重渲 → 同一审核者复检
-6. 父级自己也抽帧印证，与审核互相补充
+## 3. Vibe-Knowledge 视觉资产：真实生成、真实落镜
 
-### 标准档（用户说"对外正式片 / 最高质量 / 品牌片 / 要投放"时）
+1. 根据导演计划建立“需要视觉资产”的镜头清单；主持人原画、可读的简单文字卡不必强制生图。
+2. 对抽象知识机制、具体器物、写实场景、历史场景和关键记忆点，优先调用 Vibe-Knowledge 的图片/分层资产生成能力。
+3. 生成前列出镜头、提示词、风格参考、资产数量和费用；涉及付费平台/积分时等待用户明确同意后再生成。
+4. 每个生成文件登记到 `vibe-assets.json`，包含 shot_id、prompt、style_reference、file_path、asset_type、fact_status、来源/许可和费用批准记录。
+5. 生成文件必须真实存在，并在 erduo 的对应镜头源码中被引用；只写 prompt、只生成占位 SVG、或图片未进入最终画面，都不算调用成功。
+6. 不允许 AI 图片冒充真实新闻、真实人物证据、真实产品截图或真实数据；示意画面标注为 illustrative。
 
-仅当当前宿主软件内部原生支持多智能体时，才使用独立上下文接力；不支持时由当前智能体按同一清单顺序完成：
+## 4. erduo 主引擎：唯一 B-roll 创作与逐镜审美返修流程
 
-1. **独立导演**：输入 SRT + 设计简报 + 素材台账，输出分镜 plan（校验结构合法性）
-2. **并行创作者**：按镜头范围分派，每人只写自己的文件；给每人发**已验证的技术骨架**（见第 4 步契约）
-3. **父级渲染**：draft 渲染（540×960/15fps）
-4. **独立视觉审核**：全新上下文、只看实际画面不看创作者解释，判 `revise` 或 `ready`
-5. revise → 缺陷退回**原创作者**修（共享组件由父级修）→ 重渲 → 同一审核者复检
-6. 父级自己也抽帧印证
+1. 以当前安装的 erduo v1.1.1 父 Skill `SKILL.md` 与其角色参考文件为准，运行 `prepare-creative-task.mjs`，执行 Director → fresh Creator（连续章节）→ Parent 渲染 → 独立 Reviewer → 原 Creator 定点返修流程。不要同时加载旧 broll-* stage Skills。
+2. 交给 Creator 的输入包括：完整原始 SRT、design、Wallstreet 导演字段、Vibe 生成资产及素材来源、品牌规范、相邻镜头承接关系。
+3. Parent 负责确定性计划校验、逐镜渲染、完整解码、联系表/预览装配；Reviewer 必须实际查看渲染媒体，而不只是 JSON 或源码。
+4. 质量问题回到原 Creator，只返修问题镜头和受影响的接缝；不能用重复模板、随机转场或增加无关装饰来掩盖问题。
+5. 不加载或 dispatch 被标记 legacy/read-only 的旧 `broll-*` stage；不要因为旧 stage 目录存在就绕过当前父 Skill 的角色参考流程。
+6. 当前宿主不能启动独立上下文时，明确标记 erduo `PARTIAL`；不得把单上下文自评冒充独立审美审核。未经用户同意，不切换到 HyperFrames fallback。
 
-### 极简档（用户说"先随便出个样 / 内部草稿 / 给自己看 / 快速预览"时）
+## 5. 与阶段 A 主片合成
 
-1. 单智能体直出分镜 + composition，不做多智能体分工
-2. 父级渲染后**至少做一次静帧自检**（不做全新上下文审核），重点查五项：下半屏空窗、人物白化、白雾淡入、字幕断词、字幕被遮挡
-3. 向用户明确标注"极简档，未做独立审核，仅供内容预览"
+erduo 交付的 B-roll 镜头必须保留原始 cue / 输出时间轴映射。由主流水线按已验证接口合成到阶段 A 干净版上：
+- 原声连续且不被 B-roll 覆盖；
+- 字幕最后叠加，且使用最终输出时间轴；
+- 每段边界无爆音，overlay 时间戳准确；
+- B-roll 不遮挡人物脸部和字幕安全区；
+- 竖屏主体构图正确，画面没有黑帧、空洞或意外裁切。
 
-### 三档共同底线
+禁止同时调用 video-use `render.py`、Wallstreet `render.mjs`、Vibe-Knowledge `queue.sh / finish.py` 作为第二套最终合成流程。
 
-**独立视觉检查至少一次，不可省略。**审核必须在当前宿主软件内完成，不得把成片发到另一款软件审核。 实测 7 轮 B-roll 的审核每轮都判 `revise`，阻塞项均为真实可见缺陷；省略后漏到交付再由用户打回，等于重跑一整轮 500–900 积分。理由与账目见 `references/cost-control.md`。
+## 6. 质检与交付
 
-## 第 4 步 · 已验证技术契约（写进创作者骨架，避免踩坑）
+必须交付：
+1. 最终 MP4；
+2. 最终 SRT；
+3. director-plan.json；
+4. vibe-assets.json（若调用 Vibe）及实际生成文件；
+5. erduo 可编辑源码、逐镜文件、素材来源与完整预览；
+6. `skill-integration-report.json`；
+7. 最终 QC 报告。
 
-- `<video>` 引用原片**必须带 `id`**（如 `id="base"`）+ `data-media-start` 定位，否则媒体冻结
-- CSS transform 与 GSAP 动画不得动同一属性（strict lint 会拦）；transform 首帧交 GSAP 独占
-- 全屏 overlay 类元素若首帧即可见，CSS 加 `opacity:0` 作静态豁免（lint 规则 `gsap_fullscreen_overlay_starts_visible`）
-- 字幕组件类名有命名空间（曾有 `.sub{opacity:0}` 撞车吞掉内容的案例），自定义类名加前缀
-- 字体只用已部署的 `NotoSC`（fallback 写微软雅黑会被 lint 拦，除非有 @font-face）
-- 单镜头时长精确收在最后一条 cue 结束点
-- 源片尾部多留 0.8s 取帧余量
-- Windows 下渲染：用真实路径调用（软链接会被 Node 解析破坏入口判断）；清掉 `HTTP_PROXY`/`http_proxy` 大小写冲突的环境变量；浏览器用 `HYPERFRAMES_BROWSER_PATH` 指向系统 Edge
-- macOS 下渲染：`HYPERFRAMES_BROWSER_PATH` 指向 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`；无需清代理变量；设 `HYPERFRAMES_NO_TELEMETRY=1`；erduo 安装器要求 Node >= 22.20（WorkBuddy 自带 22.23.4 满足）
+审美检查至少覆盖：镜头调度是否实际可见、主持人是否合理回归、证据是否有进出逻辑、同一对象是否跨镜承接、图片是否真实落镜、镜头是否机械重复、动效是否与口播语义对齐。
 
-**渲染前 lint 预检（v2 新增，必做）：** 动手渲染前把上面契约逐条静态过一遍——`<video>` 带 id + `data-media-start`、transform 首帧交 GSAP 独占、全屏 overlay 首帧 `opacity:0`、自定义类名带前缀、字体只用 NotoSC。曾因渲完才被 strict lint 逐镜头拦下而重复渲染多轮；预检能在零渲染成本下拦掉绝大多数返工。
+## 7. 本仓库自有 HyperFrames 模板 fallback（仅用户明确同意降级时）
 
-**v3.3 实测补充（首次真出片，详见 `references/stage-b-rendering.md`）：** 上述契约在 HyperFrames 0.7.104 上全部验证通过；另补 4 条落地约束：
-
-1. **资源本地化**：GSAP 与 NotoSC 中文字体下载到 `assets/` 并用相对路径引用；源片与每镜对应窗口音频预切，不要依赖 audio 的 `data-media-start`
-2. **多 composition 源码放项目目录之外**：lint 会扫项目内所有 html，多个 `<audio>` 会被误判 `duplicate_audio_track`；源码放 `sources/`，每轮只 cp 一个到 `index.html`
-3. **纯 DOM 页面渲染**：无 `<video>` 的全屏信息页 / 决策页必须加 `--experimental-fast-capture=false`，否则 `drawElementImage` 报错失败；该类页面 `body` 底色用浅色 `#eef4fc` 而非黑色，避免底板淡入/淡出露黑底
-4. **拼接**：用 filter_complex concat 重编码并显式 `-r 15`；**不要**用 `concat demuxer -c copy`（实测 `r_frame_rate` 错乱成 45/1 且接缝黑帧）
-
-可直接复制的模板见 `references/templates/broll/`（**v3.9 起共 11 个**已通过门禁 + lint 的 composition，分属 6 种骨架家族，见 `references/broll-variety.md` 对照表；其中 5 镜成片版已内嵌字幕）。
-
-## 第 5 步 · 预览与确认（v4.0：默认连续完成）
-
-- **默认不暂停**：经济档/常规片连贯跑完分镜 → composition → 门禁 → 直接出完整时间轴 final，不在渲染中途停下来等用户确认。
-- 短试看片为**可选项**：仅当用户明确说"先出个样 / 内部草稿 / 给我看看风格"，才先出 3–5 镜 draft（540×960/15fps，带原声）；决策页只在这种预览片里出现，**成片必须整段移除**。
-- 预览片规格：分段渲染后 ffmpeg 拼接，接缝按成片顺序标注未验证段；如出决策页，3.5s，只列真正待定事项。
-- 真正不确定的素材/用途，在最终交付说明里一次性列清，不分 v1/v2/v3，不二次追问。
-
-**独立视觉检查仍至少做一次（底线，不能省）**：全新上下文或父级静帧抽样，只看实际画面判 `revise/ready`，重点查下半屏空窗、人物白化、白雾淡入、字幕断词、底部被遮挡、同构。
-
-## 第 6 步 · 全片 final
-
-1. 按导演计划与事实核验结果应用素材插入（小尺寸玻璃卡 + "示意插画"角标、不裁切不改色、用完即退场）；**二维码一律不放，占位框也不要**；已确认的偏好不再重复确认
-2. **内嵌字幕**：按 SRT cue 把每条字幕写成 `class="clip vp-caption"`（相对段起点换算时间，每条唯一 `data-track-index`，从 20 起），CSS 用 `left/right` 定位不写 `transform`，**`bottom` 必须 ≥11%**（底部约 9% 有裁切/覆盖线，见 stage-b-rendering.md 第 6 步）；白字 + `rgba(0,41,86,0.82)` 底板；底部安全区只放字幕
-3. **补齐剩余镜头使时间轴完整**（试看片跳过的段必须补，否则成片缺内容）；按时间轴顺序拼接，不是按文件编号顺序；成片贴回阶段 A 完整音轨而非分段拼接音轨
-4. final 渲染：**1080×1920 / 30fps / CRF15**，贴回原片完整音轨（AAC 192k/48kHz，-14 LUFS）
-5. 全片质检（必做）：
-   - 黑段扫描：无黑屏（含源片自带黑段，先修复再渲）
-   - 静音扫描：无 ≥0.8s 静音
-   - 响度/峰值：-14 LUFS、未削波
-   - 接缝：段边界压在 cue 上、逐元素机器比对
-   - **白雾检查**：原画淡入时长 ≤0.18–0.2s，过长会产生"白雾人像"开场（已踩过 0.35s 的坑）
-   - 抽帧确认：字幕逐条可读无断词、无二维码/占位框、公司蓝生效、素材到位、底部字幕未被遮挡、原片环境色原样
-   - **结尾节奏（v3.7）**：尾句 cue 后画面停留 ≥1.2s、落版/CTA ≥2.5s、音频 0.6–0.8s 淡出、画面淡出到浅色禁黑（详见 `references/broll-variety.md` 第三节）；抽最后 2s 帧确认有收束感
-   - **同构性检查（v3.7）**：逐镜核对骨架，≥2 镜仅文案不同而布局雷同 → revise 重做
-6. 拼接成片，写交付说明（工程文件位置、改某段动效的方法）
-
-## 交付清单
-
-- `broll-final.mp4`（1080×1920/30fps，内嵌口播字幕）
-- 配套 `.srt`（时间轴与成片一致，供用户后期替换字幕文案）
-- 交付说明文档（分镜设计、工程路径、可改点）
-
-
-## v4.0 网感导演接入
-
-- 按 references/duration-profiles.md 选择时长档，不按模板数量决定镜头数量。
-- 导演计划必须通过 python3 scripts/validate_director_plan.py plan.json --json；失败先修 plan，不启动渲染。
-- 45–75秒以钩子和少量高辨识视觉节点为主；75–180秒按观点/证据/解释组织；180–300秒章节化、形成信息峰谷并回归主持人。
-- 所有数据/引用标记事实状态；待核验数据不得作为确定事实呈现。
-- 全屏信息镜必须不透明底板；不支持的跨镜效果降级为 match-cut 或静态承接，不得声称实现真实3D穿越。
+仅当 erduo 不可用或宿主不兼容，且用户明确接受降级后，才允许使用本仓库自有的 HyperFrames + GSAP 通用模板（不是 erduo 自身锁定的 HyperFrames runtime 主链）。此路径必须标注 `fallback_engine=hyperframes`，不能宣称完成 erduo 原生创作接力；Wallstreet camera_direction 和 Vibe 真实图片资产仍必须落到镜头中。渲染前继续执行 `preflight_composition.py`，渲染后执行 `qc_gate.py` 和关键帧复核。

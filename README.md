@@ -1,8 +1,8 @@
 # talking-head-video-pipeline
 
-可在豆包或 WorkBuddy 任一软件内独立运行的口播视频后期流水线 Skill：两步剪辑（auto-editor 静音粗剪 + 本地 Whisper 转写精修去口误重复）→ 配套 SRT / 逐字稿导出 → HyperFrames 动效包装与 B-roll 成片。
+可在豆包或 WorkBuddy 任一软件内运行的口播视频流水线 Skill：两步剪辑（auto-editor + 本地 Whisper）→ SRT / 逐字稿 → erduo v1.1.1 父 Skill 角色接力作为 B-roll 主引擎；Wallstreet 提供镜头调度、Vibe-Knowledge 提供按需视觉资产、video-use 提供转写/时间线辅助。
 
-v3.x剪辑与渲染链路已在真实口播片上实测；v4.0新增网感导演规则、时长分档和导演计划校验器已通过静态正反例测试。v4.0新增视觉调度仍需在用户本机WorkBuddy/HyperFrames环境用真实素材验收。当前版本 `4.1.0`（见 `VERSION` / `CHANGELOG.md`）。
+v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；v4.2 的模块接口、导演计划校验和包自检由 CI 验证。erduo 上游 v1.1.1 已停止维护，且 Doubao / WorkBuddy 不在其官方支持矩阵内；四个模块的真实宿主调用与最终视觉效果仍需在用户本机用真实素材验收。当前版本 `4.2.0`（见 `VERSION` / `CHANGELOG.md`）。
 
 ## 目录结构
 
@@ -15,11 +15,12 @@ talking-head-video-pipeline/
 │   ├── viral-editing-director.md # 网感导演规则
 │   ├── duration-profiles.md      # 45秒至5分钟时长分档
 │   ├── agent-compatibility.md    # 豆包或WorkBuddy单软件适配
+│   ├── skill-integration-contract.md # 四个专业Skill的职责、调用与输入输出契约
 │   ├── mainland-network.md       # 大陆网络与离线降级
-│   ├── transition-recipes.md    # 转场与知识动画配方
+│   ├── transition-recipes.md    # Wallstreet镜头字段与Vibe视觉资产路由
 │   ├── pipeline-stage-a.md        # 阶段 A：两步剪辑完整 SOP 与复核清单
-│   ├── pipeline-stage-b.md        # 阶段 B：镜头规划、relay、技术契约与质检
-│   ├── stage-b-rendering.md       # HyperFrames 确定性渲染路径、命令、实测坑表
+│   ├── pipeline-stage-b.md        # 阶段 B：erduo主引擎、专业模块协作与质检
+│   ├── stage-b-rendering.md       # HyperFrames 降级渲染路径、命令、实测坑表
 │   ├── director-patterns.md       # 段落调度、导演表契约、素材演进链、镜头语法与转场
 │   ├── broll-variety.md           # 样式多样性硬规则、概念图解、结尾节奏、停顿剪辑
 │   ├── cost-control.md            # 三档开关、实测积分基线、零风险优化优先级
@@ -44,6 +45,15 @@ talking-head-video-pipeline/
     └── build_srt_template.py      # 字符级对齐生成 SRT / 逐字稿 / 时间码 md
 ```
 
+## v4.2 专业 Skill 集成原则
+
+本仓库不复制或自动安装第三方 Skill 源码。erduo、Wallstreet、Vibe-Knowledge、video-use 必须分别安装到当前宿主可扫描的 Skill 目录；`check_env.py --json` 会显示实际发现路径和缺失模块。只存在本仓库中的参考文档，不代表对应上游 Skill 已安装。
+
+- erduo 是唯一 B-roll 创作主引擎；Wallstreet 为 erduo Director 提供逐镜镜头调度输入；Vibe-Knowledge 按需生成视觉资产；video-use 只负责兼容的转写打包与时间线辅助。
+- 只有实际读取、执行并生成对应产物，才可报告调用成功；安装或提及 Skill 名称不算调用。
+- 当前宿主不支持 erduo 所需的独立上下文时标记 PARTIAL，不把同上下文自评冒充独立审美审核。
+- 本仓库自有 HyperFrames + GSAP 通用模板是经用户同意后的降级路径；erduo 自身锁定的 HyperFrames runtime 仍是正常主链。
+
 ## v4.0 适配原则
 
 - 目标成片45–300秒；按时长分档调整钩子、镜头密度、图解数量与结尾节奏。
@@ -65,7 +75,7 @@ talking-head-video-pipeline/
 python3 scripts/selftest.py --skip-env
 ```
 
-依赖外部组件（不在本仓库内，由工作台或本机 venv 提供）：`ffmpeg` / `ffprobe`、`auto-editor`、faster-whisper 模型、HyperFrames（erduo-broll-loop-engineering 及 `broll-*` stage）、Chrome 浏览器。
+依赖外部组件（不在本仓库内，由工作台或本机 venv 提供）：`ffmpeg` / `ffprobe`、`auto-editor`、faster-whisper 模型、erduo v1.1.1 父 Skill 与其固定运行时/角色参考、Wallstreet、Vibe-Knowledge（如需生图）、video-use（兼容 helper）、Chrome 浏览器。erduo 的旧 broll-* stage Skills 不属于新流程必需项。
 
 ## 运行环境要点
 

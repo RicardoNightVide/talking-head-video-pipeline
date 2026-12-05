@@ -1,10 +1,12 @@
-# 阶段 B 首次跑通 · HyperFrames 确定性渲染路径（v3.3 实测）
+# HyperFrames 降级渲染路径 · 非默认主引擎（v4.2）
 
-`pipeline-stage-b.md` 是 SOP；本文是**实际跑通的落地路径与踩坑清单**。2026-12-02 用真实口播片（37.312s）首次跑通阶段 B 试看片，4 镜 + 片尾决策页，34.218s / 540×960 / 15fps / 黑段 0。
+`pipeline-stage-b.md` 是当前正式 SOP；本文只保留历史实测过的 HyperFrames + GSAP 降级路径与踩坑清单。2026-12-02 的 4 镜试片证明这条 fallback 能技术渲染，不证明它与 erduo 的 B-roll 创作质量等价。
 
-## 为什么不走 erduo 完整 v1 编排
+## v4.2 路由：默认不绕开 erduo
 
-erduo 的 `broll-director` → `plan-runtime.mjs` → 14 个 stage → `assemble-frozen-production.mjs` 是给多智能体流水线用的；本机安装的 14 个 stage 里 `broll-runtime-plan` / `broll-render` / `broll-shot-export` 等在 v1 中已标 **legacy/read-only，禁止在新生产中 dispatch**。对「出 3–5 个镜头的试看片」这个目标，最短可用路径是**直接用 HyperFrames CLI 写 composition → check → draft render → ffmpeg 拼接**。SOP 的第 1/2/4/5 步全部照常执行，只是第 3 步的"智能体"落到单上下文直接写源码。
+当前阶段 B 默认由安装的 erduo 父 Skill 主导创作。必须读取该安装版本的父级 `SKILL.md` 并遵循其当前工作流。旧安装中的 `broll-runtime-plan` / `broll-render` / `broll-shot-export` 等若标记为 **legacy/read-only**，禁止 dispatch；但这不构成绕开当前父 Skill、默认改用 HyperFrames 的理由。
+
+只有 erduo 缺失或当前宿主无法完成其独立上下文要求，且用户明确接受质量降级时，才使用本文的 HyperFrames CLI → check → draft render → ffmpeg 合成路径。该结果必须标注 `fallback_engine=hyperframes`，不得称为 erduo 原生流程或独立审美审核。Wallstreet 导演字段与 Vibe-Knowledge 实际生成的视觉资产仍须被渲染引用。
 
 ## 环境前置（缺一不可）
 

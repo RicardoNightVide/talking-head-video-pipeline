@@ -1,10 +1,10 @@
 ---
 name: talking-head-video-pipeline
-description: 45秒至5分钟中文口播视频智能剪辑与导演流水线 v4.1：单软件端到端执行，保留原声与原意，执行静音粗剪、Whisper转写、保守去口误、语义节奏规划、开场钩子诊断、动态字幕、B-roll、镜头承接、知识动画、声音设计、竖屏包装与自动质检；本地优先、离线可降级、豆包与WorkBuddy兼容，适配中国大陆网络受限环境，不依赖境外在线服务或云端生成。
+description: 45秒至5分钟中文口播视频智能剪辑与导演流水线 v4.2：单软件端到端执行，保留原声与原意，执行静音粗剪、Whisper转写、保守去口误、语义节奏规划、开场钩子诊断、动态字幕、B-roll、镜头承接、知识动画、声音设计、竖屏包装与自动质检；本地优先、离线可降级、豆包与WorkBuddy兼容，适配中国大陆网络受限环境，不依赖境外在线服务或云端生成。
 agent_created: true
 ---
 
-# 口播视频智能剪辑与导演流水线（v4.1.0 · 单软件端到端 · 网感节奏 · 中国大陆网络友好）
+# 口播视频智能剪辑与导演流水线（v4.2.0 · 单软件端到端 · 网感节奏 · 中国大陆网络友好）
 
 
 
@@ -16,15 +16,28 @@ agent_created: true
 2. 当前宿主软件独立负责：读取素材 → 理解口播 → 生成剪辑/导演计划 → 执行剪辑与渲染 → 质检 → 交付。不得把另一个软件写成必需的下一站。
 3. 先检测当前宿主是否同时具备本地文件读取、终端/脚本执行、FFmpeg及渲染环境访问能力。能力齐全则在当前软件内跑完整流程；缺少能力则明确指出具体缺项，并在当前软件可完成的范围内交付，不得伪称已渲染。
 4. **豆包模式**与**WorkBuddy模式**只是两种独立运行配置，不是前后工序。每种模式都必须从输入素材开始，且只能使用当前软件实际拥有的工具和权限。
-5. 多智能体/子任务只有在当前宿主软件内部原生可用时才可选用；默认单智能体完成。任何子任务不得转交给另一款软件。
+5. 阶段 A 默认由当前宿主单智能体完成；阶段 B 的 erduo 原生质量流程需要当前宿主支持其独立 Director / fresh Creator / Parent / Reviewer 上下文。仅在宿主原生支持时启用内部多智能体；不支持时必须标记 PARTIAL，不得用同上下文角色扮演冒充独立审美审核。任何子任务不得转交给另一款软件。
 6. 运行日志与交付报告必须注明本次宿主软件、已实际执行的命令、通过/失败的检查项，以及未执行的环节。没有真实命令执行或渲染产物时，不得报告“剪辑完成”。
 7. 用户更换宿主软件时，视为下一次独立任务；不得要求两款软件同时在线或共享上下文。
 
+## v4.2 专业 Skill 集成规则（必读）
+
+执行阶段 B 前必须读取 `references/skill-integration-contract.md`。本仓库不打包或自动安装四个外部 Skill；必须在当前宿主 Skill 根目录中发现真实安装。四个外部 Skill 不是平级剪辑引擎：
+
+- **erduo-broll-loop-engineering：唯一 B-roll 创作/镜头工程主引擎**；必须读取本机父 Skill 的真实 `SKILL.md`，按其当前版本执行。上游要求独立 Director、fresh Creator、Parent 渲染和独立 Reviewer；宿主不支持内部独立上下文时只能标记 PARTIAL，不能伪称完成完整接力。
+- **Wallstreet：镜头调度模块**；为 erduo Director 提供逐镜景别、镜头运动、主持人状态、转场机制和承接对象，不另建第二套最终分镜。只借镜头语言，不调用其完整渲染、混音或配音链。
+- **Vibe-Knowledge：视觉资产模块**；按镜头需要生成图片/分层插画，并把真实生成文件交给 erduo 使用。不得把它降级为“参考几种 SVG 动效”；不得调用它的 TTS、默认 BGM、cine 或最终成片链。付费生图先估价、获用户同意。
+- **video-use：转写阅读/时间线分析辅助**；只调用已验证兼容的 `pack_transcripts.py` / `timeline_view.py` 和兼容的正确性规则，不调用它的 Scribe 云转写、render.py、grade.py 作为第二套剪辑引擎。
+
+主流水线负责阶段 A、模块路由、时间码契约、总合成和质检；不再用自有 HyperFrames 通用模板静默替代 erduo 的 B-roll 创作。只有 erduo 缺失或当前宿主不兼容时，才可在同一宿主内使用 HyperFrames 降级路径，并必须先向用户说明降级，不得宣称等同于 erduo 原生质量闭环。
+
+每次任务必须交付 `skill-integration-report.json`，分别记录每个模块 available / invoked / skipped / blocked / partial、实际读取路径、实际执行工具、输出文件与失败原因。安装存在不等于调用成功。
+
 ## v4.0 总导演规则（必读）
 
-目标是把45秒至5分钟中文口播剪成节奏自然、信息清楚、视觉有记忆点、可发布的短视频。执行前必须读取 viral-editing-director.md、duration-profiles.md、agent-compatibility.md、mainland-network.md、transition-recipes.md、director-plan.schema.json 和 validate_director_plan.py。
+目标是把45秒至5分钟中文口播剪成节奏自然、信息清楚、视觉有记忆点、可发布的短视频。执行前必须读取 skill-integration-contract.md、viral-editing-director.md、duration-profiles.md、agent-compatibility.md、mainland-network.md、transition-recipes.md、director-plan.schema.json 和 validate_director_plan.py。
 
-总原则：阶段A保留原有两步剪辑与保守EDL；阶段B先做语义导演计划，再由现有 HyperFrames + GSAP 渲染。wallstreet只吸收镜头调度与转场语法，vibe-knowledge只吸收知识动画组件设计；不得把第二套渲染器、云端配音或联网字体设为必需依赖。
+总原则：阶段A保留原有两步剪辑与保守EDL；阶段B由 erduo 主引擎制作 B-roll，Wallstreet 提供逐镜导演调度，Vibe-Knowledge 按需提供真实生成的图片/分层视觉资产，video-use 提供兼容的转写阅读与时间线检查。本仓库自有 HyperFrames + GSAP 通用模板仅作为 erduo 不可用时的明确降级路径，不得静默取代 erduo。不得把第二套完整渲染器、云端配音或联网字体设为必需依赖。
 
 1. 识别目标时长和内容类型，按时长档选择节奏密度，不以固定“每几秒必须切镜”作为硬规则。
 2. 识别钩子、冲突/反差、核心观点、证据、解释、结论和CTA。默认不创造新事实；重排时保留源时间码并避免重复。
@@ -39,7 +52,7 @@ agent_created: true
 本技能固化一套已在生产中多轮验证的口播视频后期流程，分两个阶段：
 
 - **阶段 A · 两步剪辑**：auto-editor 粗剪（只切长空白）→ 本地 Whisper 精修（去口误/重复句）→ 输出干净版成片 + SRT/逐字稿
-- **阶段 B · 动效包装**：以 SRT 为时间轴骨架，用 HyperFrames 做 B-roll 包装，默认连贯出完整成片（试看片/确认页为可选项，不再是硬性暂停点）
+- **阶段 B · 专业 B-roll 创作**：以 SRT 为时间轴骨架，由 erduo 主引擎制作 B-roll；Wallstreet 提供镜头调度字段，Vibe-Knowledge 按需生成图片/分层资产，video-use 提供兼容的转写阅读与时间线辅助；本仓库自有 HyperFrames + GSAP 模板仅为用户明确同意后的降级路径；erduo 自身锁定的 HyperFrames runtime 仍是其正常主链。
 
 **v3 变更**：新增 Step 0 环境自检与按结果路由；新增 `check_env.py` / `transcribe_local.py` / `setup_model.py` 三个确定性脚本；新增 `references/environment.md` 记录实测路径与跨平台差异。已验证的剪辑参数、风格规范、三档成本开关与质检项全部保留。
 
@@ -158,13 +171,13 @@ python3 <skill_dir>/scripts/preflight_composition.py --assert-index shots/index.
 
 ## 成本档位开关（进入阶段 B 前必须先判定）
 
-**默认走「经济档」，无需询问用户。** 仅当用户明确说出下列触发语时才切档：
+**默认走「质量档」（erduo 当前原生质量流程），无需询问用户。** 用户明确提出节省积分或仅需草稿时，才降低视觉资产数量或选择降级路径；不得为了省成本静默绕开 erduo 的独立审美闭环。
 
 | 档位 | 触发语 / 场景 | 阶段 B 结构 | 独立视觉审核 |
 |---|---|---|---|
-| **经济档（默认）** | 日常更新、常规招生片、无特别说明 | **单智能体**：导演与创作者合并为同一上下文，一次产出分镜 plan + composition | **保留一次**全新上下文独立审核（静帧抽样，判 revise/ready） |
-| **标准档** | "对外正式片 / 最高质量 / 品牌片 / 要投放 / 走完整流程" | 当前宿主软件内部的独立导演 → 并行创作者 → 渲染 → 独立审核；若当前软件不支持内部多智能体，则由单智能体按同一清单顺序执行 | 完整循环（revise→修复→复检） |
-| **极简档** | "先随便出个样 / 内部草稿 / 给自己看 / 快速预览 / 别太费积分" | 全单智能体，无多智能体分工 | **至少一次**父级静帧自检（不做全新上下文审核） |
+| **质量档（默认）** | 日常更新、常规招生片、无特别说明 | erduo 当前版本的 Director → fresh Creator → Parent 渲染 → 独立 Reviewer → 定点返修；Wallstreet 与 Vibe 按镜头需要参与 | 完整独立审美审核与返修闭环 |
+| **经济档** | "省积分 / 少生图 / 经济档" | 保留 erduo 主流程和独立审核；优先复用素材、减少非关键生图、降低非必要复杂镜头 | 完整独立审美审核；不得用同构模板复制替代创作 |
+| **极简档** | "先随便出个样 / 内部草稿 / 给自己看 / 快速预览 / 别太费积分" | 仅用户明确接受降级后使用单上下文或 HyperFrames fallback | 至少一次真实画面检查；标记 PARTIAL / draft，不冒充 erduo 完整质量流程 |
 
 **不可突破的底线：无论哪一档，独立视觉检查至少保留一次。** 实测 7 轮 B-roll 的审核每轮都判 `revise`，且阻塞项都是真实可见缺陷（下半屏空窗、人物白化、白雾淡入、字幕断词）——创作者自审有确认偏误，漏到交付再由用户打回，代价是一整轮 500–900 积分。
 
@@ -224,12 +237,12 @@ python3 <skill_dir>/scripts/preflight_composition.py --assert-index shots/index.
 
 ## 阶段 B · 动效包装（概要）
 
-详细 SOP、镜头规划规则、技术契约与质检项见 **references/pipeline-stage-b.md**；**首次跑通的确定性落地路径、命令、9 个实测坑与可复制模板见 references/stage-b-rendering.md**。骨架：
+详细 SOP、镜头规划规则、专业 Skill 调用契约与质检项见 **references/pipeline-stage-b.md** 和 **references/skill-integration-contract.md**；**HyperFrames 降级路径、命令、实测坑与可复制模板见 references/stage-b-rendering.md**。骨架：
 
-1. 依托 SRT 通读理解全片内容 → 拆镜头，逐段定为三种处理之一：**保留原画 / 人物旁动效 / 人物退出全屏**；**v3.7：列概念清单 + 按 broll-variety.md 确保按时长分档检查视觉家族数量（45–75秒至少2种；更长视频建议≥3种）**；**v3.9：按 director-patterns.md 写导演表（says/承接/素材形态），段落级调度主持人与证据**
-2. **按档位**执行 relay：经济档单智能体 + 一次独立审核；标准档完整 relay；极简档单智能体 + 静帧自检
-3. 资源本地化（GSAP / NotoSC 字体 / 源片 / 分段音频）→ 复制 `references/templates/broll/` 模板改文案 → **Step 0.5 静态门禁 `pass`** → `lint --json` / `check --json` 全绿。**默认连贯出全片 final，不设"先出试看片等确认"的硬门禁**；仅当用户明确要样/草稿时，先渲 draft 短试看片（540×960/15fps，带原声，素材决策页只列真正待定项）→ **filter_complex 重编码拼接并显式 `-r`** → 独立视觉审核 + 声音校验，待定事项一次收齐在交付说明里列清
-4. 应用公司蓝蓝色阶、按需插入素材（无真实文件不伪造）、**补齐剩余镜头使时间轴完整**、**贴回阶段 A 完整音轨**、内嵌字幕，final 渲染 1080×1920/30fps CRF15（`--resolution=portrait`）；**拼接阶段无条件叠加恒定底部底板**（见 stage-b-rendering.md 第 7/8 步）；**结尾镜按 broll-variety.md 第三节放宽退场（停留 ≥1.2s / 落版 ≥2.5s / 音频淡出）**
+1. 读取 skill-integration-contract.md 与当前外部 Skill；依托 SRT 通读理解全片内容，由 erduo Director 负责最终镜头边界，Wallstreet 的 camera_direction 作为导演输入 → 逐段定为三种处理之一：**保留原画 / 人物旁动效 / 人物退出全屏**；**v3.7：列概念清单 + 按 broll-variety.md 确保按时长分档检查视觉家族数量（45–75秒至少2种；更长视频建议≥3种）**；**v3.9：按 director-patterns.md 写导演表（says/承接/素材形态），段落级调度主持人与证据**
+2. **按档位**执行 erduo 当前版本的创作接力：质量档完整独立上下文闭环；经济档保留闭环、减少非关键资产成本；极简档仅在用户明确同意后降级
+3. Vibe-Knowledge 对需要的镜头生成真实图片/分层资产并登记；erduo Creator 使用 Wallstreet camera_direction 与 Vibe 资产制作逐镜 B-roll；Parent 渲染并由独立 Reviewer 实际审看。只有用户明确接受降级时，才使用本仓库模板与 HyperFrames fallback。
+4. 主流水线按时间码把 erduo 镜头与阶段 A 干净版、原声和字幕合成；若走 HyperFrames fallback，则按 stage-b-rendering.md 的 preflight、底部底板和编码规则执行；**结尾镜按 broll-variety.md 第三节放宽退场（停留 ≥1.2s / 落版 ≥2.5s / 音频淡出）**
 5. 全片质检走 `scripts/qc_gate.py` 一条命令：规格/解码/黑段/静音/响度/时长对齐/底部一致性/审核拼图一次出齐，`status=fail` 禁止交付
 
 ## 环境与踩坑
@@ -250,7 +263,8 @@ python3 <skill_dir>/scripts/preflight_composition.py --assert-index shots/index.
 - `scripts/render_edl_template.py` — **v3.2 新增模板**：保守 EDL 渲染（分段精确重编码 + 30ms 淡变 + 无损拼接 + 两遍线性 loudnorm），含 `-ss` 前置等关键坑注释
 - `scripts/build_srt_template.py` — **v3.2 新增模板**：字符级对齐生成 SRT / 逐字稿 / 带时间码 md（响度归一化后 `spacing=0` 时的退化方案）
 - `references/pipeline-stage-a.md` — 两步剪辑完整流水线（命令、参数、复核清单）
-- `references/pipeline-stage-b.md` — B-roll 动效包装 SOP（镜头规划、风格规范、三档 relay、lint 预检、技术契约、质检）
+- `references/pipeline-stage-b.md` — erduo 主引擎与专业 Skill 协作 SOP（镜头规划、资产生成、返修与质检）
+- `references/skill-integration-contract.md` — erduo / Wallstreet / Vibe-Knowledge / video-use 的真实调用边界与输入输出契约
 - `references/stage-b-rendering.md` — **v3.3 新增**：阶段 B 首次跑通的 HyperFrames 确定性渲染路径（资源本地化、项目结构、composition 契约、lint 预检、渲染命令、拼接、独立审核、9 个实测坑表）
 - `references/templates/broll/` — **v3.9**：11 个可直接改用的 composition 模板，**分属 6 种骨架家族可轮换**：shot1–5 玻璃拟态系（5 镜成片版，已内嵌字幕 + 素材决策页）、shot6 全屏概念图解（番茄钟圆盘/循环流程）、shot7 对比双卡（误区 vs 正解）、shot8 关键词大字报（金句/关键词轰炸）、shot9 主持人+浮动证据窗、shot10 递进链落到结论；shot6–10 均已通过 preflight 门禁与 lint（assets 需复制进真实项目）
 - `references/broll-variety.md` — **v3.7 新增 · 阶段 B 出分镜 plan 前必读**：样式多样性规则（按时长分档设置骨架数量、同构即 revise）、概念驱动图解流程（先检索再设计，映射表）、结尾节奏规范、停顿剪辑精进清单、模板库对照表与分镜验收清单
