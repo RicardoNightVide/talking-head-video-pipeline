@@ -70,7 +70,7 @@
 
 - 用本地 faster-whisper `large-v3-turbo`（中文准确率远高于 small；small 的错字会导致误删判断，禁止用 small 做精修依据）
 - `commands.whisper_model` 是**绝对目录路径**（如 `.../models/large-v3-turbo`），必须用 `--model-dir` 传；不要塞进 `--model`
-- 输出 `words` JSON 内含 `word` / `spacing` 两类条目，下游 `video-use/helpers/pack_transcripts.py` 按 ≥0.5s 静音断句，实测可直接消费
+- 输出 `words` JSON 内含 `word` / `spacing` 两类条目（字段为 `type/text/start/end`）；通过结构检查后，可由 `video-use/helpers/pack_transcripts.py` 按 ≥0.5s 静音断句，生成 `takes_packed.md` 供语义阅读。该 helper 只负责转写打包，不接管剪辑决策和渲染。
 - ⚠️ 不能用系统 `python3` 跑：脚本依赖 venv 里的 `faster_whisper` / `ctranslate2` / `av`
 
 **核查（保守原则）：**
@@ -115,6 +115,10 @@
 - 语义存疑处原样保留，列入"待确认清单"建议用户对照原片听一遍
 
 **SRT 校验（必做）：** 0 重叠、0 越界、最短字幕 ≥1s、ffprobe 能完整读出、ffmpeg 可解析。
+
+## video-use 辅助（可选但推荐）
+
+本地转写完成后，如已安装 video-use 且 helper 通过输入结构检查，运行 `helpers/pack_transcripts.py --edit-dir <项目>/edit` 生成短语级阅读稿；在歧义切点或审片时按需运行 `helpers/timeline_view.py` 生成 filmstrip/waveform。**不要运行 video-use 的 Scribe 转写、render.py 或 grade.py 来替代本阶段流程。**
 
 ## 交付清单
 
