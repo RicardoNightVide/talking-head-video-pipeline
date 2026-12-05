@@ -19,7 +19,7 @@ talking-head-video-pipeline/
 │   ├── mainland-network.md       # 大陆网络与离线降级
 │   ├── transition-recipes.md    # Wallstreet镜头字段与Vibe视觉资产路由
 │   ├── pipeline-stage-a.md        # 阶段 A：两步剪辑完整 SOP 与复核清单
-│   ├── pipeline-stage-b.md        # 阶段 B：镜头规划、relay、技术契约与质检
+│   ├── pipeline-stage-b.md        # 阶段 B：erduo主引擎、专业模块协作与质检
 │   ├── stage-b-rendering.md       # HyperFrames 降级渲染路径、命令、实测坑表
 │   ├── director-patterns.md       # 段落调度、导演表契约、素材演进链、镜头语法与转场
 │   ├── broll-variety.md           # 样式多样性硬规则、概念图解、结尾节奏、停顿剪辑
