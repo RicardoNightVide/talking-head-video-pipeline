@@ -256,5 +256,59 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "project": {
+            "properties": {
+              "creative_modules": {
+                "contains": {
+                  "const": "wallstreet-explainer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "shots": {
+            "items": {
+              "required": [
+                "camera_direction"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "project": {
+            "properties": {
+              "creative_modules": {
+                "contains": {
+                  "const": "vibe-knowledge"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "shots": {
+            "items": {
+              "required": [
+                "visual_asset_plan"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
 }
