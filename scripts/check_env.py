@@ -329,7 +329,7 @@ def build_report():
 
     # 主动扫描死链：断掉的软链接不算"已安装"，且要明确报出来
     broken_links = []
-    for root in (SKILLS, AGENT_SKILLS):
+    for root in (SKILLS, AGENT_SKILLS, *EXTRA_SKILL_ROOTS):
         if not root.is_dir():
             continue
         try:
