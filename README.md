@@ -1,8 +1,8 @@
 # talking-head-video-pipeline
 
-可在豆包或 WorkBuddy 任一软件内运行的口播视频流水线 Skill：两步剪辑（auto-editor + 本地 Whisper）→ SRT / 逐字稿 → erduo B-roll 主引擎；Wallstreet 镜头导演、Vibe-Knowledge 视觉资产、video-use 转写/时间线辅助按模块调用。
+可在豆包或 WorkBuddy 任一软件内运行的口播视频流水线 Skill：两步剪辑（auto-editor + 本地 Whisper）→ SRT / 逐字稿 → erduo v1.1.1 父 Skill 角色接力作为 B-roll 主引擎；Wallstreet 提供镜头调度、Vibe-Knowledge 提供按需视觉资产、video-use 提供转写/时间线辅助。
 
-v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；v4.2 的模块接口、导演计划校验和包自检由 CI 验证。erduo / Wallstreet / Vibe-Knowledge 的真实宿主集成与最终视觉效果仍需在用户本机用真实素材验收。当前版本 `4.2.0`（见 `VERSION` / `CHANGELOG.md`）。
+v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；v4.2 的模块接口、导演计划校验和包自检由 CI 验证。erduo 上游 v1.1.1 已停止维护，且 Doubao / WorkBuddy 不在其官方支持矩阵内；四个模块的真实宿主调用与最终视觉效果仍需在用户本机用真实素材验收。当前版本 `4.2.0`（见 `VERSION` / `CHANGELOG.md`）。
 
 ## 目录结构
 
@@ -73,7 +73,7 @@ talking-head-video-pipeline/
 python3 scripts/selftest.py --skip-env
 ```
 
-依赖外部组件（不在本仓库内，由工作台或本机 venv 提供）：`ffmpeg` / `ffprobe`、`auto-editor`、faster-whisper 模型、erduo 当前父 Skill 与其固定运行时、Wallstreet、Vibe-Knowledge（如需生图）、video-use（兼容 helper）、Chrome 浏览器。
+依赖外部组件（不在本仓库内，由工作台或本机 venv 提供）：`ffmpeg` / `ffprobe`、`auto-editor`、faster-whisper 模型、erduo v1.1.1 父 Skill 与其固定运行时/角色参考、Wallstreet、Vibe-Knowledge（如需生图）、video-use（兼容 helper）、Chrome 浏览器。erduo 的旧 broll-* stage Skills 不属于新流程必需项。
 
 ## 运行环境要点
 
