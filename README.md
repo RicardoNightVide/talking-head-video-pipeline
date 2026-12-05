@@ -52,7 +52,7 @@ talking-head-video-pipeline/
 - erduo 是唯一 B-roll 创作主引擎；Wallstreet 为 erduo Director 提供逐镜镜头调度输入；Vibe-Knowledge 按需生成视觉资产；video-use 只负责兼容的转写打包与时间线辅助。
 - 只有实际读取、执行并生成对应产物，才可报告调用成功；安装或提及 Skill 名称不算调用。
 - 当前宿主不支持 erduo 所需的独立上下文时标记 PARTIAL，不把同上下文自评冒充独立审美审核。
-- HyperFrames + GSAP 是经用户同意后的降级路径，不再默认绕开 erduo。
+- 本仓库自有 HyperFrames + GSAP 通用模板是经用户同意后的降级路径；erduo 自身锁定的 HyperFrames runtime 仍是正常主链。
 
 ## v4.0 适配原则
 
