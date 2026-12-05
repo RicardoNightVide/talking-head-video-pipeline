@@ -2,7 +2,7 @@
 
 豆包工作台内运行的口播视频后期流水线 Skill：两步剪辑（auto-editor 静音粗剪 + 本地 Whisper 转写精修去口误重复）→ 配套 SRT / 逐字稿导出 → HyperFrames 动效包装与 B-roll 成片。
 
-v3.x剪辑与渲染链路已在真实口播片上实测；v4.0新增网感导演规则、时长分档和导演计划校验器已通过静态正反例测试。v4.0新增视觉调度仍需在用户本机WorkBuddy/HyperFrames环境用真实素材验收。当前版本 `4.0.0`（见 `VERSION` / `CHANGELOG.md`）。
+v3.x剪辑与渲染链路已在真实口播片上实测；v4.0新增网感导演规则、时长分档和导演计划校验器已通过静态正反例测试。v4.0新增视觉调度仍需在用户本机WorkBuddy/HyperFrames环境用真实素材验收。当前版本 `4.0.1`（见 `VERSION` / `CHANGELOG.md`）。
 
 ## 目录结构
 
