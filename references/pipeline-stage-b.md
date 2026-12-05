@@ -12,7 +12,7 @@
 ## 0. 模块与宿主能力探测
 
 1. 只选择当前宿主（豆包或 WorkBuddy），禁止跨软件协作。
-2. 检查 erduo 父 Skill 版本、路径和实际可调用能力；确认当前宿主是否能提供上游要求的独立 Director / fresh Creator / Parent / Reviewer 上下文。
+2. 检查 erduo v1.1.1 父 Skill、角色参考文件和 task preparer 是否在位；确认当前宿主是否能提供上游要求的独立 Director / fresh Creator / Parent / Reviewer 上下文。新流程只加载父 Skill 角色参考，不加载旧 broll-* stage Skills。
 3. 检查 Wallstreet、Vibe-Knowledge 的真实安装路径；不能仅凭主流水线文档里出现名称就认为已安装。
 4. 检查 video-use 的 `pack_transcripts.py`、`timeline_view.py` 是否存在且可运行。
 5. 输出模块状态：`FULL / PARTIAL / BLOCKED`。若 erduo 独立上下文能力不可用，暂停正式 B-roll 生产，报告 PARTIAL；只有用户明确接受质量降级后，才可使用后文 HyperFrames fallback。
@@ -49,11 +49,11 @@
 
 ## 4. erduo 主引擎：唯一 B-roll 创作与逐镜审美返修流程
 
-1. 以当前安装的 erduo 父 Skill `SKILL.md` 为准，执行其当前版本的 Director → fresh Creator（连续章节）→ Parent 渲染 → 独立 Reviewer → 原 Creator 定点返修流程。
+1. 以当前安装的 erduo v1.1.1 父 Skill `SKILL.md` 与其角色参考文件为准，运行 `prepare-creative-task.mjs`，执行 Director → fresh Creator（连续章节）→ Parent 渲染 → 独立 Reviewer → 原 Creator 定点返修流程。不要同时加载旧 broll-* stage Skills。
 2. 交给 Creator 的输入包括：完整原始 SRT、design、Wallstreet 导演字段、Vibe 生成资产及素材来源、品牌规范、相邻镜头承接关系。
 3. Parent 负责确定性计划校验、逐镜渲染、完整解码、联系表/预览装配；Reviewer 必须实际查看渲染媒体，而不只是 JSON 或源码。
 4. 质量问题回到原 Creator，只返修问题镜头和受影响的接缝；不能用重复模板、随机转场或增加无关装饰来掩盖问题。
-5. 不 dispatch 被标记 legacy/read-only 的旧 `broll-*` stage；不要因为旧 stage 目录存在就绕过当前父 Skill 的版本流程。
+5. 不加载或 dispatch 被标记 legacy/read-only 的旧 `broll-*` stage；不要因为旧 stage 目录存在就绕过当前父 Skill 的角色参考流程。
 6. 当前宿主不能启动独立上下文时，明确标记 erduo `PARTIAL`；不得把单上下文自评冒充独立审美审核。未经用户同意，不切换到 HyperFrames fallback。
 
 ## 5. 与阶段 A 主片合成
