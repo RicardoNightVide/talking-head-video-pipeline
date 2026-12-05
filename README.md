@@ -1,8 +1,8 @@
 # talking-head-video-pipeline
 
-豆包工作台内运行的口播视频后期流水线 Skill：两步剪辑（auto-editor 静音粗剪 + 本地 Whisper 转写精修去口误重复）→ 配套 SRT / 逐字稿导出 → HyperFrames 动效包装与 B-roll 成片。
+可在豆包或 WorkBuddy 任一软件内独立运行的口播视频后期流水线 Skill：两步剪辑（auto-editor 静音粗剪 + 本地 Whisper 转写精修去口误重复）→ 配套 SRT / 逐字稿导出 → HyperFrames 动效包装与 B-roll 成片。
 
-v3.x剪辑与渲染链路已在真实口播片上实测；v4.0新增网感导演规则、时长分档和导演计划校验器已通过静态正反例测试。v4.0新增视觉调度仍需在用户本机WorkBuddy/HyperFrames环境用真实素材验收。当前版本 `4.0.1`（见 `VERSION` / `CHANGELOG.md`）。
+v3.x剪辑与渲染链路已在真实口播片上实测；v4.0新增网感导演规则、时长分档和导演计划校验器已通过静态正反例测试。v4.0新增视觉调度仍需在用户本机WorkBuddy/HyperFrames环境用真实素材验收。当前版本 `4.1.0`（见 `VERSION` / `CHANGELOG.md`）。
 
 ## 目录结构
 
@@ -14,7 +14,7 @@ talking-head-video-pipeline/
 ├── references/
 │   ├── viral-editing-director.md # 网感导演规则
 │   ├── duration-profiles.md      # 45秒至5分钟时长分档
-│   ├── agent-compatibility.md    # 豆包/WorkBuddy适配
+│   ├── agent-compatibility.md    # 豆包或WorkBuddy单软件适配
 │   ├── mainland-network.md       # 大陆网络与离线降级
 │   ├── transition-recipes.md    # 转场与知识动画配方
 │   ├── pipeline-stage-a.md        # 阶段 A：两步剪辑完整 SOP 与复核清单
@@ -47,7 +47,7 @@ talking-head-video-pipeline/
 ## v4.0 适配原则
 
 - 目标成片45–300秒；按时长分档调整钩子、镜头密度、图解数量与结尾节奏。
-- 豆包负责中文任务理解和导演计划；WorkBuddy优先负责本地文件、脚本、依赖和渲染。两者权限不同，必须先检测。
+- 每次任务只选豆包或 WorkBuddy 一款软件；当前软件独立承担从素材读取到剪辑、渲染、质检和交付的全流程。不得跨软件分工。先检测当前软件权限，缺少权限就如实降级。
 - 核心流程local-first；npm/PyPI/模型/浏览器镜像是可选下载通道，不是运行时强依赖。
 - Intel Mac、Apple Silicon、Windows x64均支持CPU基线；AMD/Apple硬件编码须探测成功才启用。
 - 不强制依赖在线素材服务、Google Fonts、云端TTS、在线生图或API Key。
