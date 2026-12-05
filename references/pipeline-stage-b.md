@@ -80,6 +80,6 @@ erduo 交付的 B-roll 镜头必须保留原始 cue / 输出时间轴映射。�
 
 审美检查至少覆盖：镜头调度是否实际可见、主持人是否合理回归、证据是否有进出逻辑、同一对象是否跨镜承接、图片是否真实落镜、镜头是否机械重复、动效是否与口播语义对齐。
 
-## 7. HyperFrames fallback（仅用户明确同意降级时）
+## 7. 本仓库自有 HyperFrames 模板 fallback（仅用户明确同意降级时）
 
-仅当 erduo 不可用或宿主不兼容，且用户明确接受降级后，才允许使用本仓库现有 HyperFrames + GSAP 模板。此路径必须标注 `fallback_engine=hyperframes`，不能宣称完成 erduo 原生创作接力；Wallstreet camera_direction 和 Vibe 真实图片资产仍必须落到镜头中。渲染前继续执行 `preflight_composition.py`，渲染后执行 `qc_gate.py` 和关键帧复核。
+仅当 erduo 不可用或宿主不兼容，且用户明确接受降级后，才允许使用本仓库自有的 HyperFrames + GSAP 通用模板（不是 erduo 自身锁定的 HyperFrames runtime 主链）。此路径必须标注 `fallback_engine=hyperframes`，不能宣称完成 erduo 原生创作接力；Wallstreet camera_direction 和 Vibe 真实图片资产仍必须落到镜头中。渲染前继续执行 `preflight_composition.py`，渲染后执行 `qc_gate.py` 和关键帧复核。
