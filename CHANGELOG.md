@@ -1,3 +1,24 @@
+# Changelog
+
+## 4.0.0 — 2026-12-05
+
+### Added
+- 中文口播网感导演规范：原话钩子识别、内容结构拆分、三态画面调度、字幕层级、声音设计与事实保护。
+- 45–75秒、75–180秒、180–300秒三档导演策略，避免固定频率硬切。
+- 豆包/WorkBuddy执行边界、中国大陆网络与离线优先规范。
+- HyperFrames + GSAP转场配方；只吸收wallstreet导演语法和vibe-knowledge组件设计，不引入第二套渲染器。
+- 导演计划JSON Schema、样例与纯Python标准库校验器；自检覆盖正例、时间边界和超时长负例。
+- AMD/Intel/Apple平台编码探测与CPU回退规则；镜像、浏览器、字体与模型下载均为可选路径。
+
+### Fixed
+- 统一阶段B默认连续完成与可选试看片的冲突文案。
+- 明确blurToBase只适用于主持人/浮窗状态，全屏信息镜必须不透明覆盖原画。
+- 更新README、Skill路由、文件清单和包自检。
+
+### Preserved
+- v3.x两步剪辑、Whisper、本地EDL/SRT、HyperFrames + GSAP、成本控制、模板门禁、成片QC与既有品牌偏好。
+- 不强制联网、不强制云端配音/生图/素材服务，不把GPU加速作为前置条件。
+
 # 变更记录 · talking-head-video-pipeline
 
 版本号见同目录 `VERSION`。每次改动都在本文件追加一条，`selftest.py` 会校验 `VERSION` 与 `SKILL.md` 标题一致。

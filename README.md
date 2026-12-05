@@ -2,7 +2,7 @@
 
 豆包工作台内运行的口播视频后期流水线 Skill：两步剪辑（auto-editor 静音粗剪 + 本地 Whisper 转写精修去口误重复）→ 配套 SRT / 逐字稿导出 → HyperFrames 动效包装与 B-roll 成片。
 
-已在真实口播片上全链路实测跑通：内置三档成本开关（经济档 / 标准档 / 极简档）、渲染前静态门禁、渲染后一次性质检、样式多样性与概念图解硬规则、镜头调度与素材承接规范。当前版本 `3.9.1`（见 `VERSION` / `CHANGELOG.md`）。
+v3.x剪辑与渲染链路已在真实口播片上实测；v4.0新增网感导演规则、时长分档和导演计划校验器已通过静态正反例测试。v4.0新增视觉调度仍需在用户本机WorkBuddy/HyperFrames环境用真实素材验收。当前版本 `4.0.0`（见 `VERSION` / `CHANGELOG.md`）。
 
 ## 目录结构
 
@@ -12,6 +12,11 @@ talking-head-video-pipeline/
 ├── VERSION                        # 当前版本号
 ├── CHANGELOG.md                   # 逐版变更记录
 ├── references/
+│   ├── viral-editing-director.md # 网感导演规则
+│   ├── duration-profiles.md      # 45秒至5分钟时长分档
+│   ├── agent-compatibility.md    # 豆包/WorkBuddy适配
+│   ├── mainland-network.md       # 大陆网络与离线降级
+│   ├── transition-recipes.md    # 转场与知识动画配方
 │   ├── pipeline-stage-a.md        # 阶段 A：两步剪辑完整 SOP 与复核清单
 │   ├── pipeline-stage-b.md        # 阶段 B：镜头规划、relay、技术契约与质检
 │   ├── stage-b-rendering.md       # HyperFrames 确定性渲染路径、命令、实测坑表
@@ -23,8 +28,11 @@ talking-head-video-pipeline/
 │   ├── troubleshooting.md         # 按现象索引的故障速查（含已验证无效修法）
 │   ├── upgrade-options.md         # 可选外部转写/对齐工具升级方案
 │   └── templates/broll/            # 11 个 composition 模板，分属 6 种骨架家族
+├── schemas/director-plan.schema.json # 导演计划JSON契约
+├── examples/director-plan.example.json # 导演计划样例
 └── scripts/
     ├── check_env.py               # 环境自检：依赖路径与 ready/degraded/blocked 路由
+    ├── validate_director_plan.py # 导演计划离线校验
     ├── selftest.py                # 包自检：文件/版本/编译/文档引用/模板门禁
     ├── install.sh                 # 一键安装升级（zip 或目录，自动备份旧版）
     ├── preflight_composition.py   # 渲染前静态门禁（12 类断言 + 时间轴连续性）
@@ -35,6 +43,14 @@ talking-head-video-pipeline/
     ├── render_edl_template.py     # 保守 EDL 渲染参考实现（分段重编码 + 淡变 + 响度归一）
     └── build_srt_template.py      # 字符级对齐生成 SRT / 逐字稿 / 时间码 md
 ```
+
+## v4.0 适配原则
+
+- 目标成片45–300秒；按时长分档调整钩子、镜头密度、图解数量与结尾节奏。
+- 豆包负责中文任务理解和导演计划；WorkBuddy优先负责本地文件、脚本、依赖和渲染。两者权限不同，必须先检测。
+- 核心流程local-first；npm/PyPI/模型/浏览器镜像是可选下载通道，不是运行时强依赖。
+- Intel Mac、Apple Silicon、Windows x64均支持CPU基线；AMD/Apple硬件编码须探测成功才启用。
+- 不强制依赖在线素材服务、Google Fonts、云端TTS、在线生图或API Key。
 
 ## 安装
 

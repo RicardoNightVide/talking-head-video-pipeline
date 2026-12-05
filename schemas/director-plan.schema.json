@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Talking Head Director Plan",
+  "type": "object",
+  "required": [
+    "version",
+    "project",
+    "shots"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "source_file",
+        "target_duration_sec",
+        "aspect_ratio",
+        "language"
+      ],
+      "properties": {
+        "source_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_duration_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 300
+        },
+        "aspect_ratio": {
+          "enum": [
+            "9:16",
+            "16:9",
+            "1:1",
+            "4:5"
+          ]
+        },
+        "language": {
+          "type": "string"
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "start_sec",
+          "end_sec",
+          "treatment",
+          "spoken_anchor",
+          "takeaway",
+          "visual_family",
+          "visual_brief",
+          "transition_in",
+          "fact_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "start_sec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_sec": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "treatment": {
+            "enum": [
+              "speaker",
+              "overlay",
+              "cover"
+            ]
+          },
+          "spoken_anchor": {
+            "type": "string"
+          },
+          "takeaway": {
+            "type": "string"
+          },
+          "visual_family": {
+            "enum": [
+              "host",
+              "kinetic_type",
+              "evidence_card",
+              "broll",
+              "diagram",
+              "chart",
+              "timeline",
+              "comparison",
+              "parallax",
+              "chapter",
+              "screen_demo",
+              "other"
+            ]
+          },
+          "visual_brief": {
+            "type": "string"
+          },
+          "transition_in": {
+            "enum": [
+              "none",
+              "hard_cut",
+              "match_cut",
+              "push",
+              "zoom",
+              "blur",
+              "card",
+              "whip",
+              "parallax",
+              "fade"
+            ]
+          },
+          "asset_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fact_status": {
+            "enum": [
+              "from_speech",
+              "verified_source",
+              "illustrative",
+              "needs_verification"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "version": "1.0",
+  "project": {
+    "source_file": "input.mp4",
+    "target_duration_sec": 58,
+    "aspect_ratio": "9:16",
+    "language": "zh-CN",
+    "platforms": [
+      "视频号",
+      "抖音"
+    ]
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "start_sec": 0,
+      "end_sec": 5.2,
+      "treatment": "speaker",
+      "spoken_anchor": "原片00:18–00:23：最反常识的一句话",
+      "takeaway": "让观众知道本条要解决的关键问题",
+      "visual_family": "host",
+      "visual_brief": "主持人中近景，标题只概括原话",
+      "transition_in": "none",
+      "fact_status": "from_speech"
+    },
+    {
+      "id": "S02",
+      "start_sec": 5.2,
+      "end_sec": 14.5,
+      "treatment": "overlay",
+      "spoken_anchor": "原片00:23–00:32：解释核心概念",
+      "takeaway": "观众理解一个关键词",
+      "visual_family": "kinetic_type",
+      "visual_brief": "侧边关键词卡，不遮人物和字幕",
+      "transition_in": "match_cut",
+      "fact_status": "from_speech"
+    },
+    {
+      "id": "S03",
+      "start_sec": 14.5,
+      "end_sec": 29,
+      "treatment": "cover",
+      "spoken_anchor": "原片00:32–00:47：讲清因果关系",
+      "takeaway": "观众看懂三步因果链",
+      "visual_family": "diagram",
+      "visual_brief": "不透明浅底的三节点流程图，按口播逐项点亮",
+      "transition_in": "push",
+      "fact_status": "illustrative"
+    },
+    {
+      "id": "S04",
+      "start_sec": 29,
+      "end_sec": 46,
+      "treatment": "speaker",
+      "spoken_anchor": "原片00:47–01:04：回到主持人给出结论",
+      "takeaway": "把图解收束为一句结论",
+      "visual_family": "host",
+      "visual_brief": "主持人回归，轻微推近，保留原声",
+      "transition_in": "match_cut",
+      "fact_status": "from_speech"
+    },
+    {
+      "id": "S05",
+      "start_sec": 46,
+      "end_sec": 58,
+      "treatment": "overlay",
+      "spoken_anchor": "原片01:04–01:16：结尾行动建议",
+      "takeaway": "记住一条行动建议",
+      "visual_family": "evidence_card",
+      "visual_brief": "简洁结尾卡，逐字对齐原话",
+      "transition_in": "card",
+      "fact_status": "from_speech"
+    }
+  ]
+}
