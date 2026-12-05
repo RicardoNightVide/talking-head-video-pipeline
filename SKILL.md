@@ -1,10 +1,10 @@
 ---
 name: talking-head-video-pipeline
-description: 45秒至5分钟中文口播视频智能剪辑与导演流水线 v4.1：单软件端到端执行，保留原声与原意，执行静音粗剪、Whisper转写、保守去口误、语义节奏规划、开场钩子诊断、动态字幕、B-roll、镜头承接、知识动画、声音设计、竖屏包装与自动质检；本地优先、离线可降级、豆包与WorkBuddy兼容，适配中国大陆网络受限环境，不依赖境外在线服务或云端生成。
+description: 45秒至5分钟中文口播视频智能剪辑与导演流水线 v4.2：单软件端到端执行，保留原声与原意，执行静音粗剪、Whisper转写、保守去口误、语义节奏规划、开场钩子诊断、动态字幕、B-roll、镜头承接、知识动画、声音设计、竖屏包装与自动质检；本地优先、离线可降级、豆包与WorkBuddy兼容，适配中国大陆网络受限环境，不依赖境外在线服务或云端生成。
 agent_created: true
 ---
 
-# 口播视频智能剪辑与导演流水线（v4.1.0 · 单软件端到端 · 网感节奏 · 中国大陆网络友好）
+# 口播视频智能剪辑与导演流水线（v4.2.0 · 单软件端到端 · 网感节奏 · 中国大陆网络友好）
 
 
 
@@ -20,11 +20,24 @@ agent_created: true
 6. 运行日志与交付报告必须注明本次宿主软件、已实际执行的命令、通过/失败的检查项，以及未执行的环节。没有真实命令执行或渲染产物时，不得报告“剪辑完成”。
 7. 用户更换宿主软件时，视为下一次独立任务；不得要求两款软件同时在线或共享上下文。
 
+## v4.2 专业 Skill 集成规则（必读）
+
+执行阶段 B 前必须读取 `references/skill-integration-contract.md`。四个外部 Skill 不是平级剪辑引擎：
+
+- **erduo-broll-loop-engineering：唯一 B-roll 创作/镜头工程主引擎**；必须读取本机父 Skill 的真实 `SKILL.md`，按其当前版本执行。上游要求独立 Director、fresh Creator、Parent 渲染和独立 Reviewer；宿主不支持内部独立上下文时只能标记 PARTIAL，不能伪称完成完整接力。
+- **Wallstreet：导演模块**；每镜必须形成可检查的景别、镜头运动、主持人状态、转场机制和承接对象。只借镜头语言，不调用其完整渲染、混音或配音链。
+- **Vibe-Knowledge：视觉资产模块**；按镜头需要生成图片/分层插画，并把真实生成文件交给 erduo 使用。不得把它降级为“参考几种 SVG 动效”；不得调用它的 TTS、默认 BGM、cine 或最终成片链。付费生图先估价、获用户同意。
+- **video-use：转写阅读/时间线分析辅助**；只调用已验证兼容的 `pack_transcripts.py` / `timeline_view.py` 和兼容的正确性规则，不调用它的 Scribe 云转写、render.py、grade.py 作为第二套剪辑引擎。
+
+主流水线负责阶段 A、模块路由、时间码契约、总合成和质检；不再用自有 HyperFrames 通用模板静默替代 erduo 的 B-roll 创作。只有 erduo 缺失或当前宿主不兼容时，才可在同一宿主内使用 HyperFrames 降级路径，并必须先向用户说明降级，不得宣称等同于 erduo 原生质量闭环。
+
+每次任务必须交付 `skill-integration-report.json`，分别记录每个模块 available / invoked / skipped / blocked / partial、实际读取路径、实际执行工具、输出文件与失败原因。安装存在不等于调用成功。
+
 ## v4.0 总导演规则（必读）
 
-目标是把45秒至5分钟中文口播剪成节奏自然、信息清楚、视觉有记忆点、可发布的短视频。执行前必须读取 viral-editing-director.md、duration-profiles.md、agent-compatibility.md、mainland-network.md、transition-recipes.md、director-plan.schema.json 和 validate_director_plan.py。
+目标是把45秒至5分钟中文口播剪成节奏自然、信息清楚、视觉有记忆点、可发布的短视频。执行前必须读取 skill-integration-contract.md、viral-editing-director.md、duration-profiles.md、agent-compatibility.md、mainland-network.md、transition-recipes.md、director-plan.schema.json 和 validate_director_plan.py。
 
-总原则：阶段A保留原有两步剪辑与保守EDL；阶段B先做语义导演计划，再由现有 HyperFrames + GSAP 渲染。wallstreet只吸收镜头调度与转场语法，vibe-knowledge只吸收知识动画组件设计；不得把第二套渲染器、云端配音或联网字体设为必需依赖。
+总原则：阶段A保留原有两步剪辑与保守EDL；阶段B由 erduo 主引擎制作 B-roll，Wallstreet 提供逐镜导演调度，Vibe-Knowledge 按需提供真实生成的图片/分层视觉资产，video-use 提供兼容的转写阅读与时间线检查。HyperFrames + GSAP 仅作为 erduo 不可用时的明确降级路径，不得静默取代 erduo。不得把第二套完整渲染器、云端配音或联网字体设为必需依赖。
 
 1. 识别目标时长和内容类型，按时长档选择节奏密度，不以固定“每几秒必须切镜”作为硬规则。
 2. 识别钩子、冲突/反差、核心观点、证据、解释、结论和CTA。默认不创造新事实；重排时保留源时间码并避免重复。
