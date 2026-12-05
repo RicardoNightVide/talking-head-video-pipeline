@@ -1,6 +1,6 @@
 # 阶段 B · erduo 主引擎 + 专业 Skill 协作
 
-目标：以阶段 A 的干净版成片和最终 SRT 为时间轴基准，保留 erduo 已验证的 B-roll 创作与审美返修方式；Wallstreet 负责镜头导演；Vibe-Knowledge 按需生成视觉资产；video-use 只提供兼容的文本/时间线分析。**本阶段不再默认绕开 erduo、直接用通用 HyperFrames 模板重做 B-roll。**
+目标：以阶段 A 的干净版成片和最终 SRT 为时间轴基准，保留 erduo 已验证的 B-roll 创作与审美返修方式；erduo Director 拥有最终镜头计划，Wallstreet 提供逐镜 camera_direction 输入；Vibe-Knowledge 按需生成视觉资产；video-use 只提供兼容的文本/时间线分析。**本阶段不再默认绕开 erduo、直接用通用 HyperFrames 模板重做 B-roll。**
 
 开工前必须读取：
 - `references/skill-integration-contract.md`
@@ -24,9 +24,9 @@
 3. 如 video-use 已安装且 helper 兼容，运行 `pack_transcripts.py` 生成 `takes_packed.md`；在歧义切点、转场或质检点按需运行 `timeline_view.py`。不运行其 Scribe 云转写或 render/grade 链。
 4. 保留原口播原声、原意和原有品牌规范；不使用 Vibe-Knowledge 的配音、音色克隆、默认 BGM 或 cine 成片流程。
 
-## 2. Wallstreet 导演：必须落成逐镜字段
+## 2. Wallstreet 镜头调度输入：必须落成逐镜字段
 
-读取 Wallstreet 原始 Skill，不只读取本仓库的摘要。针对 9:16 口播，重点使用它的真人口播/竖屏导演规则。每一镜必须在导演计划中明确：
+读取 Wallstreet 原始 Skill，不只读取本仓库的摘要。Wallstreet 不另建第二套最终分镜，而是为 erduo Director 的最终镜头计划提供镜头调度输入。针对 9:16 口播，重点使用它的真人口播/竖屏导演规则。每一镜必须在导演计划中明确：
 - 景别：wide / medium / close / detail / graphic；
 - 镜头运动：locked / push_in / pull_out / pan / tilt / orbit / parallax / push_through；
 - 主持人状态：full / floating_evidence / pip / window / absent；
