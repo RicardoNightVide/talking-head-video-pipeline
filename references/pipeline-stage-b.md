@@ -1,6 +1,6 @@
 # 阶段 B · B-roll 动效包装 SOP（v2）
 
-目标：以干净版成片 + SRT 为输入，用现有 HyperFrames + GSAP 生成导演化动效包装。默认连续完成全片；只有用户明确要求试看片时才先出短样片。执行前读取 viral-editing-director.md、duration-profiles.md、director-patterns.md 与 transition-recipes.md。
+目标：在当前选定的单一宿主软件内，以干净版成片 + SRT 为输入，用现有 HyperFrames + GSAP 生成导演化动效包装。禁止把阶段 A 和阶段 B 分派给豆包与 WorkBuddy 两款软件；两阶段必须由当前宿主独立执行。默认连续完成全片；只有用户明确要求试看片时才先出短样片。执行前读取 viral-editing-director.md、duration-profiles.md、director-patterns.md 与 transition-recipes.md。
 
 **前置（三条，缺一不可）：**
 
@@ -8,7 +8,7 @@
 2. `broken_skill_links` 必须为空；非空说明有技能链接指向已删除目录，先按 `references/environment.md` 第九节修复
 3. **逐条执行 Step 0 JSON 里 `env_exports` 的 export 语句**（尤其是 `HYPERFRAMES_BROWSER_PATH` 与 `HYPERFRAMES_NO_TELEMETRY`）。这些变量是上次安装时手动 export 的，新会话不会继承；不设置会让 HyperFrames 找不到浏览器或触发遥测上报。浏览器路径取 `commands.browser`，不要假设系统默认
 
-进入阶段 B 前，先按 SKILL.md 的「成本档位开关」判定档位（默认经济档）。三档共用第 1、2、4、5、6 步，**只有第 3 步的智能体结构不同**。
+进入阶段 B 前，先按 SKILL.md 的「成本档位开关」判定档位（默认经济档）。三档共用第 1、2、4、5、6 步。档位只改变当前宿主软件内部的执行强度，不改变单软件端到端原则。
 
 ## 第 1 步 · 内容理解与镜头拆分
 
@@ -53,7 +53,7 @@
 
 ### 标准档（用户说"对外正式片 / 最高质量 / 品牌片 / 要投放"时）
 
-原 relay 全量，独立上下文接力，父级不把自己的判断塞给下游：
+仅当当前宿主软件内部原生支持多智能体时，才使用独立上下文接力；不支持时由当前智能体按同一清单顺序完成：
 
 1. **独立导演**：输入 SRT + 设计简报 + 素材台账，输出分镜 plan（校验结构合法性）
 2. **并行创作者**：按镜头范围分派，每人只写自己的文件；给每人发**已验证的技术骨架**（见第 4 步契约）
@@ -70,7 +70,7 @@
 
 ### 三档共同底线
 
-**独立视觉检查至少一次，不可省略。** 实测 7 轮 B-roll 的审核每轮都判 `revise`，阻塞项均为真实可见缺陷；省略后漏到交付再由用户打回，等于重跑一整轮 500–900 积分。理由与账目见 `references/cost-control.md`。
+**独立视觉检查至少一次，不可省略。**审核必须在当前宿主软件内完成，不得把成片发到另一款软件审核。 实测 7 轮 B-roll 的审核每轮都判 `revise`，阻塞项均为真实可见缺陷；省略后漏到交付再由用户打回，等于重跑一整轮 500–900 积分。理由与账目见 `references/cost-control.md`。
 
 ## 第 4 步 · 已验证技术契约（写进创作者骨架，避免踩坑）
 
