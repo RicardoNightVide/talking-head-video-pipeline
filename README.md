@@ -47,6 +47,8 @@ talking-head-video-pipeline/
 
 ## v4.2 专业 Skill 集成原则
 
+本仓库不复制或自动安装第三方 Skill 源码。erduo、Wallstreet、Vibe-Knowledge、video-use 必须分别安装到当前宿主可扫描的 Skill 目录；`check_env.py --json` 会显示实际发现路径和缺失模块。只存在本仓库中的参考文档，不代表对应上游 Skill 已安装。
+
 - erduo 是唯一 B-roll 创作主引擎；Wallstreet 为 erduo Director 提供逐镜镜头调度输入；Vibe-Knowledge 按需生成视觉资产；video-use 只负责兼容的转写打包与时间线辅助。
 - 只有实际读取、执行并生成对应产物，才可报告调用成功；安装或提及 Skill 名称不算调用。
 - 当前宿主不支持 erduo 所需的独立上下文时标记 PARTIAL，不把同上下文自评冒充独立审美审核。
