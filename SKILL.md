@@ -214,7 +214,7 @@ python3 <skill_dir>/scripts/preflight_composition.py --assert-index shots/index.
 
 详细 SOP、镜头规划规则、技术契约与质检项见 **references/pipeline-stage-b.md**；**首次跑通的确定性落地路径、命令、9 个实测坑与可复制模板见 references/stage-b-rendering.md**。骨架：
 
-1. 依托 SRT 通读理解全片内容 → 拆镜头，逐段定为三种处理之一：**保留原画 / 人物旁动效 / 人物退出全屏**；**v3.7：列概念清单 + 按 broll-variety.md 确保单片 ≥3 种异构骨架**；**v3.9：按 director-patterns.md 写导演表（says/承接/素材形态），段落级调度主持人与证据**
+1. 依托 SRT 通读理解全片内容 → 拆镜头，逐段定为三种处理之一：**保留原画 / 人物旁动效 / 人物退出全屏**；**v3.7：列概念清单 + 按 broll-variety.md 确保按时长分档检查视觉家族数量（45–75秒至少2种；更长视频建议≥3种）**；**v3.9：按 director-patterns.md 写导演表（says/承接/素材形态），段落级调度主持人与证据**
 2. **按档位**执行 relay：经济档单智能体 + 一次独立审核；标准档完整 relay；极简档单智能体 + 静帧自检
 3. 资源本地化（GSAP / NotoSC 字体 / 源片 / 分段音频）→ 复制 `references/templates/broll/` 模板改文案 → **Step 0.5 静态门禁 `pass`** → `lint --json` / `check --json` 全绿。**默认连贯出全片 final，不设"先出试看片等确认"的硬门禁**；仅当用户明确要样/草稿时，先渲 draft 短试看片（540×960/15fps，带原声，素材决策页只列真正待定项）→ **filter_complex 重编码拼接并显式 `-r`** → 独立视觉审核 + 声音校验，待定事项一次收齐在交付说明里列清
 4. 应用公司蓝蓝色阶、按需插入素材（无真实文件不伪造）、**补齐剩余镜头使时间轴完整**、**贴回阶段 A 完整音轨**、内嵌字幕，final 渲染 1080×1920/30fps CRF15（`--resolution=portrait`）；**拼接阶段无条件叠加恒定底部底板**（见 stage-b-rendering.md 第 7/8 步）；**结尾镜按 broll-variety.md 第三节放宽退场（停留 ≥1.2s / 落版 ≥2.5s / 音频淡出）**
