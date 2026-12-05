@@ -74,7 +74,17 @@ def selftest():
  if not validate(bad)[0]: return False,"out-of-range timeline accepted"
  bad=json.loads(json.dumps(good)); bad["project"]["target_duration_sec"]=301
  if not validate(bad)[0]: return False,"over-300s plan accepted"
- return True,"valid/invalid/timeline/duration tests passed"
+ ws=json.loads(json.dumps(good)); ws["project"]["creative_modules"]=["wallstreet-explainer"]
+ ws["shots"][0]["camera_direction"]={"framing":"medium","camera_move":"locked","host_state":"full","transition_mechanism":"none","continuity_anchor":"host","shot_purpose":"establish speaker"}
+ if validate(ws)[0]: return False,"valid Wallstreet camera plan rejected"
+ bad=json.loads(json.dumps(ws)); bad["shots"][0].pop("camera_direction")
+ if not any("camera_direction" in x for x in validate(bad)[0]): return False,"missing Wallstreet camera plan accepted"
+ vk=json.loads(json.dumps(good)); vk["project"]["creative_modules"]=["vibe-knowledge"]
+ vk["shots"][0]["visual_asset_plan"]={"asset_mode":"generated_still","reason":"hero visual","prompt":"A clear illustrative still"}
+ if validate(vk)[0]: return False,"valid Vibe asset plan rejected"
+ bad=json.loads(json.dumps(vk)); bad["shots"][0]["visual_asset_plan"].pop("prompt")
+ if not any("prompt" in x for x in validate(bad)[0]): return False,"generated Vibe asset without prompt accepted"
+ return True,"valid/invalid/timeline/duration plus Wallstreet/Vibe handoff tests passed"
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument("plan",nargs="?"); ap.add_argument("--json",action="store_true"); ap.add_argument("--self-test",action="store_true"); a=ap.parse_args()
  if a.self_test:
