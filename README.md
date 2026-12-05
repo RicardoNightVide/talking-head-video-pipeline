@@ -1,8 +1,8 @@
 # talking-head-video-pipeline
 
-可在豆包或 WorkBuddy 任一软件内独立运行的口播视频后期流水线 Skill：两步剪辑（auto-editor 静音粗剪 + 本地 Whisper 转写精修去口误重复）→ 配套 SRT / 逐字稿导出 → HyperFrames 动效包装与 B-roll 成片。
+可在豆包或 WorkBuddy 任一软件内运行的口播视频流水线 Skill：两步剪辑（auto-editor + 本地 Whisper）→ SRT / 逐字稿 → erduo B-roll 主引擎；Wallstreet 镜头导演、Vibe-Knowledge 视觉资产、video-use 转写/时间线辅助按模块调用。
 
-v3.x剪辑与渲染链路已在真实口播片上实测；v4.0新增网感导演规则、时长分档和导演计划校验器已通过静态正反例测试。v4.0新增视觉调度仍需在用户本机WorkBuddy/HyperFrames环境用真实素材验收。当前版本 `4.1.0`（见 `VERSION` / `CHANGELOG.md`）。
+v3.x剪辑与渲染链路已在真实口播片上实测；v4.0新增网感导演规则、时长分档和导演计划校验器已通过静态正反例测试。v4.0新增视觉调度仍需在用户本机WorkBuddy/HyperFrames环境用真实素材验收。当前版本 `4.2.0`（见 `VERSION` / `CHANGELOG.md`）。
 
 ## 目录结构
 
@@ -16,7 +16,7 @@ talking-head-video-pipeline/
 │   ├── duration-profiles.md      # 45秒至5分钟时长分档
 │   ├── agent-compatibility.md    # 豆包或WorkBuddy单软件适配
 │   ├── mainland-network.md       # 大陆网络与离线降级
-│   ├── transition-recipes.md    # 转场与知识动画配方
+│   ├── transition-recipes.md    # Wallstreet镜头字段与Vibe视觉资产路由
 │   ├── pipeline-stage-a.md        # 阶段 A：两步剪辑完整 SOP 与复核清单
 │   ├── pipeline-stage-b.md        # 阶段 B：镜头规划、relay、技术契约与质检
 │   ├── stage-b-rendering.md       # HyperFrames 确定性渲染路径、命令、实测坑表
@@ -44,7 +44,7 @@ talking-head-video-pipeline/
     └── build_srt_template.py      # 字符级对齐生成 SRT / 逐字稿 / 时间码 md
 ```
 
-## v4.0 适配原则
+## v4.2 专业 Skill 集成原则\n\n- erduo 是唯一 B-roll 创作主引擎；Wallstreet 只负责逐镜导演调度；Vibe-Knowledge 只负责按需生成视觉资产；video-use 只负责兼容的转写打包与时间线辅助。\n- 只有实际读取、执行并生成对应产物，才可报告调用成功；安装或提及 Skill 名称不算调用。\n- 当前宿主不支持 erduo 所需的独立上下文时标记 PARTIAL，不把同上下文自评冒充独立审美审核。\n- HyperFrames + GSAP 是经用户同意后的降级路径，不再默认绕开 erduo。\n\n## v4.0 适配原则
 
 - 目标成片45–300秒；按时长分档调整钩子、镜头密度、图解数量与结尾节奏。
 - 每次任务只选豆包或 WorkBuddy 一款软件；当前软件独立承担从素材读取到剪辑、渲染、质检和交付的全流程。不得跨软件分工。先检测当前软件权限，缺少权限就如实降级。
@@ -65,7 +65,7 @@ talking-head-video-pipeline/
 python3 scripts/selftest.py --skip-env
 ```
 
-依赖外部组件（不在本仓库内，由工作台或本机 venv 提供）：`ffmpeg` / `ffprobe`、`auto-editor`、faster-whisper 模型、HyperFrames（erduo-broll-loop-engineering 及 `broll-*` stage）、Chrome 浏览器。
+依赖外部组件（不在本仓库内，由工作台或本机 venv 提供）：`ffmpeg` / `ffprobe`、`auto-editor`、faster-whisper 模型、erduo 当前父 Skill 与其固定运行时、Wallstreet、Vibe-Knowledge（如需生图）、video-use（兼容 helper）、Chrome 浏览器。
 
 ## 运行环境要点
 
