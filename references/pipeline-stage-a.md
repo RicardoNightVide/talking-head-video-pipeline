@@ -119,7 +119,7 @@ mkdir -p <project>/edit/transcripts
 
 ## video-use 辅助（可选但推荐）
 
-本地转写完成后，如已安装 video-use 且 helper 通过输入结构检查，运行 `helpers/pack_transcripts.py --edit-dir <项目>/edit` 生成短语级阅读稿；在歧义切点或审片时按需运行 `helpers/timeline_view.py` 生成 filmstrip/waveform。**不要运行 video-use 的 Scribe 转写、render.py 或 grade.py 来替代本阶段流程。**
+本地转写完成后，如已安装 video-use 且 helper 通过输入结构检查，运行 `<video-use_skill_dir>/helpers/pack_transcripts.py --edit-dir <项目>/edit` 生成短语级阅读稿（该目录下必须已有 `transcripts/*.json`）；在歧义切点或审片时按需运行 `helpers/timeline_view.py` 生成 filmstrip/waveform。**不要运行 video-use 的 Scribe 转写、render.py 或 grade.py 来替代本阶段流程。**
 
 ## 交付清单
 
