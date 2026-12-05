@@ -17,6 +17,8 @@
 | Skill | video-use（含 6 个 helpers） | WorkBuddy Skill | 同上 |
 | Skill | erduo 父 Skill + 13 个 stage | WorkBuddy Skill | erduo 安装器注册 + 同步到 skills 目录 |
 
+> **v4.2.0 集成规则更新（2026-12-06）：** 上述“父 Skill + 13 个 stage”是历史安装清单，不代表当前新项目要同时加载 14 个 Skill。erduo v1.1.1 父 Skill 明确规定：新流程使用父 Skill 自带的角色参考与 `prepare-creative-task.mjs`，这些角色参考替代旧 broll-* stage Skills；不要同时加载两套 stage 集合。当前 `check_env.py` 只要求父 Skill、当前角色参考、固定 HyperFrames runtime 和官方 8 个 Skill；旧 stage 仅作为可选历史安装记录。已有 legacy runtime-plan v1–v4 项目仍按其原兼容路线读取，不自动迁移。
+
 ## 二、本机实测：macOS 15.8.3 / Intel x86_64
 
 统一根目录 `~/.workbuddy/video-pipeline/`（可用环境变量 `VIDEO_PIPELINE_HOME` 覆盖）：
@@ -288,9 +290,9 @@ VAD 分段把重复结构理清：34.03–36.35 第一遍「教授他人能逼�
 - 4 镜 + 决策页：lint 0 error / 0 warning；check 的 lint / runtime / layout / contrast 全绿
 - 独立视觉审核判 `ready`；逐镜转写校验声音对应段（特征字覆盖率 97% / 97% / 100% / 100%）
 
-### 11.2 落地路径（不再走 erduo v1 编排）
+### 11.2 历史落地路径（v4.2 已降为 fallback）
 
-erduo 的 14 个 stage 中多个在 v1 已标 legacy/read-only，正常生产由 Parent 跑确定性脚本；对「试看片」目标，直接用 HyperFrames CLI 写 composition → check → draft render → filter_complex 拼接最短。完整命令、项目结构、composition 契约与 9 个实测坑见 `references/stage-b-rendering.md`，可复制模板见 `references/templates/broll/`。
+此处记录的是旧版 talking-head 单上下文试片方案，不再是当前默认路线。erduo v1.1.1 新流程使用父 Skill 自带的 Director / Creator / Reviewer 角色参考；旧 13 个 broll-* stage 不与新角色参考同时加载。只有用户明确接受降级时，才使用 HyperFrames CLI 写 composition → check → draft render → filter_complex 拼接。完整命令、项目结构、composition 契约与 9 个实测坑见 `references/stage-b-rendering.md`，可复制模板见 `references/templates/broll/`。
 
 ### 11.3 本次新增资产
 
