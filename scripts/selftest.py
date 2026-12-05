@@ -263,6 +263,7 @@ def main():
         "checks": checks,
         "env_status": env_report.get("status"),
         "env_exports": env_report.get("env_exports", []),
+        "creative_modules": env_report.get("creative_modules", {}),
         "commands": env_report.get("commands", {}),
     }
 
