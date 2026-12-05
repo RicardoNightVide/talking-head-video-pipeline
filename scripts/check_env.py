@@ -321,9 +321,9 @@ def build_report():
     # 旧版漏了 hyperframes_official_skills / video_use / auto_editor_skills：
     # 官方 8 个技能全断链时 stage_b 仍报 ready，渲染时才炸。
     stage_b_keys = [
-        "node", "browser", "hyperframes_runtime", "erduo_repo",
+        "node", "browser", "hyperframes_runtime",
         "erduo_parent_skill", "hyperframes_official_skills",
-        "video_use", "auto_editor_skills",
+        "auto_editor_skills",
     ]
     missing_a = [key for key in stage_a_keys if not components[key]["ok"]]
     missing_b = [key for key in stage_b_keys if not components[key]["ok"]]
@@ -389,13 +389,16 @@ def build_report():
     if not components["vibe_knowledge"]["ok"]:
         hints.append("未检测到 Vibe-Knowledge Skill：不能声称本次调用了 Vibe-Knowledge 图片/分层资产生成。")
     if not components["erduo_parent_skill"]["ok"]:
-        hints.append("未检测到 erduo 父 Skill：阶段 B 不能声称由 erduo 主引擎执行。")
+        hints.append("未检测到 erduo 父 Skill 或其当前角色文件：阶段 B 不能声称由 erduo 主引擎执行。")
+    if not components["video_use"]["ok"]:
+        hints.append("video-use 的 pack_transcripts.py 不可用：跳过转写打包辅助，但不阻断主渲染链。")
 
     creative_modules = {
-        "status": "ready" if components["wallstreet_explainer"]["ok"] and components["vibe_knowledge"]["ok"] and components["erduo_parent_skill"]["ok"] else "partial",
+        "status": "ready" if all(components[k]["ok"] for k in ("erduo_parent_skill", "wallstreet_explainer", "vibe_knowledge", "video_use")) else "partial",
         "erduo": components["erduo_parent_skill"],
         "wallstreet": components["wallstreet_explainer"],
         "vibe_knowledge": components["vibe_knowledge"],
+        "video_use": components["video_use"],
     }
 
     return {
