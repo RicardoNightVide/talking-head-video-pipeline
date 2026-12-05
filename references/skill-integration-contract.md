@@ -33,6 +33,8 @@
 
 ## 3. Wallstreet：只接入导演与镜头调度
 
+本仓库的 `director-plan.json` 是**模块交接简报**，用于承载时间码、Wallstreet camera_direction 和 Vibe 视觉资产意图；它不是 erduo 的最终 `broll-plan.json`，也不建立第二套最终镜头权。erduo Director 必须把该简报与完整原始 SRT/design 合并，生成 erduo 自己的 `broll-plan.json` 和 shot cards；最终制作以 erduo 计划为准，并保留用户明确要求与原口播事实。
+
 上游：<https://github.com/HeyChengC/wallstreet-explainer>
 
 每条口播片在镜头规划阶段读取其原始 `SKILL.md`，以及与任务相关的 presenter、thinking、motion、rules 参考文件；9:16 项目还需读取 Wallstreet Skill 内的 `kit/VERTICAL.md`。这些是外部 Skill 自身的相对文件，不属于本仓库。输出导演字段必须落入 `director-plan.json`：
