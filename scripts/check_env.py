@@ -390,11 +390,13 @@ def build_report():
         hints.append("未检测到 Vibe-Knowledge Skill：不能声称本次调用了 Vibe-Knowledge 图片/分层资产生成。")
     if not components["erduo_parent_skill"]["ok"]:
         hints.append("未检测到 erduo 父 Skill 或其当前角色文件：阶段 B 不能声称由 erduo 主引擎执行。")
+    hints.append("stage_b=ready 只代表本地渲染工具链与 Skill 文件就绪，不证明宿主能启动 erduo 独立上下文、Vibe 生图后端可用或最终画面审美通过。")
     if not components["video_use"]["ok"]:
         hints.append("video-use 的 pack_transcripts.py 不可用：跳过转写打包辅助，但不阻断主渲染链。")
 
     creative_modules = {
-        "status": "ready" if all(components[k]["ok"] for k in ("erduo_parent_skill", "wallstreet_explainer", "vibe_knowledge", "video_use")) else "partial",
+        "status": "all_skill_files_found" if all(components[k]["ok"] for k in ("erduo_parent_skill", "wallstreet_explainer", "vibe_knowledge", "video_use")) else "partial",
+        "verification_scope": "skill/helper file presence only; host delegation, image-generation backend, real invocation and rendered visual quality require runtime acceptance",
         "erduo": components["erduo_parent_skill"],
         "wallstreet": components["wallstreet_explainer"],
         "vibe_knowledge": components["vibe_knowledge"],
