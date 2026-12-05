@@ -16,7 +16,7 @@ agent_created: true
 2. 当前宿主软件独立负责：读取素材 → 理解口播 → 生成剪辑/导演计划 → 执行剪辑与渲染 → 质检 → 交付。不得把另一个软件写成必需的下一站。
 3. 先检测当前宿主是否同时具备本地文件读取、终端/脚本执行、FFmpeg及渲染环境访问能力。能力齐全则在当前软件内跑完整流程；缺少能力则明确指出具体缺项，并在当前软件可完成的范围内交付，不得伪称已渲染。
 4. **豆包模式**与**WorkBuddy模式**只是两种独立运行配置，不是前后工序。每种模式都必须从输入素材开始，且只能使用当前软件实际拥有的工具和权限。
-5. 多智能体/子任务只有在当前宿主软件内部原生可用时才可选用；默认单智能体完成。任何子任务不得转交给另一款软件。
+5. 阶段 A 默认由当前宿主单智能体完成；阶段 B 的 erduo 原生质量流程需要当前宿主支持其独立 Director / fresh Creator / Parent / Reviewer 上下文。仅在宿主原生支持时启用内部多智能体；不支持时必须标记 PARTIAL，不得用同上下文角色扮演冒充独立审美审核。任何子任务不得转交给另一款软件。
 6. 运行日志与交付报告必须注明本次宿主软件、已实际执行的命令、通过/失败的检查项，以及未执行的环节。没有真实命令执行或渲染产物时，不得报告“剪辑完成”。
 7. 用户更换宿主软件时，视为下一次独立任务；不得要求两款软件同时在线或共享上下文。
 
@@ -263,7 +263,8 @@ python3 <skill_dir>/scripts/preflight_composition.py --assert-index shots/index.
 - `scripts/render_edl_template.py` — **v3.2 新增模板**：保守 EDL 渲染（分段精确重编码 + 30ms 淡变 + 无损拼接 + 两遍线性 loudnorm），含 `-ss` 前置等关键坑注释
 - `scripts/build_srt_template.py` — **v3.2 新增模板**：字符级对齐生成 SRT / 逐字稿 / 带时间码 md（响度归一化后 `spacing=0` 时的退化方案）
 - `references/pipeline-stage-a.md` — 两步剪辑完整流水线（命令、参数、复核清单）
-- `references/pipeline-stage-b.md` — B-roll 动效包装 SOP（镜头规划、风格规范、三档 relay、lint 预检、技术契约、质检）
+- `references/pipeline-stage-b.md` — erduo 主引擎与专业 Skill 协作 SOP（镜头规划、资产生成、返修与质检）
+- `references/skill-integration-contract.md` — erduo / Wallstreet / Vibe-Knowledge / video-use 的真实调用边界与输入输出契约
 - `references/stage-b-rendering.md` — **v3.3 新增**：阶段 B 首次跑通的 HyperFrames 确定性渲染路径（资源本地化、项目结构、composition 契约、lint 预检、渲染命令、拼接、独立审核、9 个实测坑表）
 - `references/templates/broll/` — **v3.9**：11 个可直接改用的 composition 模板，**分属 6 种骨架家族可轮换**：shot1–5 玻璃拟态系（5 镜成片版，已内嵌字幕 + 素材决策页）、shot6 全屏概念图解（番茄钟圆盘/循环流程）、shot7 对比双卡（误区 vs 正解）、shot8 关键词大字报（金句/关键词轰炸）、shot9 主持人+浮动证据窗、shot10 递进链落到结论；shot6–10 均已通过 preflight 门禁与 lint（assets 需复制进真实项目）
 - `references/broll-variety.md` — **v3.7 新增 · 阶段 B 出分镜 plan 前必读**：样式多样性规则（按时长分档设置骨架数量、同构即 revise）、概念驱动图解流程（先检索再设计，映射表）、结尾节奏规范、停顿剪辑精进清单、模板库对照表与分镜验收清单
