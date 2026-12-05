@@ -63,7 +63,18 @@ ERDUO_STAGES = [
     "broll-master-integrate", "broll-remotion-build", "broll-remotion-render",
     "broll-remotion-integrate", "broll-hybrid-render", "broll-hybrid-integrate",
 ]
-ERDUO_PROJECT_SKILLS = ["erduo-broll-loop-engineering"] + ERDUO_STAGES
+ERDUO_PROJECT_SKILLS = ["erduo-broll-loop-engineering"]
+ERDUO_ROLE_FILES = [
+    "SKILL.md",
+    "references/lean-production.md",
+    "references/creative-director.md",
+    "references/creative-creator.md",
+    "references/creative-reviewer.md",
+    "references/lean-visual-direction.md",
+    "references/motion-patterns.md",
+    "references/safe-execution.md",
+    "scripts/prepare-creative-task.mjs",
+]
 MODEL_PRIORITY = ("large-v3-turbo", "large-v3", "medium", "small", "tiny")
 
 
@@ -254,6 +265,24 @@ def check_named_skill(name, label):
                 "" if path else "未检测到 {}；对应模块不能报告为已调用".format(name))
 
 
+def check_erduo_parent_skill():
+    found = skill_dirs()
+    path = found.get("erduo-broll-loop-engineering")
+    if not path:
+        return comp(False, note="未安装 erduo 父 Skill")
+    missing = [rel for rel in ERDUO_ROLE_FILES if not (Path(path) / rel).is_file()]
+    detail = "父 Skill + {}/{} 当前角色文件".format(len(ERDUO_ROLE_FILES) - len(missing), len(ERDUO_ROLE_FILES))
+    return comp(not missing, path, detail,
+                "缺失: " + ", ".join(missing) if missing else "")
+
+
+def check_legacy_erduo_stages():
+    found = skill_dirs()
+    present = [name for name in ERDUO_STAGES if name in found]
+    note = "legacy/read-only；v1.1.1 新创作接力不加载这些旧 stage" if present else "未安装旧 stage；v1.1.1 父 Skill 角色文件是新流程必需项"
+    return comp(True, None, "{}/{} legacy stages detected".format(len(present), len(ERDUO_STAGES)), note)
+
+
 def check_official_skills():
     """按安装器 pinned 名单精确校验 8 个（含名字不含 hyperframes 的 media-use）。"""
     found = skill_dirs()
@@ -277,13 +306,14 @@ def build_report():
         "erduo_repo": comp(
             (ERDUO_REPO / "scripts" / "install.mjs").is_file(), str(ERDUO_REPO),
             note="" if (ERDUO_REPO / "scripts" / "install.mjs").is_file() else "erduo 仓库未部署"),
-        "erduo_parent_skill": check_named_skill("erduo-broll-loop-engineering", "erduo 父 Skill"),
+        "erduo_parent_skill": check_erduo_parent_skill(),
+        "erduo_legacy_stages": check_legacy_erduo_stages(),
         "wallstreet_explainer": check_named_skill("wallstreet-explainer", "Wallstreet 导演模块"),
         "vibe_knowledge": check_named_skill("vibe-knowledge", "Vibe-Knowledge 视觉资产模块"),
         "pipeline_skill": check_group(["talking-head-video-pipeline"], "本技能"),
         "auto_editor_skills": check_group(AUTO_EDITOR_SKILLS, "auto-editor 技能"),
         "video_use": check_video_use(),
-        "erduo_project_skills": check_group(ERDUO_PROJECT_SKILLS, "erduo 项目技能"),
+        "erduo_project_skills": check_group(ERDUO_PROJECT_SKILLS, "erduo 父 Skill"),
         "hyperframes_official_skills": check_official_skills(),
     }
 
@@ -292,7 +322,7 @@ def build_report():
     # 官方 8 个技能全断链时 stage_b 仍报 ready，渲染时才炸。
     stage_b_keys = [
         "node", "browser", "hyperframes_runtime", "erduo_repo",
-        "erduo_project_skills", "hyperframes_official_skills",
+        "erduo_parent_skill", "hyperframes_official_skills",
         "video_use", "auto_editor_skills",
     ]
     missing_a = [key for key in stage_a_keys if not components[key]["ok"]]
@@ -316,6 +346,7 @@ def build_report():
     commands["pipeline_home"] = str(ROOT)
     if components["erduo_parent_skill"]["ok"]:
         commands["erduo_skill"] = components["erduo_parent_skill"]["path"]
+        commands["erduo_task_preparer"] = str(Path(components["erduo_parent_skill"]["path"]) / "scripts" / "prepare-creative-task.mjs")
 
     # 新会话不会继承上次 export 的环境变量。渲染前必须显式设置，
     # 否则 HyperFrames 找不到浏览器 / 会尝试外发遥测。
