@@ -45,6 +45,18 @@
           "items": {
             "type": "string"
           }
+        },
+        "creative_modules": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "erduo-broll-loop-engineering",
+              "wallstreet-explainer",
+              "vibe-knowledge",
+              "video-use"
+            ]
+          }
         }
       }
     },
@@ -142,6 +154,104 @@
               "illustrative",
               "needs_verification"
             ]
+          },
+          "camera_direction": {
+            "type": "object",
+            "required": [
+              "framing",
+              "camera_move",
+              "host_state",
+              "transition_mechanism",
+              "continuity_anchor",
+              "shot_purpose"
+            ],
+            "properties": {
+              "framing": {
+                "enum": [
+                  "wide",
+                  "medium",
+                  "close",
+                  "detail",
+                  "graphic"
+                ]
+              },
+              "camera_move": {
+                "enum": [
+                  "locked",
+                  "push_in",
+                  "pull_out",
+                  "pan",
+                  "tilt",
+                  "orbit",
+                  "parallax",
+                  "push_through"
+                ]
+              },
+              "host_state": {
+                "enum": [
+                  "full",
+                  "floating_evidence",
+                  "pip",
+                  "window",
+                  "absent"
+                ]
+              },
+              "transition_mechanism": {
+                "enum": [
+                  "none",
+                  "carry",
+                  "match_cut",
+                  "evidence_enter",
+                  "evidence_exit",
+                  "frame_fill",
+                  "host_return",
+                  "hard_cut"
+                ]
+              },
+              "continuity_anchor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "shot_purpose": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "visual_asset_plan": {
+            "type": "object",
+            "required": [
+              "asset_mode",
+              "reason"
+            ],
+            "properties": {
+              "asset_mode": {
+                "enum": [
+                  "none",
+                  "host_original",
+                  "real_asset",
+                  "generated_still",
+                  "generated_layers",
+                  "native_graphic"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "style_reference": {
+                "type": "string"
+              },
+              "asset_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
