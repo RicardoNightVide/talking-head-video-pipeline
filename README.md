@@ -2,7 +2,7 @@
 
 可在豆包或 WorkBuddy 任一软件内运行的口播视频流水线 Skill：两步剪辑（auto-editor + 本地 Whisper）→ SRT / 逐字稿 → erduo B-roll 主引擎；Wallstreet 镜头导演、Vibe-Knowledge 视觉资产、video-use 转写/时间线辅助按模块调用。
 
-v3.x剪辑与渲染链路已在真实口播片上实测；v4.0新增网感导演规则、时长分档和导演计划校验器已通过静态正反例测试。v4.0新增视觉调度仍需在用户本机WorkBuddy/HyperFrames环境用真实素材验收。当前版本 `4.2.0`（见 `VERSION` / `CHANGELOG.md`）。
+v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；v4.2 的模块接口、导演计划校验和包自检由 CI 验证。erduo / Wallstreet / Vibe-Knowledge 的真实宿主集成与最终视觉效果仍需在用户本机用真实素材验收。当前版本 `4.2.0`（见 `VERSION` / `CHANGELOG.md`）。
 
 ## 目录结构
 
@@ -15,11 +15,12 @@ talking-head-video-pipeline/
 │   ├── viral-editing-director.md # 网感导演规则
 │   ├── duration-profiles.md      # 45秒至5分钟时长分档
 │   ├── agent-compatibility.md    # 豆包或WorkBuddy单软件适配
+│   ├── skill-integration-contract.md # 四个专业Skill的职责、调用与输入输出契约
 │   ├── mainland-network.md       # 大陆网络与离线降级
 │   ├── transition-recipes.md    # Wallstreet镜头字段与Vibe视觉资产路由
 │   ├── pipeline-stage-a.md        # 阶段 A：两步剪辑完整 SOP 与复核清单
 │   ├── pipeline-stage-b.md        # 阶段 B：镜头规划、relay、技术契约与质检
-│   ├── stage-b-rendering.md       # HyperFrames 确定性渲染路径、命令、实测坑表
+│   ├── stage-b-rendering.md       # HyperFrames 降级渲染路径、命令、实测坑表
 │   ├── director-patterns.md       # 段落调度、导演表契约、素材演进链、镜头语法与转场
 │   ├── broll-variety.md           # 样式多样性硬规则、概念图解、结尾节奏、停顿剪辑
 │   ├── cost-control.md            # 三档开关、实测积分基线、零风险优化优先级
