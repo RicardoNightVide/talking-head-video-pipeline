@@ -1,3 +1,12 @@
+## 4.2.0 — 2026-12-06
+
+- 明确 erduo-broll-loop-engineering 为唯一 B-roll 创作主引擎；旧的 legacy/read-only stage 不再作为绕开父 Skill 的理由。
+- 将 Wallstreet 从“参考语法”升级为真实导演模块：每镜结构化记录景别、镜头运动、主持人状态、转场机制、承接对象和镜头目的。
+- 将 Vibe-Knowledge 从“SVG/CSS/GSAP 组件参考”升级为按需视觉资产模块：生成真实图片/分层资产、登记来源与费用批准，并交给 erduo 落镜；不接管 TTS、BGM、cine 或最终成片。
+- 将 video-use 限定为兼容的 transcript pack / timeline view 辅助及正确性规则，不再与主剪辑/渲染引擎争夺执行权。
+- 新增 Skill 集成契约、模块状态报告和可验证导演字段；环境检测分别报告 Wallstreet / Vibe-Knowledge 是否实际安装。
+- HyperFrames + GSAP 改为用户明确同意后的降级路径；erduo 独立上下文能力不可用时必须报告 PARTIAL，不得伪称完成原生审美接力。
+
 # Changelog
 
 ## 4.1.0 — 2026-12-05
