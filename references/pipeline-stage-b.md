@@ -34,7 +34,7 @@
 - 承接对象：上一镜留下的具体人物、物件、数字、截图或标题；
 - 镜头目的与观众视线落点。
 
-导演计划必须通过 `validate_director_plan.py`。如果每镜只有 visual_family / visual_brief，却没有 camera_direction，不能声称调用了 Wallstreet。
+本仓库的 `director-plan.json` 是模块交接简报，不是 erduo 最终 `broll-plan.json`。它必须通过 `validate_director_plan.py`，然后作为输入交给 erduo Director；erduo Director 结合完整原始 SRT/design 生成最终 `broll-plan.json` 与 shot cards。如果每镜只有 visual_family / visual_brief，却没有 camera_direction，不能声称调用了 Wallstreet。
 
 只吸收镜头调度和视觉承接，不复制 Wallstreet 的深蓝织物舞台、金色皮肤、字体、素材、配音、混音或渲染器。
 
