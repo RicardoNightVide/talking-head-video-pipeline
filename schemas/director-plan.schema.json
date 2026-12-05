@@ -262,6 +262,9 @@
       "if": {
         "properties": {
           "project": {
+            "required": [
+              "creative_modules"
+            ],
             "properties": {
               "creative_modules": {
                 "contains": {
@@ -288,6 +291,9 @@
       "if": {
         "properties": {
           "project": {
+            "required": [
+              "creative_modules"
+            ],
             "properties": {
               "creative_modules": {
                 "contains": {
