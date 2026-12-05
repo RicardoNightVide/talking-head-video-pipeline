@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Offline v4.0 director-plan validator; Python standard library only."""
+"""Offline v4.2 director-plan validator; Python standard library only."""
 import argparse, json, sys
 from pathlib import Path
 ENUMS={"treatment":{"speaker","overlay","cover"},"visual_family":{"host","kinetic_type","evidence_card","broll","diagram","chart","timeline","comparison","parallax","chapter","screen_demo","other"},"transition_in":{"none","hard_cut","match_cut","push","zoom","blur","card","whip","parallax","fade"},"fact_status":{"from_speech","verified_source","illustrative","needs_verification"}}
