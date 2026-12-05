@@ -16,7 +16,7 @@
 | video-use | 口播逐字数据的压缩阅读、时间线/波形/关键帧检查，以及可兼容的剪辑正确性规则 | 主导演、最终 EDL、独立渲染链、独立字幕样式 |
 | talking-head-video-pipeline | 阶段 A/B 编排、输入输出契约、校验、环境检测、主片合成与总质检 | 覆盖 erduo 的视觉创作决策 |
 
-**最终主片只允许一个渲染/合成责任者。** 默认由 erduo 负责 B-roll 镜头工程；主流水线负责把 B-roll 交付物与阶段 A 干净口播按时间码合成。不得同时运行 erduo、Wallstreet、Vibe-Knowledge、video-use 各自的完整成片流水线。
+**最终主时间轴只允许一个合成责任者。** erduo 负责 B-roll 创作、逐镜源码和镜头媒体渲染；主流水线只负责把已冻结的 erduo 镜头媒体与阶段 A 干净口播、原声和字幕按时间码确定性合成，不重新设计或重做 B-roll。不得同时运行 erduo、Wallstreet、Vibe-Knowledge、video-use 各自的完整成片流水线。
 
 ## 2. erduo：主 B-roll 创作引擎
 
@@ -72,7 +72,7 @@ Vibe-Knowledge 是完整知识短片工作室，包含脚本母版、风格库�
 
 可吸收的正确性规则：不切词中、切点留边、每段边界短音频淡变、字幕最后叠加、overlay 时间戳正确、输出时间轴 SRT 重新对齐、缓存原始转写。
 
-明确不调用 video-use 的 `transcribe.py` / ElevenLabs Scribe、`render.py`、`grade.py` 作为默认流程；不要求 ElevenLabs API Key；不覆盖本项目本地 Whisper、保守 EDL、HyperFrames/erduo 主链。video-use 原始 Skill 的“每次剪辑前必须用户确认策略”与本项目已确认的连续执行偏好冲突，除非用户明确要求暂停确认，否则沿用本项目偏好。
+明确不调用 video-use 的 `transcribe.py` / ElevenLabs Scribe、`render.py`、`grade.py` 作为默认流程；不要求 ElevenLabs API Key；不覆盖本项目本地 Whisper、保守 EDL、erduo 固定 HyperFrames 主链。video-use 原始 Skill 的“每次剪辑前必须用户确认策略”与本项目已确认的连续执行偏好冲突，除非用户明确要求暂停确认，否则沿用本项目偏好。
 
 ## 6. 每次任务的模块调用记录
 
