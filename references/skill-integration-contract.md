@@ -2,6 +2,8 @@
 
 本文定义本流水线如何调用已安装的专业 Skill。**Skill 安装存在不等于能力已调用；文档提及某种风格也不等于执行过对应 Skill。** 每次任务必须记录实际读取的 Skill 路径、实际调用的工具/脚本和产物。
 
+**发行边界：** 本仓库只包含 talking-head-video-pipeline 的编排、契约、校验器和模板；不会把 erduo、Wallstreet、Vibe-Knowledge、video-use 的完整上游 Skill 源码复制进来，也不会静默替用户安装。它们必须在当前宿主可扫描的 Skill 根目录中独立存在。`check_env.py` 的 `creative_modules` 只报告发现状态，不会替代真实调用。Wallstreet 或 Vibe 缺失时，状态为 PARTIAL，不能把本仓库中的摘要文档当作上游 Skill 已安装。
+
 ## 1. 总体架构与唯一执行权
 
 一次任务只使用一个宿主软件（豆包或 WorkBuddy 二选一）。模块可以在当前宿主内部协作，但不得跨软件委派、搬运中间文件。
