@@ -5,13 +5,13 @@
 
 ## 专业模块兼容等级
 
-本项目的阶段 B 目标是 erduo 主引擎 + Wallstreet 导演 + Vibe-Knowledge 视觉资产 + video-use 分析辅助。必须先检查当前宿主是否真的能读取这些 Skill、运行其 helper、调用图片生成工具和审看实际渲染媒体。
+本项目的阶段 B 目标是 erduo v1.1.1 父 Skill 角色接力 + Wallstreet 镜头调度 + Vibe-Knowledge 视觉资产 + video-use 分析辅助。erduo 新流程使用父 Skill 自带的角色参考，禁止同时加载旧 broll-* stage Skills。必须先检查当前宿主是否真的能读取这些 Skill、启动 fresh contexts、运行 helper、调用图片生成工具和审看实际渲染媒体。
 
 - **FULL**：当前宿主能够加载 erduo 当前父 Skill，并原生支持其要求的独立 Director / Creator / Reviewer 上下文；Wallstreet、Vibe-Knowledge 按需真实调用；video-use 兼容 helper 可运行。
 - **PARTIAL**：Skill 文件可读取，但当前宿主不能提供 erduo 所需的独立上下文，或 Wallstreet / Vibe-Knowledge / video-use 某个模块缺失。报告具体缺项；不能声称完成缺失模块。
 - **BLOCKED**：无法读取素材、Skill 或执行必要的本地工具。停止对应阶段并报告最小补救步骤。
 
-**重要：** erduo 上游当前公开支持范围为 Codex / Claude Code。豆包或 WorkBuddy 只有通过当前会话真实能力验证后才能标记兼容；不能因能读取 SKILL.md 或能运行 Shell 就推断 FULL。不得将同一上下文中的角色扮演称为独立 Creator / Reviewer。
+**重要：** erduo v1.1.1 上游支持矩阵目前标记 macOS + Codex 为 supported core、macOS + Claude Code 为 experimental；上游 README 已声明停止维护。豆包或 WorkBuddy 没有官方验证，只有通过当前会话真实能力验证后才能标记兼容；不能因能读取 SKILL.md 或能运行 Shell 就推断 FULL。不得将同一上下文中的角色扮演称为独立 Creator / Reviewer。
 
 ## 单软件端到端工作流
 
