@@ -31,7 +31,7 @@
 
 上游：<https://github.com/HeyChengC/wallstreet-explainer>
 
-每条口播片在镜头规划阶段读取其原始 `SKILL.md`，以及与任务相关的 `references/presenter.md`、`references/thinking.md`、`references/motion.md`、`references/rules.md`；9:16 项目还需读取 `kit/VERTICAL.md`。输出导演字段必须落入 `director-plan.json`：
+每条口播片在镜头规划阶段读取其原始 `SKILL.md`，以及与任务相关的 presenter、thinking、motion、rules 参考文件；9:16 项目还需读取 Wallstreet Skill 内的 `kit/VERTICAL.md`。这些是外部 Skill 自身的相对文件，不属于本仓库。输出导演字段必须落入 `director-plan.json`：
 
 - `framing`：wide / medium / close / detail / graphic；
 - `camera_move`：locked / push_in / pull_out / pan / tilt / orbit / parallax / push_through；
