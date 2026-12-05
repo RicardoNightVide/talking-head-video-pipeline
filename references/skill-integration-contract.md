@@ -18,12 +18,14 @@
 
 ## 2. erduo：主 B-roll 创作引擎
 
-上游：<https://github.com/erduo1998-cell/erduo-broll-loop-engineering>
+上游：<https://github.com/erduo1998-cell/erduo-broll-loop-engineering>（当前冻结版本 v1.1.1）
+
+上游 README 已声明项目停止维护；本项目应固定使用已经验证的 v1.1.1 安装，不自动追新版本。其支持矩阵目前标记 macOS + Codex 为 supported core、macOS + Claude Code 为 experimental；Doubao / WorkBuddy 没有官方验证。必须在实际宿主中验证新上下文委派，不能把“能读取 SKILL.md”当作兼容证据。
 
 1. 开工必须读取当前安装目录中的父 Skill `SKILL.md`，按该版本的真实流程执行；不要把本仓库旧的 `broll-*` stage 清单当成当前上游流程。
-2. 上游 v1.1.1 README 描述的质量链为 Director → fresh Creator（按连续章节）→ Parent 确定性渲染 → 独立视觉 Reviewer → 原 Creator 局部返修。只在当前宿主原生支持相应内部上下文/子 Agent 时，才声称完成了这套接力。
+2. 上游 v1.1.1 的父 Skill 以自身的 lean-production、creative-director、creative-creator、creative-reviewer、lean-visual-direction、motion-patterns、safe-execution 角色参考文件为新流程依据，并通过 `scripts/prepare-creative-task.mjs` 准备角色任务。**这些角色参考替代旧的 broll-* stage Skills；新流程不得同时加载两套 stage 集合，也不得把整个 Skill catalog 一次性塞入上下文。**质量链为 Director → fresh Creator（按连续章节）→ Parent 确定性渲染 → 独立视觉 Reviewer → 原 Creator 局部返修。只在当前宿主原生支持相应内部上下文/子 Agent 时，才声称完成了这套接力。
 3. 已标记 legacy/read-only 的旧 `broll-runtime-plan`、`broll-render`、`broll-shot-export` 等 stage 不得 dispatch；它们不是 v1.1.1 新主链的替代品。
-4. 当前宿主不支持独立 Creator / Reviewer 上下文时，状态必须标为 `PARTIAL`。可以生成有明确标注的单上下文草稿，但不得把同一上下文自评说成独立审美审核，也不得宣称获得完整 erduo 质量闭环。
+4. 当前宿主不支持独立 Creator / Reviewer 上下文时，状态必须标为 `PARTIAL`。Parent 必须读取上述角色参考并运行 task preparer；旧 broll-* stage 文件即使仍安装，也不得与新角色参考同时加载。可以生成有明确标注的单上下文草稿，但不得把同一上下文自评说成独立审美审核，也不得宣称获得完整 erduo 质量闭环。
 5. 保留原始 SRT、design、源视频和已批准素材；逐镜交付可编辑源码、素材来源、镜头媒体、完整预览及真实限制。
 6. 不得擅自改写原口播语序或替换原声。B-roll 镜头的时间码必须映射回阶段 A 最终干净版时间轴。
 
