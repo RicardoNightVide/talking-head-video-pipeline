@@ -37,7 +37,7 @@ agent_created: true
 
 目标是把45秒至5分钟中文口播剪成节奏自然、信息清楚、视觉有记忆点、可发布的短视频。执行前必须读取 skill-integration-contract.md、viral-editing-director.md、duration-profiles.md、agent-compatibility.md、mainland-network.md、transition-recipes.md、director-plan.schema.json 和 validate_director_plan.py。
 
-总原则：阶段A保留原有两步剪辑与保守EDL；阶段B由 erduo 主引擎制作 B-roll，Wallstreet 提供逐镜导演调度，Vibe-Knowledge 按需提供真实生成的图片/分层视觉资产，video-use 提供兼容的转写阅读与时间线检查。HyperFrames + GSAP 仅作为 erduo 不可用时的明确降级路径，不得静默取代 erduo。不得把第二套完整渲染器、云端配音或联网字体设为必需依赖。
+总原则：阶段A保留原有两步剪辑与保守EDL；阶段B由 erduo 主引擎制作 B-roll，Wallstreet 提供逐镜导演调度，Vibe-Knowledge 按需提供真实生成的图片/分层视觉资产，video-use 提供兼容的转写阅读与时间线检查。本仓库自有 HyperFrames + GSAP 通用模板仅作为 erduo 不可用时的明确降级路径，不得静默取代 erduo。不得把第二套完整渲染器、云端配音或联网字体设为必需依赖。
 
 1. 识别目标时长和内容类型，按时长档选择节奏密度，不以固定“每几秒必须切镜”作为硬规则。
 2. 识别钩子、冲突/反差、核心观点、证据、解释、结论和CTA。默认不创造新事实；重排时保留源时间码并避免重复。
@@ -52,7 +52,7 @@ agent_created: true
 本技能固化一套已在生产中多轮验证的口播视频后期流程，分两个阶段：
 
 - **阶段 A · 两步剪辑**：auto-editor 粗剪（只切长空白）→ 本地 Whisper 精修（去口误/重复句）→ 输出干净版成片 + SRT/逐字稿
-- **阶段 B · 专业 B-roll 创作**：以 SRT 为时间轴骨架，由 erduo 主引擎制作 B-roll；Wallstreet 提供镜头调度字段，Vibe-Knowledge 按需生成图片/分层资产，video-use 提供兼容的转写阅读与时间线辅助；HyperFrames 仅为用户明确同意后的降级路径。
+- **阶段 B · 专业 B-roll 创作**：以 SRT 为时间轴骨架，由 erduo 主引擎制作 B-roll；Wallstreet 提供镜头调度字段，Vibe-Knowledge 按需生成图片/分层资产，video-use 提供兼容的转写阅读与时间线辅助；本仓库自有 HyperFrames + GSAP 模板仅为用户明确同意后的降级路径；erduo 自身锁定的 HyperFrames runtime 仍是其正常主链。
 
 **v3 变更**：新增 Step 0 环境自检与按结果路由；新增 `check_env.py` / `transcribe_local.py` / `setup_model.py` 三个确定性脚本；新增 `references/environment.md` 记录实测路径与跨平台差异。已验证的剪辑参数、风格规范、三档成本开关与质检项全部保留。
 
