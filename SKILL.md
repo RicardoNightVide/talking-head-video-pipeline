@@ -22,7 +22,7 @@ agent_created: true
 
 ## v4.2 专业 Skill 集成规则（必读）
 
-执行阶段 B 前必须读取 `references/skill-integration-contract.md`。四个外部 Skill 不是平级剪辑引擎：
+执行阶段 B 前必须读取 `references/skill-integration-contract.md`。本仓库不打包或自动安装四个外部 Skill；必须在当前宿主 Skill 根目录中发现真实安装。四个外部 Skill 不是平级剪辑引擎：
 
 - **erduo-broll-loop-engineering：唯一 B-roll 创作/镜头工程主引擎**；必须读取本机父 Skill 的真实 `SKILL.md`，按其当前版本执行。上游要求独立 Director、fresh Creator、Parent 渲染和独立 Reviewer；宿主不支持内部独立上下文时只能标记 PARTIAL，不能伪称完成完整接力。
 - **Wallstreet：镜头调度模块**；为 erduo Director 提供逐镜景别、镜头运动、主持人状态、转场机制和承接对象，不另建第二套最终分镜。只借镜头语言，不调用其完整渲染、混音或配音链。
