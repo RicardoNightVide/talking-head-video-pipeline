@@ -16,3 +16,5 @@ jobs:
           python-version: "3.11"
       - name: Run offline package self-test
         run: python scripts/selftest.py --skip-env
+      - name: Validate bundled director-plan example
+        run: python scripts/validate_director_plan.py examples/director-plan.example.json --json
