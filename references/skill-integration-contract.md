@@ -1,0 +1,92 @@
+# 外部 Skill 集成契约 v4.2
+
+本文定义本流水线如何调用已安装的专业 Skill。**Skill 安装存在不等于能力已调用；文档提及某种风格也不等于执行过对应 Skill。** 每次任务必须记录实际读取的 Skill 路径、实际调用的工具/脚本和产物。
+
+## 1. 总体架构与唯一执行权
+
+一次任务只使用一个宿主软件（豆包或 WorkBuddy 二选一）。模块可以在当前宿主内部协作，但不得跨软件委派、搬运中间文件。
+
+| 模块 | 唯一职责 | 不得接管 |
+|---|---|---|
+| erduo-broll-loop-engineering | B-roll 的视觉创作、镜头工程、素材融合、逐镜渲染组织与审美返修 | 阶段 A 原声剪辑、最终主片时间线之外的其他剪辑引擎 |
+| wallstreet-explainer | 导演与镜头调度：主持人状态、景别、镜头运动、证据进出、视觉承接 | 最终渲染、配音、混音、品牌皮肤 |
+| vibe-knowledge | 需要时生成高质量静帧/分层视觉资产、知识插画及资产提示词 | 口播脚本重写、TTS、默认 BGM、最终成片、cine 渲染队列 |
+| video-use | 口播逐字数据的压缩阅读、时间线/波形/关键帧检查，以及可兼容的剪辑正确性规则 | 主导演、最终 EDL、独立渲染链、独立字幕样式 |
+| talking-head-video-pipeline | 阶段 A/B 编排、输入输出契约、校验、环境检测、主片合成与总质检 | 覆盖 erduo 的视觉创作决策 |
+
+**最终主片只允许一个渲染/合成责任者。** 默认由 erduo 负责 B-roll 镜头工程；主流水线负责把 B-roll 交付物与阶段 A 干净口播按时间码合成。不得同时运行 erduo、Wallstreet、Vibe-Knowledge、video-use 各自的完整成片流水线。
+
+## 2. erduo：主 B-roll 创作引擎
+
+上游：<https://github.com/erduo1998-cell/erduo-broll-loop-engineering>
+
+1. 开工必须读取当前安装目录中的父 Skill `SKILL.md`，按该版本的真实流程执行；不要把本仓库旧的 `broll-*` stage 清单当成当前上游流程。
+2. 上游 v1.1.1 README 描述的质量链为 Director → fresh Creator（按连续章节）→ Parent 确定性渲染 → 独立视觉 Reviewer → 原 Creator 局部返修。只在当前宿主原生支持相应内部上下文/子 Agent 时，才声称完成了这套接力。
+3. 已标记 legacy/read-only 的旧 `broll-runtime-plan`、`broll-render`、`broll-shot-export` 等 stage 不得 dispatch；它们不是 v1.1.1 新主链的替代品。
+4. 当前宿主不支持独立 Creator / Reviewer 上下文时，状态必须标为 `PARTIAL`。可以生成有明确标注的单上下文草稿，但不得把同一上下文自评说成独立审美审核，也不得宣称获得完整 erduo 质量闭环。
+5. 保留原始 SRT、design、源视频和已批准素材；逐镜交付可编辑源码、素材来源、镜头媒体、完整预览及真实限制。
+6. 不得擅自改写原口播语序或替换原声。B-roll 镜头的时间码必须映射回阶段 A 最终干净版时间轴。
+
+## 3. Wallstreet：只接入导演与镜头调度
+
+上游：<https://github.com/HeyChengC/wallstreet-explainer>
+
+每条口播片在镜头规划阶段读取其原始 `SKILL.md`，以及与任务相关的 `references/presenter.md`、`references/thinking.md`、`references/motion.md`、`references/rules.md`；9:16 项目还需读取 `kit/VERTICAL.md`。输出导演字段必须落入 `director-plan.json`：
+
+- `framing`：wide / medium / close / detail / graphic；
+- `camera_move`：locked / push_in / pull_out / pan / tilt / orbit / parallax / push_through；
+- `host_state`：full / floating_evidence / pip / window / absent；
+- `transition_mechanism`：carry / match_cut / evidence_enter / evidence_exit / frame_fill / host_return / hard_cut；
+- `continuity_anchor`：与上一镜承接的具体人物、物件、数字、截图或标题；首镜可为 `none`；
+- `shot_purpose`：这一镜的叙事作用与视线落点。
+
+只迁移导演方法，不复制 Wallstreet 的织物舞台、配色、字体、场景皮肤、素材、新闻内容或渲染代码。不得调用其 `render.mjs`、`mix.py`、配音/新闻搜集流程作为第二套成片引擎。Wallstreet 不只是被“参考”：必须在日志中记录读取路径，并且每镜有可检查的导演字段。
+
+## 4. Vibe-Knowledge：只接入视觉资产生成
+
+上游：<https://github.com/andyhuo520/vibe-knowledge>
+
+Vibe-Knowledge 是完整知识短片工作室，包含脚本母版、风格库、cine 引擎、配音/BGM、代码图形和 Renoise 增强层；本项目只借用与当前镜头有关的**图片/分层视觉资产生成能力**。
+
+1. 先由 erduo / Wallstreet 判断镜头是否真的需要图片或插画；不是每镜强制生图。
+2. 对写实场景、具体器物、历史场景、抽象概念主视觉、需要记忆点的关键镜头，优先调用 Vibe-Knowledge 的资产生成能力；能用真实授权素材更准确时，不用 AI 图冒充真实证据。
+3. 输出 `vibe-assets.json`：`asset_id`、`shot_id`、`prompt`、`style_reference`、`file_path`、`asset_type`（still/layers/illustration）、`fact_status`、`license_or_source`、`approved_cost`。
+4. 生图前如涉及付费平台/积分，先给出镜头清单与费用估算，等待用户明确同意；不得默认消耗额度。
+5. 不调用 Vibe-Knowledge 的 TTS、音色克隆、默认 BGM、`film.js` / cine、`queue.sh`、`finish.py` 或其最终成片/发布包流程。原口播人声、当前项目字幕、公司品牌规范和主片时间轴保持不变。
+6. 生图缺失或失败时，明确降级为真实素材/原生图形/主持人原画，不得把 SVG 占位图说成已调用 Vibe 图片生成。
+
+## 5. video-use：只接入兼容的分析 helper 与正确性规则
+
+上游：<https://github.com/browser-use/video-use>
+
+本流水线的本地 `transcribe_local.py` 已输出 `words[].type/text/start/end`（word/spacing）结构，可供 `video-use/helpers/pack_transcripts.py` 使用。允许调用：
+
+- `helpers/pack_transcripts.py`：将本地逐字稿压缩为 phrase-level `takes_packed.md`；
+- `helpers/timeline_view.py`：只在有歧义的剪辑点、切点或渲染复核时生成 filmstrip/waveform，不做全片无差别抽帧。
+
+可吸收的正确性规则：不切词中、切点留边、每段边界短音频淡变、字幕最后叠加、overlay 时间戳正确、输出时间轴 SRT 重新对齐、缓存原始转写。
+
+明确不调用 video-use 的 `transcribe.py` / ElevenLabs Scribe、`render.py`、`grade.py` 作为默认流程；不要求 ElevenLabs API Key；不覆盖本项目本地 Whisper、保守 EDL、HyperFrames/erduo 主链。video-use 原始 Skill 的“每次剪辑前必须用户确认策略”与本项目已确认的连续执行偏好冲突，除非用户明确要求暂停确认，否则沿用本项目偏好。
+
+## 6. 每次任务的模块调用记录
+
+在项目目录输出 `skill-integration-report.json`，至少记录：
+
+- 宿主软件与能力状态；
+- 每个模块的 `available / invoked / skipped / blocked / partial`；
+- 实际读取的 Skill 路径和版本（能读取时）；
+- 实际执行的脚本/工具及退出码；
+- Wallstreet 每镜导演字段是否齐全；
+- Vibe 生图镜头数、资产文件、授权/费用批准记录；
+- erduo 是否完成独立 Creator / Reviewer 闭环；
+- video-use helper 是否运行及输入/输出路径；
+- 降级原因。未调用必须写 `skipped`，不能只因安装存在而写 `invoked`。
+
+## 7. 质量验收原则
+
+- 技术门禁通过不等于审美通过。
+- Wallstreet 的调度必须能在连续画面中看见：主持人回归、证据进出、景别/运动变化、对象承接；不能只在文字 plan 中出现。
+- Vibe-Knowledge 生图必须核对最终文件确实存在、被对应镜头引用并出现在渲染画面中；仅生成 prompt 不算调用完成。
+- erduo 的独立视觉 Reviewer 必须实际查看渲染媒体；仅看 JSON、HTML 或截图不等于完成动态审美复核。
+- video-use 的 transcript pack 必须保留时间码与逐字文本；不允许只用摘要代替源 transcript。
+- 未通过审美检查时，只返修对应镜头和受影响的相邻接缝；不通过随机转场、通用 SVG 或重复模板掩盖问题。
