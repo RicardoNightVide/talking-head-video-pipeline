@@ -153,11 +153,25 @@ def main():
         if not source.is_file():
             print(json.dumps({"status": "fail", "errors": ["source file not found: " + str(source)]}, ensure_ascii=False))
             return 2
+        if not a.ffprobe:
+            print(json.dumps({"status":"blocked","errors":["ffprobe not found; pass --ffprobe with an absolute path"]},ensure_ascii=False))
+            return 2
         out_dir.mkdir(parents=True, exist_ok=True)
         for item in commands:
             proc = subprocess.run(item["command"], capture_output=True, text=True)
             if proc.returncode:
                 print(json.dumps({"status": "fail", "shot_id": item["shot_id"], "stderr": proc.stderr[-2000:]}, ensure_ascii=False))
+                return 1
+            probe = subprocess.run([a.ffprobe,"-v","error","-show_streams","-show_format","-of","json",item["output"]],capture_output=True,text=True)
+            if probe.returncode:
+                print(json.dumps({"status":"fail","shot_id":item["shot_id"],"stderr":probe.stderr[-1000:]},ensure_ascii=False))
+                return 1
+            media = json.loads(probe.stdout)
+            video = next((x for x in media.get("streams",[]) if x.get("codec_type")=="video"),None)
+            duration = float(media.get("format",{}).get("duration",0))
+            expected = item["duration_sec"]
+            if not video or video.get("width") != width or video.get("height") != height or abs(duration-expected)>0.08:
+                print(json.dumps({"status":"fail","shot_id":item["shot_id"],"errors":["rendered dimensions/duration mismatch"]},ensure_ascii=False))
                 return 1
     payload = {"status": "rendered" if a.render else "plan_ready", "ffmpeg": a.ffmpeg,
                "source_file": str(Path(plan["source_file"]).expanduser().resolve()),
