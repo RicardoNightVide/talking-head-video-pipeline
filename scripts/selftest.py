@@ -59,6 +59,10 @@ REQUIRED_FILES = [
     "schemas/director-plan.schema.json",
     "examples/director-plan.example.json",
     "scripts/validate_director_plan.py",
+    "scripts/camera_execution.py",
+    "schemas/camera-execution-plan.schema.json",
+    "examples/camera-execution-plan.example.json",
+    "references/camera-execution-v4.3.md",
     "references/cost-control.md",
     "references/pitfalls.md",
     "references/troubleshooting.md",
@@ -248,6 +252,8 @@ def main():
               check_compile(), check_doc_links(), check_templates()]
     plan_test = subprocess.run([sys.executable, os.path.join(SCRIPTS, "validate_director_plan.py"), "--self-test"], capture_output=True, text=True)
     checks.append(_result("director_plan", plan_test.returncode == 0, "导演计划正反例自检通过" if plan_test.returncode == 0 else "导演计划自检失败", None if plan_test.returncode == 0 else (plan_test.stdout + plan_test.stderr)[-500:]))
+    camera_test = subprocess.run([sys.executable, os.path.join(SCRIPTS, "camera_execution.py"), "--self-test"], capture_output=True, text=True)
+    checks.append(_result("camera_execution", camera_test.returncode == 0, "镜头执行计划正反例自检通过" if camera_test.returncode == 0 else "镜头执行器自检失败", None if camera_test.returncode == 0 else (camera_test.stdout + camera_test.stderr)[-500:]))
     checks.append(check_integration_contract())
     env_report = {}
     if not args.skip_env:

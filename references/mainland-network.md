@@ -1,4 +1,4 @@
-# 中国大陆网络与离线优先规范 v4.0
+# 中国大陆网络与离线优先规范 v4.3
 
 核心工作流local-first：媒体探测、静音粗剪、已缓存模型的转写、EDL、SRT、导演计划校验、HyperFrames渲染和质检尽可能本地运行。外网不可用不得阻塞离线可完成的阶段A。连通性随运营商、地区、时段和代理状态变化；不得把域名永久标记为必通或必封。VPN不代表所有子进程自动继承代理。
 
@@ -15,3 +15,8 @@
 
 ## 平台与硬件
 Python、FFmpeg/FFprobe、CPU H.264是通用基线；Intel Mac、Apple Silicon、Windows x64先按CPU检查。AMD Radeon仅在FFmpeg -encoders探测到AMF且驱动支持时启用h264_amf，否则回退libx264；不得套用CUDA/NVENC参数。macOS先探测VideoToolbox；Intel与Apple Silicon不共用未经验证参数。GPU编码失败不得阻塞成片。
+
+
+## v4.3 镜头执行器
+
+镜头执行计划、校验和 FFmpeg 渲染全部本地执行，不依赖在线服务。CPU/libx264 是默认回退；AMD AMF 只有在本机 FFmpeg 编码器列表确认存在且短片实测成功后才能启用。不得为一次剪辑任务自动下载模型或上传原片。

@@ -1,12 +1,36 @@
 ---
 name: talking-head-video-pipeline
-description: 45秒至5分钟中文口播视频智能剪辑与导演流水线 v4.2：单软件端到端执行，保留原声与原意，执行静音粗剪、Whisper转写、保守去口误、语义节奏规划、开场钩子诊断、动态字幕、B-roll、镜头承接、知识动画、声音设计、竖屏包装与自动质检；本地优先、离线可降级、豆包与WorkBuddy兼容，适配中国大陆网络受限环境，不依赖境外在线服务或云端生成。
+description: 45秒至5分钟中文口播视频智能剪辑与导演流水线 v4.3：单软件端到端执行，保留原声与原意，执行静音粗剪、Whisper转写、保守去口误、语义节奏规划、开场钩子诊断、动态字幕、B-roll、镜头承接、知识动画、声音设计、竖屏包装与自动质检；本地优先、离线可降级、豆包与WorkBuddy兼容，适配中国大陆网络受限环境，不依赖境外在线服务或云端生成。
 agent_created: true
 ---
 
-# 口播视频智能剪辑与导演流水线（v4.2.0 · 单软件端到端 · 网感节奏 · 中国大陆网络友好）
+# 口播视频智能剪辑与导演流水线（v4.3.1 · 单软件端到端 · 网感节奏 · 中国大陆网络友好）
 
 
+
+## 默认设备配置：macOS 15 / Intel Mac（最高优先级）
+
+本项目当前默认剪辑设备为用户的 Intel 架构 Mac，系统 macOS 15。不得再把 AMD RX 6800 / Ryzen 7 5700X3D、Windows 或 CUDA 作为当前默认环境。
+
+1. 默认编码器为 `libx264`（CPU），不依赖 NVIDIA CUDA/NVENC 或 AMD AMF。
+2. `h264_videotoolbox` 仅为可选项：必须先由本机 `ffmpeg -encoders` 确认存在，再进行短片实测；未实测前一律使用 `libx264`。
+3. 默认视频处理链在本地运行，不要求上传原片、不要求 VPN、不要求在线生图/素材 API/云端 TTS。
+4. 先执行包自检，再执行设备环境自检；按当前宿主实际权限判断能否调用本机文件、Python、FFmpeg 和 ffprobe。豆包无法访问本地执行环境时，只交付计划并标记 BLOCKED，不得伪称渲染完成。
+5. 机器型号、Intel CPU 代际、内存和可用磁盘空间尚未核实，不得承诺硬件编码或特定渲染速度。
+
+## v4.3 可执行镜头调度规则（最高优先级）
+
+v4.2 的 camera_direction 仅是导演描述字段，不等于实际镜头运动。v4.3 新增独立 camera-execution-plan.json 与 scripts/camera_execution.py，把逐镜时间码、焦点、数字裁切与推近/拉远转为 FFmpeg 可执行命令。
+
+1. 导演先输出语义分镜 director-plan.json，再输出执行分镜 camera-execution-plan.json；两份文件职责不同，不得互相替代。
+2. 执行计划必须通过本地校验：镜头 ID 唯一、时间轴排序且不重叠、焦点坐标 0..1、数字变焦 1.0..1.8、输出尺寸与帧率有效。
+3. 先运行 python3 scripts/camera_execution.py <plan.json> --dry-run --json 检查命令；确认输入路径、输出目录和 FFmpeg 绝对路径后，才允许加 --render。
+4. 每个镜头单独渲染为无声片段；最终合成只贴回阶段 A 的完整原声一次。禁止把分段音频重复拼接。
+5. 数字裁切/缩放不是第二机位，不得描述为真实多机位。必须抽查每镜头首/中/尾帧，确认人脸、头顶、手势、字幕安全区和焦点位置。
+6. 豆包没有本地脚本/文件/FFmpeg权限时，只交付执行计划并标记 render=BLOCKED；不得要求用户切换 WorkBuddy 完成后半程。
+7. v4.2 原 HyperFrames/Erduo 路由保留；镜头执行器是可选的确定性镜头动作层，不替代 Erduo 的 B-roll 创作与独立审美审核。
+
+执行细节见 references/camera-execution-v4.3.md 与 schemas/camera-execution-plan.schema.json。
 
 ## v4.1 单软件端到端执行规则（最高优先级）
 

@@ -1,3 +1,17 @@
+## 4.3.1 — 2026-12-09
+
+- 将默认剪辑设备统一为 macOS 15 / Intel x86_64 Mac，移除 AMD Windows / RX 6800 / Ryzen 作为当前默认设备的表述。
+- 镜头执行器默认 CPU/libx264；VideoToolbox 仅允许在本机编码器检测与短片验收通过后启用。
+- Mac 默认配置不调用 CUDA、NVENC 或 AMD AMF；补充豆包本机权限探测与 BLOCKED 诚实降级规则。
+- 保留 v4.2.0 基线与 v4.3.0 功能，未改变主分支；真实渲染仍须由豆包在用户 Mac 上验证。
+
+## 4.3.0 — 2026-12-09
+
+- 新增 camera-execution-plan schema、示例与离线 FFmpeg 执行器，将描述性镜头方向转为逐镜时间码裁切与数字推近/拉远。
+- 明确语义导演计划与可执行镜头计划分离；镜头段先无声渲染，最终只贴回完整原声一次。
+- 增加中国大陆网络友好策略：镜头规划/校验/执行不依赖云端生图、在线素材、云端 TTS、API Key 或 VPN；网络只用于可选安装更新。
+- AMD RX 6800 仅在 FFmpeg 确认 AMF 编码器并通过短片实测后启用；默认 CPU/libx264，不使用 CUDA/NVENC 假设。
+- 保留 v4.2 Erduo/HyperFrames 既有路径与回退，不宣称执行器等同于 Erduo 原生 B-roll 闭环；仍需在豆包宿主用真实素材验收。
 ## 4.2.0 — 2026-12-06
 
 - 明确 erduo-broll-loop-engineering 为唯一 B-roll 创作主引擎；旧的 legacy/read-only stage 不再作为绕开父 Skill 的理由。

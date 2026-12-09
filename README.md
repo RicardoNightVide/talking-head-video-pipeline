@@ -2,7 +2,11 @@
 
 可在豆包或 WorkBuddy 任一软件内运行的口播视频流水线 Skill：两步剪辑（auto-editor + 本地 Whisper）→ SRT / 逐字稿 → erduo v1.1.1 父 Skill 角色接力作为 B-roll 主引擎；Wallstreet 提供镜头调度、Vibe-Knowledge 提供按需视觉资产、video-use 提供转写/时间线辅助。
 
-v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；v4.2 的模块接口、导演计划校验和包自检由 CI 验证。erduo 上游 v1.1.1 已停止维护，且 Doubao / WorkBuddy 不在其官方支持矩阵内；四个模块的真实宿主调用与最终视觉效果仍需在用户本机用真实素材验收。当前版本 `4.2.0`（见 `VERSION` / `CHANGELOG.md`）。
+v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；v4.2 的模块接口、导演计划校验和包自检由 CI 验证。erduo 上游 v1.1.1 已停止维护，且 Doubao / WorkBuddy 不在其官方支持矩阵内；四个模块的真实宿主调用与最终视觉效果仍需在用户本机用真实素材验收。当前版本 `4.3.0`（见 `VERSION` / `CHANGELOG.md`）。
+
+## v4.3 可执行镜头调度
+
+v4.2 的 camera_direction 是描述字段。v4.3 新增 camera-execution-plan.json 与 scripts/camera_execution.py，可把逐镜时间范围、焦点位置和数字变焦编译为 FFmpeg 命令。先 dry-run，再由当前宿主在本机执行；渲染段无声，最终贴回完整原声一次。当前默认设备为 macOS 15 / Intel x86_64 Mac；剪辑默认使用 CPU + libx264，避免依赖 CUDA、NVENC 或 AMD AMF。Apple VideoToolbox 仅在本机 FFmpeg 确认支持且短片实测通过后作为可选编码器。执行器在渲染后使用 ffprobe 检查片段尺寸与时长。完整规则见 references/camera-execution-v4.3.md。
 
 ## 目录结构
 

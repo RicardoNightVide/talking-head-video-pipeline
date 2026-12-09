@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Camera Execution Plan",
+  "type": "object",
+  "required": ["version", "source_file", "output", "shots"],
+  "properties": {
+    "version": {"const": "1.0"},
+    "source_file": {"type": "string", "minLength": 1},
+    "output": {
+      "type": "object",
+      "required": ["width", "height", "fps"],
+      "properties": {
+        "width": {"type": "integer", "minimum": 240},
+        "height": {"type": "integer", "minimum": 240},
+        "fps": {"type": "integer", "enum": [24, 25, 30, 50, 60]},
+        "video_codec": {"enum": ["libx264", "h264_amf", "h264_videotoolbox", "h264_nvenc"]}
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "start_sec", "end_sec", "framing", "center_x", "center_y", "zoom_start", "zoom_end"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+          "start_sec": {"type": "number", "minimum": 0},
+          "end_sec": {"type": "number", "exclusiveMinimum": 0},
+          "framing": {"enum": ["wide", "medium", "close", "detail"]},
+          "center_x": {"type": "number", "minimum": 0, "maximum": 1},
+          "center_y": {"type": "number", "minimum": 0, "maximum": 1},
+          "zoom_start": {"type": "number", "minimum": 1, "maximum": 1.8},
+          "zoom_end": {"type": "number", "minimum": 1, "maximum": 1.8},
+          "motion": {"enum": ["locked", "push_in", "pull_out"]},
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  }
+}
