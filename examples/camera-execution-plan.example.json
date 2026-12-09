@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "source_file": "03_clean_video.mp4",
+  "output": {"width": 1080, "height": 1920, "fps": 30, "video_codec": "libx264"},
+  "shots": [
+    {
+      "id": "shot_01",
+      "start_sec": 0.0,
+      "end_sec": 5.8,
+      "framing": "medium",
+      "center_x": 0.5,
+      "center_y": 0.48,
+      "zoom_start": 1.0,
+      "zoom_end": 1.0,
+      "motion": "locked",
+      "reason": "开场建立人物与主题"
+    },
+    {
+      "id": "shot_02",
+      "start_sec": 5.8,
+      "end_sec": 11.6,
+      "framing": "close",
+      "center_x": 0.52,
+      "center_y": 0.45,
+      "zoom_start": 1.0,
+      "zoom_end": 1.12,
+      "motion": "push_in",
+      "reason": "核心观点强调，数字推近"
+    },
+    {
+      "id": "shot_03",
+      "start_sec": 11.6,
+      "end_sec": 17.2,
+      "framing": "wide",
+      "center_x": 0.5,
+      "center_y": 0.5,
+      "zoom_start": 1.12,
+      "zoom_end": 1.0,
+      "motion": "pull_out",
+      "reason": "回到人物，恢复叙事地面"
+    }
+  ]
+}
