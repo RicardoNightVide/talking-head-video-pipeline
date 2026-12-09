@@ -8,8 +8,9 @@ v4.2 camera_direction was descriptive metadata. v4.3 adds a separate executable 
 - Planning must work offline. JSON validation and FFmpeg command compilation use Python standard library only.
 - No cloud image/video generation, external stock API, login, API key, VPN, npm install, or network call is required by the camera execution path.
 - FFmpeg is the only runtime requirement for rendering. Use the absolute path reported by check_env; do not assume PATH.
-- CPU/libx264 is the universal fallback. On the user's AMD Windows machine, select h264_amf only after `ffmpeg -encoders` confirms it is available and a short render succeeds. Never select NVENC/CUDA for RX 6800. If AMF fails, return to libx264.
-- On Intel Mac, use libx264 unless VideoToolbox is explicitly detected and tested. Hardware encoding is optional, not a prerequisite.
+- Primary target device: macOS 15 on Intel x86_64 Mac. Use CPU + `libx264` by default for predictable quality and compatibility.
+- `h264_videotoolbox` is optional only: first confirm it appears in `ffmpeg -encoders`, then render a short test clip and compare decode, dimensions, duration and visual quality before enabling it.
+- Do not select CUDA, NVENC or AMD AMF in the Mac profile. Do not assume Intel integrated graphics or a discrete GPU provides a usable FFmpeg hardware encoder.
 
 ## Handoff files
 1. `director-plan.json`: semantic and creative decisions (what the viewer should understand).
