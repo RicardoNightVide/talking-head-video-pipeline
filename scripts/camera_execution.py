@@ -115,11 +115,20 @@ def main():
     ap = argparse.ArgumentParser(description="Compile or render executable per-shot digital camera moves")
     ap.add_argument("plan")
     ap.add_argument("--ffmpeg", default=shutil.which("ffmpeg"))
+    ap.add_argument("--ffprobe", default=shutil.which("ffprobe"))
+    ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--out-dir", default="camera_shots")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--render", action="store_true")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
+    if a.self_test:
+        sample = {"version":"1.0","source_file":"x.mp4","output":{"width":1080,"height":1920,"fps":30},
+                  "shots":[{"id":"a","start_sec":0,"end_sec":2,"framing":"medium","center_x":0.5,"center_y":0.5,"zoom_start":1.0,"zoom_end":1.1,"motion":"push_in"}]}
+        bad = dict(sample); bad["shots"] = [dict(sample["shots"][0], center_x=2)]
+        ok = not validate(sample) and bool(validate(bad))
+        print(json.dumps({"status":"pass" if ok else "fail","message":"camera plan positive/negative validation"},ensure_ascii=False))
+        return 0 if ok else 1
     try:
         plan = json.loads(Path(a.plan).read_text(encoding="utf-8"))
     except Exception as exc:
@@ -135,6 +144,11 @@ def main():
     out_dir = Path(a.out_dir).expanduser().resolve()
     commands = build_commands(plan, a.ffmpeg, out_dir)
     if a.render:
+        if codec := plan["output"].get("video_codec", "libx264"):
+            enc = subprocess.run([a.ffmpeg, "-hide_banner", "-encoders"], capture_output=True, text=True)
+            if enc.returncode != 0 or codec not in enc.stdout:
+                print(json.dumps({"status":"blocked","errors":["requested encoder not available: "+codec]},ensure_ascii=False))
+                return 2
         source = Path(plan["source_file"]).expanduser()
         if not source.is_file():
             print(json.dumps({"status": "fail", "errors": ["source file not found: " + str(source)]}, ensure_ascii=False))
@@ -148,6 +162,16 @@ def main():
     payload = {"status": "rendered" if a.render else "plan_ready", "ffmpeg": a.ffmpeg,
                "source_file": str(Path(plan["source_file"]).expanduser().resolve()),
                "shots": commands, "rendered": bool(a.render)}
+    if a.render:
+        missing = [item["output"] for item in commands if not Path(item["output"]).is_file() or Path(item["output"]).stat().st_size == 0]
+        if missing:
+            payload["status"] = "fail"
+            payload["errors"] = ["render output missing or empty: " + p for p in missing]
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+            return 1
+        report_path = out_dir / "camera-execution-report.json"
+        report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        payload["report"] = str(report_path)
     print(json.dumps(payload, ensure_ascii=False, indent=2) if a.json or a.dry_run or a.render else "Camera execution plan ready: {} shots".format(len(commands)))
     return 0
 
