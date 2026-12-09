@@ -113,7 +113,7 @@ def build_commands(plan, ffmpeg, out_dir):
 
 def main():
     ap = argparse.ArgumentParser(description="Compile or render executable per-shot digital camera moves")
-    ap.add_argument("plan")
+    ap.add_argument("plan", nargs="?")
     ap.add_argument("--ffmpeg", default=shutil.which("ffmpeg"))
     ap.add_argument("--ffprobe", default=shutil.which("ffprobe"))
     ap.add_argument("--self-test", action="store_true")
