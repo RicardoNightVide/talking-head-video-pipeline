@@ -6,7 +6,7 @@ v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；v4.2 
 
 ## v4.3 可执行镜头调度
 
-v4.2 的 camera_direction 是描述字段。v4.3 新增 camera-execution-plan.json 与 scripts/camera_execution.py，可把逐镜时间范围、焦点位置和数字变焦编译为 FFmpeg 命令。先 dry-run，再由当前宿主在本机执行；渲染段无声，最终贴回完整原声一次。CPU/libx264 为通用回退，AMD AMF 仅在编码器存在且短片实测成功后启用。完整规则见 references/camera-execution-v4.3.md。
+v4.2 的 camera_direction 是描述字段。v4.3 新增 camera-execution-plan.json 与 scripts/camera_execution.py，可把逐镜时间范围、焦点位置和数字变焦编译为 FFmpeg 命令。先 dry-run，再由当前宿主在本机执行；渲染段无声，最终贴回完整原声一次。CPU/libx264 为通用回退；执行器在渲染后使用 ffprobe 检查片段尺寸与时长，AMD AMF 仅在编码器存在且短片实测成功后启用。完整规则见 references/camera-execution-v4.3.md。
 
 ## 目录结构
 
