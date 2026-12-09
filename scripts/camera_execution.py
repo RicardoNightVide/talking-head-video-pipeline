@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-CODECS = {"libx264", "h264_amf", "h264_videotoolbox", "h264_nvenc"}
+CODECS = {"libx264", "h264_videotoolbox"}
 MOTIONS = {"locked", "push_in", "pull_out"}
 FRAMINGS = {"wide", "medium", "close", "detail"}
 
@@ -101,12 +101,8 @@ def build_commands(plan, ffmpeg, out_dir):
                "-c:v", codec]
         if codec == "libx264":
             cmd += ["-preset", "medium", "-crf", "18"]
-        elif codec == "h264_amf":
-            cmd += ["-quality", "balanced", "-rc", "cqp", "-qp_i", "20", "-qp_p", "22"]
         elif codec == "h264_videotoolbox":
             cmd += ["-q:v", "65"]
-        elif codec == "h264_nvenc":
-            cmd += ["-preset", "p5", "-cq", "20"]
         cmd += ["-pix_fmt", "yuv420p", "-r", str(fps), "-movflags", "+faststart", str(dest)]
         commands.append({"shot_id": shot["id"], "duration_sec": round(end-start, 3), "output": str(dest), "command": cmd})
     return commands
