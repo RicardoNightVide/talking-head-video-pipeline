@@ -25,6 +25,7 @@ talking-head-video-pipeline/
 │   ├── agent-compatibility.md    # 豆包或WorkBuddy单软件适配
 │   ├── skill-integration-contract.md # 专业Skill职责与调用契约
 │   ├── jinchenma-integration.md    # Jinchenma精剪/动效兼容与运行时隔离
+│   ├── stageb-20261210-evidence-findings.md # v4.3.1实际Stage B证据复盘
 │   ├── mainland-network.md       # 大陆网络与离线降级
 │   ├── transition-recipes.md    # Wallstreet镜头字段与Vibe视觉资产路由
 │   ├── pipeline-stage-a.md        # 阶段 A：两步剪辑完整 SOP 与复核清单
