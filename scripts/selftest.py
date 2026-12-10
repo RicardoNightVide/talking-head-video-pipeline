@@ -56,6 +56,7 @@ REQUIRED_FILES = [
     "references/agent-compatibility.md",
     "references/skill-integration-contract.md",
     "references/jinchenma-integration.md",
+    "references/stageb-20261210-evidence-findings.md",
     "references/mainland-network.md",
     "references/transition-recipes.md",
     "schemas/director-plan.schema.json",
