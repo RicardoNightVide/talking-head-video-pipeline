@@ -1,3 +1,11 @@
+## 4.4.0 — 2026-12-10
+
+- 引入 Jinchenma 口播精剪与动态图形兼容层：吸收逐字稿审阅、take 选择、真实音频边界保护、接口风险扫描与语义驱动动效编排。
+- 明确 Intel Mac 不采用上游 MLX Whisper；沿用本仓库 faster-whisper 本地转写链。
+- 新增 capability_gate.py 区分本地命令/依赖发现与真实宿主权限；明确本机环境探测不能证明豆包会话拥有同等权限。
+- 明确 HyperFrames 0.7.104 与上游 0.10.14 运行时隔离，禁止全局升级或混用依赖。
+- 新增 references/jinchenma-integration.md；本轮仅建立兼容契约和工具能力门禁，尚未声称完成 0.10.14 迁移、Erduo 原生闭环或 AI 生图后端接通。
+
 ## 4.3.1 — 2026-12-09
 
 - 将默认剪辑设备统一为 macOS 15 / Intel x86_64 Mac，移除 AMD Windows / RX 6800 / Ryzen 作为当前默认设备的表述。
