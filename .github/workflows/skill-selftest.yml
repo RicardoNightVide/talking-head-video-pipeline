@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, "feature/**", "feat/**"]
   pull_request:
-    branches: [main]
+    branches: [main, "feat/v4.3-camera-execution"]
 
 jobs:
   package-selftest:
