@@ -62,11 +62,20 @@ def validate(plan):
             v = s.get(k)
             if not isinstance(v, (int, float)) or isinstance(v, bool) or not 1 <= v <= 1.8:
                 errors.append(tag + " " + k + " must be 1..1.8")
-        if s.get("motion", "locked") not in MOTIONS:
+        motion = s.get("motion", "locked")
+        if motion not in MOTIONS:
             errors.append(tag + " invalid motion")
+        elif isinstance(s.get("zoom_start"), (int, float)) and isinstance(s.get("zoom_end"), (int, float)):
+            z0, z1 = float(s["zoom_start"]), float(s["zoom_end"])
+            if motion == "locked" and abs(z1-z0) > 0.001:
+                errors.append(tag + " locked motion requires equal zoom_start and zoom_end")
+            elif motion == "push_in" and z1 < z0:
+                errors.append(tag + " push_in requires zoom_end >= zoom_start")
+            elif motion == "pull_out" and z1 > z0:
+                errors.append(tag + " pull_out requires zoom_end <= zoom_start")
     return errors
 
-def ffmpeg_filter(shot, width, height, fps):
+def ffmpeg_filter(shot, width, height, fps, frames=None):
     # Coordinates are normalized against the source frame. Zoom is digital crop only,
     # never a claim of a real second camera angle.
     z0 = float(shot["zoom_start"])
@@ -74,7 +83,7 @@ def ffmpeg_filter(shot, width, height, fps):
     cx = float(shot["center_x"])
     cy = float(shot["center_y"])
     duration = float(shot["end_sec"]) - float(shot["start_sec"])
-    frames = max(1, round(duration * fps))
+    frames = max(1, int(frames if frames is not None else round(duration * fps)))
     if abs(z1 - z0) < 0.001:
         z = z0
         crop = "crop=iw/{z}:ih/{z}:max(0,min(iw-iw/{z},(iw-iw/{z})*{cx})):max(0,min(ih-ih/{z},(ih-ih/{z})*{cy}))".format(z=z, cx=cx, cy=cy)
@@ -93,18 +102,29 @@ def build_commands(plan, ffmpeg, out_dir):
     codec = out.get("video_codec", "libx264")
     commands = []
     for shot in plan["shots"]:
+        # Quantize every boundary against the global timeline, not each shot duration.
+        # This prevents independent per-shot rounding from accumulating frame drift.
         start, end = float(shot["start_sec"]), float(shot["end_sec"])
+        start_frame = round(start * fps)
+        end_frame = round(end * fps)
+        frame_count = max(1, end_frame - start_frame)
+        aligned_start = start_frame / fps
+        aligned_duration = frame_count / fps
         dest = out_dir / (shot["id"] + ".mp4")
-        vf = ffmpeg_filter(shot, width, height, fps)
-        cmd = [ffmpeg, "-hide_banner", "-y", "-ss", "{:.3f}".format(start), "-i", str(src),
-               "-t", "{:.3f}".format(end-start), "-an", "-vf", vf,
+        vf = ffmpeg_filter(shot, width, height, fps, frame_count)
+        cmd = [ffmpeg, "-hide_banner", "-y", "-ss", "{:.9f}".format(aligned_start), "-i", str(src),
+               "-an", "-vf", vf, "-frames:v", str(frame_count),
                "-c:v", codec]
         if codec == "libx264":
             cmd += ["-preset", "medium", "-crf", "18"]
         elif codec == "h264_videotoolbox":
             cmd += ["-q:v", "65"]
         cmd += ["-pix_fmt", "yuv420p", "-r", str(fps), "-movflags", "+faststart", str(dest)]
-        commands.append({"shot_id": shot["id"], "duration_sec": round(end-start, 3), "output": str(dest), "command": cmd})
+        commands.append({"shot_id": shot["id"], "source_start_frame": start_frame,
+                         "source_end_frame_exclusive": end_frame, "frame_count": frame_count,
+                         "duration_sec": round(aligned_duration, 9),
+                         "requested_start_sec": start, "requested_end_sec": end,
+                         "output": str(dest), "command": cmd})
     return commands
 
 def main():
@@ -166,11 +186,15 @@ def main():
             video = next((x for x in media.get("streams",[]) if x.get("codec_type")=="video"),None)
             duration = float(media.get("format",{}).get("duration",0))
             expected = item["duration_sec"]
-            if not video or video.get("width") != width or video.get("height") != height or abs(duration-expected)>0.08:
+            if not video or video.get("width") != width or video.get("height") != height or abs(duration-expected)>(1.0/fps + 0.005):
                 print(json.dumps({"status":"fail","shot_id":item["shot_id"],"errors":["rendered dimensions/duration mismatch"]},ensure_ascii=False))
                 return 1
+    expected_total_frames = max(round(float(s["end_sec"]) * plan["output"]["fps"]) for s in plan["shots"])
     payload = {"status": "rendered" if a.render else "plan_ready", "ffmpeg": a.ffmpeg,
                "source_file": str(Path(plan["source_file"]).expanduser().resolve()),
+               "fps": fps, "expected_total_frames": expected_total_frames,
+               "sum_of_shot_frames": sum(x["frame_count"] for x in commands),
+               "frame_alignment": "global_boundaries",
                "shots": commands, "rendered": bool(a.render)}
     if a.render:
         missing = [item["output"] for item in commands if not Path(item["output"]).is_file() or Path(item["output"]).stat().st_size == 0]
