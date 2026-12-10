@@ -56,6 +56,18 @@ v4.2 的 camera_direction 仅是导演描述字段，不等于实际镜头运动
 6. **分阶段但不增加用户负担**：默认内部执行逐字稿与切点审查、粗剪验证、代表性样片、全片渲染和最终 QC；只有遇到语义歧义、素材缺失、付费授权或高风险切点才向用户提一个明确问题。
 7. 每次任务先运行 `python3 scripts/capability_gate.py --json`（若当前宿主不能运行本地脚本则标记 BLOCKED），再按 `references/jinchenma-integration.md` 的契约决定可调用模块。安装存在不等于调用成功；只有实际命令退出码、输出文件和抽样画面/音频证据齐全才记为 INVOKED / PASS。
 
+## v4.4 实际调用与视觉验收门禁（高优先级）
+
+1. `plan_ready` / `dry-run pass` 只证明计划与命令可编译，绝不代表渲染成功。镜头动作只有在真实执行、产物验证、最终合成引用和画面抽查全部通过后，才可记为 EXECUTED。
+2. camera-execution plan 中的 push_in / pull_out 不得只停留在 JSON。若最终走 HyperFrames，必须把 camera transform 映射到视频底画面并验证；若没有该接口，则明确记为 PLANNED_NOT_RENDERED，不能声称镜头运动已落地。
+3. DOM/SVG/GSAP 的卡片入场、曲线绘制、节点点亮，不能冒充人物视频的数字推近/拉远或真实镜头切换。
+4. Erduo 独立上下文不可用时，标记 PARTIAL 且说明原生闭环未启动；Wallstreet 只读、Vibe 基础图形不等于完整专业模块协作。
+5. video-use 的 pack_transcripts、timeline_view 分开报告。复用 Stage A 转写不等于 pack helper 已调用；Pillow 缺失则 timeline_view 为 BLOCKED，不能把模块整体标为已使用。
+6. 连续全屏图解要检查是否产生演示文稿感。按语义交替主持人、主持人叠加、授权 B-roll、实物/截图特写和图解；禁止机械地每镜换一种素材，也禁止长段连续重复卡片。
+7. 技术 QC 与视觉 QC 分开。没有最终 MP4、composition 源码或逐镜抽帧时，只能报告技术结果，视觉质量标记 NOT_VERIFIED。
+8. 每镜分段时长必须按全局帧边界计算，避免独立 round 导致累计帧漂移；记录分段总时长、最终成片时长和最终帧数。
+9. 2026-12-10 v4.3.1 实际问题复盘见 `references/stageb-20261210-evidence-findings.md`。
+
 ## v4.2 专业 Skill 集成规则（必读）
 
 执行阶段 B 前必须读取 `references/skill-integration-contract.md`。本仓库不打包或自动安装四个外部 Skill；必须在当前宿主 Skill 根目录中发现真实安装。四个外部 Skill 不是平级剪辑引擎：
