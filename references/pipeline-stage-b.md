@@ -83,3 +83,15 @@ erduo 交付的 B-roll 镜头必须保留原始 cue / 输出时间轴映射。�
 ## 7. 本仓库自有 HyperFrames 模板 fallback（仅用户明确同意降级时）
 
 仅当 erduo 不可用或宿主不兼容，且用户明确接受降级后，才允许使用本仓库自有的 HyperFrames + GSAP 通用模板（不是 erduo 自身锁定的 HyperFrames runtime 主链）。此路径必须标注 `fallback_engine=hyperframes`，不能宣称完成 erduo 原生创作接力；Wallstreet camera_direction 和 Vibe 真实图片资产仍必须落到镜头中。渲染前继续执行 `preflight_composition.py`，渲染后执行 `qc_gate.py` 和关键帧复核。
+
+
+## 8. v4.4 执行证据门禁（基于 2026-12-10 实测复盘）
+
+- `plan_ready` 只表示 dry-run 成功，不表示镜头已经渲染。camera plan 中任何非 locked 动作，必须有 `camera-execution-report.json`、对应视频片段、ffprobe 结果，并证明这些片段进入最终 composition；缺少任一项均标记 `PLANNED_NOT_RENDERED`。
+- HyperFrames + GSAP 的 DOM/SVG 元素动画，不等于视频底画面的数字推近/拉远。两者分别记录，不能互相替代。
+- 如果 HyperFrames composition 是最终渲染链，camera transform 必须显式映射到 composition 的视频底画面；在合成接口尚未实现时，不得把独立 camera_shots 作为无关产物生成来刷“调用成功”。
+- 连续全屏图解段需做视觉多样性检查。2026-12-10 测试中 S03/S04/S05 连续 17.34 秒全屏图解，占成片约 48.5%；后续应按语义混合主持人、叠加、授权 B-roll、实物/截图特写与图解，避免连续卡片演示。
+- video-use helper 的状态必须分别记录：沿用 Stage A 转写不等于 pack_transcripts 已调用；Pillow 缺失导致 timeline_view 阻断时，记录 BLOCKED 和异常，不得把整个 video-use 模块笼统写成已用。
+- 最终 QC 分技术与视觉两层。视觉层必须检查最终 MP4、逐镜关键帧/联系表和动画实际表现。若交付包不含 MP4、composition 源码或抽帧，只能报告“视觉质量未验证”。
+- 分段渲染需按全局帧索引计算边界，避免每镜独立 round(duration × fps) 后累积漂移；记录 concat 时长、最终裁切时长与实际帧数。
+- 本轮证据复盘详见 `references/stageb-20261210-evidence-findings.md`。

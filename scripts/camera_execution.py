@@ -62,11 +62,20 @@ def validate(plan):
             v = s.get(k)
             if not isinstance(v, (int, float)) or isinstance(v, bool) or not 1 <= v <= 1.8:
                 errors.append(tag + " " + k + " must be 1..1.8")
-        if s.get("motion", "locked") not in MOTIONS:
+        motion = s.get("motion", "locked")
+        if motion not in MOTIONS:
             errors.append(tag + " invalid motion")
+        elif isinstance(s.get("zoom_start"), (int, float)) and isinstance(s.get("zoom_end"), (int, float)):
+            z0, z1 = float(s["zoom_start"]), float(s["zoom_end"])
+            if motion == "locked" and abs(z1-z0) > 0.001:
+                errors.append(tag + " locked motion requires equal zoom_start and zoom_end")
+            elif motion == "push_in" and z1 < z0:
+                errors.append(tag + " push_in requires zoom_end >= zoom_start")
+            elif motion == "pull_out" and z1 > z0:
+                errors.append(tag + " pull_out requires zoom_end <= zoom_start")
     return errors
 
-def ffmpeg_filter(shot, width, height, fps):
+def ffmpeg_filter(shot, width, height, fps, frames=None):
     # Coordinates are normalized against the source frame. Zoom is digital crop only,
     # never a claim of a real second camera angle.
     z0 = float(shot["zoom_start"])
@@ -74,7 +83,7 @@ def ffmpeg_filter(shot, width, height, fps):
     cx = float(shot["center_x"])
     cy = float(shot["center_y"])
     duration = float(shot["end_sec"]) - float(shot["start_sec"])
-    frames = max(1, round(duration * fps))
+    frames = max(1, int(frames if frames is not None else round(duration * fps)))
     if abs(z1 - z0) < 0.001:
         z = z0
         crop = "crop=iw/{z}:ih/{z}:max(0,min(iw-iw/{z},(iw-iw/{z})*{cx})):max(0,min(ih-ih/{z},(ih-ih/{z})*{cy}))".format(z=z, cx=cx, cy=cy)
@@ -93,19 +102,41 @@ def build_commands(plan, ffmpeg, out_dir):
     codec = out.get("video_codec", "libx264")
     commands = []
     for shot in plan["shots"]:
+        # Quantize every boundary against the global timeline, not each shot duration.
+        # This prevents independent per-shot rounding from accumulating frame drift.
         start, end = float(shot["start_sec"]), float(shot["end_sec"])
+        start_frame = round(start * fps)
+        end_frame = round(end * fps)
+        frame_count = max(1, end_frame - start_frame)
+        aligned_start = start_frame / fps
+        aligned_duration = frame_count / fps
         dest = out_dir / (shot["id"] + ".mp4")
-        vf = ffmpeg_filter(shot, width, height, fps)
-        cmd = [ffmpeg, "-hide_banner", "-y", "-ss", "{:.3f}".format(start), "-i", str(src),
-               "-t", "{:.3f}".format(end-start), "-an", "-vf", vf,
+        vf = ffmpeg_filter(shot, width, height, fps, frame_count)
+        cmd = [ffmpeg, "-hide_banner", "-y", "-ss", "{:.9f}".format(aligned_start), "-i", str(src),
+               "-an", "-vf", vf, "-frames:v", str(frame_count),
                "-c:v", codec]
         if codec == "libx264":
             cmd += ["-preset", "medium", "-crf", "18"]
         elif codec == "h264_videotoolbox":
             cmd += ["-q:v", "65"]
         cmd += ["-pix_fmt", "yuv420p", "-r", str(fps), "-movflags", "+faststart", str(dest)]
-        commands.append({"shot_id": shot["id"], "duration_sec": round(end-start, 3), "output": str(dest), "command": cmd})
+        commands.append({"shot_id": shot["id"], "source_start_frame": start_frame,
+                         "source_end_frame_exclusive": end_frame, "frame_count": frame_count,
+                         "duration_sec": round(aligned_duration, 9),
+                         "requested_start_sec": start, "requested_end_sec": end,
+                         "output": str(dest), "command": cmd})
     return commands
+
+def build_report(plan, commands, ffmpeg, rendered=False):
+    width, height, fps = plan["output"]["width"], plan["output"]["height"], plan["output"]["fps"]
+    expected_total_frames = max(round(float(s["end_sec"]) * fps) for s in plan["shots"])
+    return {"status": "rendered" if rendered else "plan_ready", "ffmpeg": ffmpeg,
+            "source_file": str(Path(plan["source_file"]).expanduser().resolve()),
+            "width": width, "height": height, "fps": fps,
+            "expected_total_frames": expected_total_frames,
+            "sum_of_shot_frames": sum(x["frame_count"] for x in commands),
+            "frame_alignment": "global_boundaries",
+            "shots": commands, "rendered": bool(rendered)}
 
 def main():
     ap = argparse.ArgumentParser(description="Compile or render executable per-shot digital camera moves")
@@ -122,8 +153,20 @@ def main():
         sample = {"version":"1.0","source_file":"x.mp4","output":{"width":1080,"height":1920,"fps":30},
                   "shots":[{"id":"a","start_sec":0,"end_sec":2,"framing":"medium","center_x":0.5,"center_y":0.5,"zoom_start":1.0,"zoom_end":1.1,"motion":"push_in"}]}
         bad = dict(sample); bad["shots"] = [dict(sample["shots"][0], center_x=2)]
-        ok = not validate(sample) and bool(validate(bad))
-        print(json.dumps({"status":"pass" if ok else "fail","message":"camera plan positive/negative validation"},ensure_ascii=False))
+        frame_sample = dict(sample)
+        frame_sample["shots"] = [
+            {"id":"a","start_sec":0,"end_sec":1.01,"framing":"medium","center_x":0.5,"center_y":0.5,"zoom_start":1.0,"zoom_end":1.1,"motion":"push_in"},
+            {"id":"b","start_sec":1.01,"end_sec":2.02,"framing":"medium","center_x":0.5,"center_y":0.5,"zoom_start":1.1,"zoom_end":1.0,"motion":"pull_out"}]
+        frame_commands = build_commands(frame_sample, "ffmpeg", Path("/tmp/camera-selftest"))
+        frame_report = build_report(frame_sample, frame_commands, "ffmpeg")
+        frame_ok = ([x["frame_count"] for x in frame_commands] == [30, 31]
+                    and frame_report["fps"] == 30
+                    and frame_report["expected_total_frames"] == 61
+                    and frame_report["sum_of_shot_frames"] == 61)
+        ok = not validate(sample) and bool(validate(bad)) and frame_ok
+        print(json.dumps({"status":"pass" if ok else "fail",
+                          "message":"camera plan validation, global frame alignment and report generation",
+                          "frame_test":frame_report if not frame_ok else "pass"},ensure_ascii=False))
         return 0 if ok else 1
     try:
         plan = json.loads(Path(a.plan).read_text(encoding="utf-8"))
@@ -158,7 +201,7 @@ def main():
             if proc.returncode:
                 print(json.dumps({"status": "fail", "shot_id": item["shot_id"], "stderr": proc.stderr[-2000:]}, ensure_ascii=False))
                 return 1
-            probe = subprocess.run([a.ffprobe,"-v","error","-show_streams","-show_format","-of","json",item["output"]],capture_output=True,text=True)
+            probe = subprocess.run([a.ffprobe,"-v","error","-count_frames","-show_streams","-show_format","-of","json",item["output"]],capture_output=True,text=True)
             if probe.returncode:
                 print(json.dumps({"status":"fail","shot_id":item["shot_id"],"stderr":probe.stderr[-1000:]},ensure_ascii=False))
                 return 1
@@ -166,12 +209,18 @@ def main():
             video = next((x for x in media.get("streams",[]) if x.get("codec_type")=="video"),None)
             duration = float(media.get("format",{}).get("duration",0))
             expected = item["duration_sec"]
-            if not video or video.get("width") != width or video.get("height") != height or abs(duration-expected)>0.08:
-                print(json.dumps({"status":"fail","shot_id":item["shot_id"],"errors":["rendered dimensions/duration mismatch"]},ensure_ascii=False))
+            actual_frames = int(video.get("nb_read_frames", -1)) if video else -1
+            actual_fps = video.get("r_frame_rate") if video else None
+            if (not video or video.get("width") != width or video.get("height") != height
+                    or actual_frames != item["frame_count"]
+                    or abs(duration-expected)>(1.0/fps + 0.005)):
+                print(json.dumps({"status":"fail","shot_id":item["shot_id"],
+                                  "expected_frames":item["frame_count"],"actual_frames":actual_frames,
+                                  "actual_fps":actual_fps,"actual_duration":duration,
+                                  "errors":["rendered dimensions/frame-count/duration mismatch"]},ensure_ascii=False))
                 return 1
-    payload = {"status": "rendered" if a.render else "plan_ready", "ffmpeg": a.ffmpeg,
-               "source_file": str(Path(plan["source_file"]).expanduser().resolve()),
-               "shots": commands, "rendered": bool(a.render)}
+    width, height, fps = plan["output"]["width"], plan["output"]["height"], plan["output"]["fps"]
+    payload = build_report(plan, commands, a.ffmpeg, rendered=a.render)
     if a.render:
         missing = [item["output"] for item in commands if not Path(item["output"]).is_file() or Path(item["output"]).stat().st_size == 0]
         if missing:

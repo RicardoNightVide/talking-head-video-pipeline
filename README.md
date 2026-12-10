@@ -2,7 +2,11 @@
 
 可在豆包或 WorkBuddy 任一软件内运行的口播视频流水线 Skill：两步剪辑（auto-editor + 本地 Whisper）→ SRT / 逐字稿 → erduo v1.1.1 父 Skill 角色接力作为 B-roll 主引擎；Wallstreet 提供镜头调度、Vibe-Knowledge 提供按需视觉资产、video-use 提供转写/时间线辅助。
 
-v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；v4.2 的模块接口、导演计划校验和包自检由 CI 验证。erduo 上游 v1.1.1 已停止维护，且 Doubao / WorkBuddy 不在其官方支持矩阵内；四个模块的真实宿主调用与最终视觉效果仍需在用户本机用真实素材验收。当前版本 `4.3.0`（见 `VERSION` / `CHANGELOG.md`）。
+v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；v4.2 的模块接口、导演计划校验和包自检由 CI 验证。erduo 上游 v1.1.1 已停止维护，且 Doubao / WorkBuddy 不在其官方支持矩阵内；四个模块的真实宿主调用与最终视觉效果仍需在用户本机用真实素材验收。当前版本 `4.4.0`（见 `VERSION` / `CHANGELOG.md`）。
+
+## v4.4 Jinchenma 兼容与工具能力门禁
+
+v4.4 吸收 Jinchenma 的中文口播精剪规则与动态图形编排方法，但不复制 MLX Whisper，也不覆盖现有 HyperFrames 运行时。Intel Mac 继续使用 faster-whisper；新增 `scripts/capability_gate.py` 区分本地命令发现、依赖可用性和宿主权限未知状态。具体迁移边界见 `references/jinchenma-integration.md`。
 
 ## v4.3 可执行镜头调度
 
@@ -19,7 +23,9 @@ talking-head-video-pipeline/
 │   ├── viral-editing-director.md # 网感导演规则
 │   ├── duration-profiles.md      # 45秒至5分钟时长分档
 │   ├── agent-compatibility.md    # 豆包或WorkBuddy单软件适配
-│   ├── skill-integration-contract.md # 四个专业Skill的职责、调用与输入输出契约
+│   ├── skill-integration-contract.md # 专业Skill职责与调用契约
+│   ├── jinchenma-integration.md    # Jinchenma精剪/动效兼容与运行时隔离
+│   ├── stageb-20261210-evidence-findings.md # v4.3.1实际Stage B证据复盘
 │   ├── mainland-network.md       # 大陆网络与离线降级
 │   ├── transition-recipes.md    # Wallstreet镜头字段与Vibe视觉资产路由
 │   ├── pipeline-stage-a.md        # 阶段 A：两步剪辑完整 SOP 与复核清单
