@@ -178,7 +178,7 @@ def main():
             if proc.returncode:
                 print(json.dumps({"status": "fail", "shot_id": item["shot_id"], "stderr": proc.stderr[-2000:]}, ensure_ascii=False))
                 return 1
-            probe = subprocess.run([a.ffprobe,"-v","error","-show_streams","-show_format","-of","json",item["output"]],capture_output=True,text=True)
+            probe = subprocess.run([a.ffprobe,"-v","error","-count_frames","-show_streams","-show_format","-of","json",item["output"]],capture_output=True,text=True)
             if probe.returncode:
                 print(json.dumps({"status":"fail","shot_id":item["shot_id"],"stderr":probe.stderr[-1000:]},ensure_ascii=False))
                 return 1
@@ -186,13 +186,22 @@ def main():
             video = next((x for x in media.get("streams",[]) if x.get("codec_type")=="video"),None)
             duration = float(media.get("format",{}).get("duration",0))
             expected = item["duration_sec"]
-            if not video or video.get("width") != width or video.get("height") != height or abs(duration-expected)>(1.0/fps + 0.005):
-                print(json.dumps({"status":"fail","shot_id":item["shot_id"],"errors":["rendered dimensions/duration mismatch"]},ensure_ascii=False))
+            actual_frames = int(video.get("nb_read_frames", -1)) if video else -1
+            actual_fps = video.get("r_frame_rate") if video else None
+            if (not video or video.get("width") != width or video.get("height") != height
+                    or actual_frames != item["frame_count"]
+                    or abs(duration-expected)>(1.0/fps + 0.005)):
+                print(json.dumps({"status":"fail","shot_id":item["shot_id"],
+                                  "expected_frames":item["frame_count"],"actual_frames":actual_frames,
+                                  "actual_fps":actual_fps,"actual_duration":duration,
+                                  "errors":["rendered dimensions/frame-count/duration mismatch"]},ensure_ascii=False))
                 return 1
-    expected_total_frames = max(round(float(s["end_sec"]) * plan["output"]["fps"]) for s in plan["shots"])
+    width, height, fps = plan["output"]["width"], plan["output"]["height"], plan["output"]["fps"]
+    expected_total_frames = max(round(float(s["end_sec"]) * fps) for s in plan["shots"])
     payload = {"status": "rendered" if a.render else "plan_ready", "ffmpeg": a.ffmpeg,
                "source_file": str(Path(plan["source_file"]).expanduser().resolve()),
-               "fps": fps, "expected_total_frames": expected_total_frames,
+               "width": width, "height": height, "fps": fps,
+               "expected_total_frames": expected_total_frames,
                "sum_of_shot_frames": sum(x["frame_count"] for x in commands),
                "frame_alignment": "global_boundaries",
                "shots": commands, "rendered": bool(a.render)}
