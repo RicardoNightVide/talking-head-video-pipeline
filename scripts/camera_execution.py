@@ -127,6 +127,17 @@ def build_commands(plan, ffmpeg, out_dir):
                          "output": str(dest), "command": cmd})
     return commands
 
+def build_report(plan, commands, ffmpeg, rendered=False):
+    width, height, fps = plan["output"]["width"], plan["output"]["height"], plan["output"]["fps"]
+    expected_total_frames = max(round(float(s["end_sec"]) * fps) for s in plan["shots"])
+    return {"status": "rendered" if rendered else "plan_ready", "ffmpeg": ffmpeg,
+            "source_file": str(Path(plan["source_file"]).expanduser().resolve()),
+            "width": width, "height": height, "fps": fps,
+            "expected_total_frames": expected_total_frames,
+            "sum_of_shot_frames": sum(x["frame_count"] for x in commands),
+            "frame_alignment": "global_boundaries",
+            "shots": commands, "rendered": bool(rendered)}
+
 def main():
     ap = argparse.ArgumentParser(description="Compile or render executable per-shot digital camera moves")
     ap.add_argument("plan", nargs="?")
@@ -142,8 +153,20 @@ def main():
         sample = {"version":"1.0","source_file":"x.mp4","output":{"width":1080,"height":1920,"fps":30},
                   "shots":[{"id":"a","start_sec":0,"end_sec":2,"framing":"medium","center_x":0.5,"center_y":0.5,"zoom_start":1.0,"zoom_end":1.1,"motion":"push_in"}]}
         bad = dict(sample); bad["shots"] = [dict(sample["shots"][0], center_x=2)]
-        ok = not validate(sample) and bool(validate(bad))
-        print(json.dumps({"status":"pass" if ok else "fail","message":"camera plan positive/negative validation"},ensure_ascii=False))
+        frame_sample = dict(sample)
+        frame_sample["shots"] = [
+            {"id":"a","start_sec":0,"end_sec":1.01,"framing":"medium","center_x":0.5,"center_y":0.5,"zoom_start":1.0,"zoom_end":1.1,"motion":"push_in"},
+            {"id":"b","start_sec":1.01,"end_sec":2.02,"framing":"medium","center_x":0.5,"center_y":0.5,"zoom_start":1.1,"zoom_end":1.0,"motion":"pull_out"}]
+        frame_commands = build_commands(frame_sample, "ffmpeg", Path("/tmp/camera-selftest"))
+        frame_report = build_report(frame_sample, frame_commands, "ffmpeg")
+        frame_ok = ([x["frame_count"] for x in frame_commands] == [30, 31]
+                    and frame_report["fps"] == 30
+                    and frame_report["expected_total_frames"] == 61
+                    and frame_report["sum_of_shot_frames"] == 61)
+        ok = not validate(sample) and bool(validate(bad)) and frame_ok
+        print(json.dumps({"status":"pass" if ok else "fail",
+                          "message":"camera plan validation, global frame alignment and report generation",
+                          "frame_test":frame_report if not frame_ok else "pass"},ensure_ascii=False))
         return 0 if ok else 1
     try:
         plan = json.loads(Path(a.plan).read_text(encoding="utf-8"))
@@ -197,14 +220,7 @@ def main():
                                   "errors":["rendered dimensions/frame-count/duration mismatch"]},ensure_ascii=False))
                 return 1
     width, height, fps = plan["output"]["width"], plan["output"]["height"], plan["output"]["fps"]
-    expected_total_frames = max(round(float(s["end_sec"]) * fps) for s in plan["shots"])
-    payload = {"status": "rendered" if a.render else "plan_ready", "ffmpeg": a.ffmpeg,
-               "source_file": str(Path(plan["source_file"]).expanduser().resolve()),
-               "width": width, "height": height, "fps": fps,
-               "expected_total_frames": expected_total_frames,
-               "sum_of_shot_frames": sum(x["frame_count"] for x in commands),
-               "frame_alignment": "global_boundaries",
-               "shots": commands, "rendered": bool(a.render)}
+    payload = build_report(plan, commands, a.ffmpeg, rendered=a.render)
     if a.render:
         missing = [item["output"] for item in commands if not Path(item["output"]).is_file() or Path(item["output"]).stat().st_size == 0]
         if missing:
