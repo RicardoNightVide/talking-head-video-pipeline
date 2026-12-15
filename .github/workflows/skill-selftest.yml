@@ -16,5 +16,7 @@ jobs:
           python-version: "3.11"
       - name: Compile scripts and run offline V5 self-test
         run: python scripts/v5_selftest.py
+      - name: Validate installer shell syntax
+        run: bash -n scripts/install.sh
       - name: Validate example shot plan
         run: python scripts/v5_plan.py --plan examples/shot-plan.example.json --out /tmp/v5-timeline.json
