@@ -9,16 +9,26 @@
 #
 # 行为:
 #   1. 校验来源包里有 SKILL.md
-#   2. 已安装旧版时整目录备份到 ~/.workbuddy/skill-backups/<名字>-<时间戳>
-#   3. 镜像到 ~/.workbuddy/skills/talking-head-video-pipeline（排除 __pycache__/.DS_Store）
-#   4. 跑 check_env.py 与 selftest.py，把结论打出来
+#   2. 已安装旧版时整目录备份到 ~/.agents/skill-backups/<名字>-<时间戳>
+#   3. 镜像到 ~/.agents/skills/talking-head-video-pipeline（排除 __pycache__/.DS_Store）
+#   4. 跑 v5_env.py 与 v5_selftest.py，把结论打出来
 # 环境变量: WORKBUDDY_SKILLS_DIR 可覆盖安装根目录
 set -euo pipefail
 
 NAME="talking-head-video-pipeline"
-SKILLS_DIR="${WORKBUDDY_SKILLS_DIR:-$HOME/.workbuddy/skills}"
+if [ -n "${SKILL_INSTALL_DIR:-}" ]; then
+  SKILLS_DIR="$SKILL_INSTALL_DIR"
+elif [ -n "${WORKBUDDY_SKILLS_DIR:-}" ]; then
+  SKILLS_DIR="$WORKBUDDY_SKILLS_DIR"
+elif [ -d "$HOME/.agents/skills/$NAME" ]; then
+  SKILLS_DIR="$HOME/.agents/skills"
+elif [ -d "$HOME/.workbuddy/skills/$NAME" ]; then
+  SKILLS_DIR="$HOME/.workbuddy/skills"
+else
+  SKILLS_DIR="$HOME/.agents/skills"
+fi
 TARGET="$SKILLS_DIR/$NAME"
-BACKUP_ROOT="$HOME/.workbuddy/skill-backups"
+BACKUP_ROOT="${SKILL_BACKUP_DIR:-$HOME/.agents/skill-backups}"
 DRY_RUN=0
 SRC_ARG=""
 
@@ -35,7 +45,12 @@ die() { printf '✗ %s\n' "$*" >&2; exit 1; }
 
 # ---------- 1. 解析来源 ----------
 TMP_DIR=""
-cleanup() { [ -n "$TMP_DIR" ] && rm -rf "$TMP_DIR"; }
+cleanup() {
+  if [ -n "$TMP_DIR" ]; then
+    rm -rf "$TMP_DIR"
+  fi
+  return 0
+}
 trap cleanup EXIT
 
 if [ -z "$SRC_ARG" ]; then
@@ -80,7 +95,7 @@ if [ -d "$TARGET" ] && [ "$DRY_RUN" -eq 0 ]; then
 fi
 
 if [ "$DRY_RUN" -eq 1 ]; then
-  say "（dry-run）将把 $SRC_ROOT 镜像到 $TARGET，然后跑 check_env + selftest"
+  say "（dry-run）将把 $SRC_ROOT 镜像到 $TARGET，然后跑 v5_env + v5_selftest"
   exit 0
 fi
 
@@ -88,10 +103,12 @@ fi
 mkdir -p "$SKILLS_DIR"
 mkdir -p "$TARGET"
 if command -v rsync >/dev/null 2>&1; then
-  rsync -a --exclude '__pycache__' --exclude '.DS_Store' "$SRC_ROOT"/ "$TARGET"/
+  rsync -a --delete --exclude '.git' --exclude '__pycache__' --exclude '.DS_Store' "$SRC_ROOT"/ "$TARGET"/
 else
+  find "$TARGET" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
   cp -R "$SRC_ROOT"/. "$TARGET"/
   find "$TARGET" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
+  rm -rf "$TARGET/.git"
 fi
 say "已安装文件: $(find "$TARGET" -type f | wc -l | tr -d ' ') 个"
 
@@ -100,20 +117,21 @@ PY="${PYTHON:-python3}"
 say ""
 say "== 环境自检 =="
 set +e
-"$PY" "$TARGET/scripts/check_env.py" --write-env "$HOME/.workbuddy/video-pipeline/env.sh" >/dev/null 2>&1
+"$PY" "$TARGET/scripts/v5_env.py"
 ENV_RC=$?
-"$PY" "$TARGET/scripts/check_env.py" | sed -n '1,12p'
 say ""
 say "== 包自检 =="
-"$PY" "$TARGET/scripts/selftest.py"
+"$PY" "$TARGET/scripts/v5_selftest.py"
 ST_RC=$?
 set -e
 
 say ""
 if [ "$ST_RC" -eq 0 ]; then
-  say "✓ 安装完成。阶段 B 渲染前先执行: source $HOME/.workbuddy/video-pipeline/env.sh"
+  say "✓ V5 Skill 安装完成。新会话中运行 scripts/v5_env.py 检查本机能力。"
+  say "提示: 重启豆包或刷新 Skill 列表后生效。"
+  exit 0
 else
   say "✗ 包装上了，但自检没过，按上面的 FAIL 项修完再用（旧版在 $BACKUP_ROOT）"
+  say "提示: 重启豆包或刷新 Skill 列表后生效。"
+  exit "$ST_RC"
 fi
-say "提示: 重启 WorkBuddy 或刷新 Skill 列表后生效。"
-exit "$ST_RC"

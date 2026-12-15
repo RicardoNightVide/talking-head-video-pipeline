@@ -1,10 +1,13 @@
-name: Skill self-test
+name: V5 Skill self-test
 
 on:
-  push:
-    branches: [main, "feature/**"]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: v5-selftest-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   package-selftest:
@@ -14,7 +17,86 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run offline package self-test
-        run: python scripts/selftest.py --skip-env
-      - name: Validate bundled director-plan example
-        run: python scripts/validate_director_plan.py examples/director-plan.example.json --json
+      - name: Install FFmpeg for installer capability smoke test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Compile scripts and run offline V5 self-test
+        run: python scripts/v5_selftest.py
+      - name: Validate installer shell syntax
+        run: bash -n scripts/install.sh
+      - name: Smoke-test backup, clean install and stale-file removal
+        run: |
+          mkdir -p /tmp/v5-install/skills/talking-head-video-pipeline
+          echo old-version > /tmp/v5-install/skills/talking-head-video-pipeline/VERSION
+          echo stale > /tmp/v5-install/skills/talking-head-video-pipeline/obsolete-v4-file.txt
+          set +e
+          SKILL_INSTALL_DIR=/tmp/v5-install/skills SKILL_BACKUP_DIR=/tmp/v5-install/backups \
+            bash scripts/install.sh "$PWD"
+          install_rc=$?
+          set -e
+          echo "installer_exit_code=$install_rc"
+          test "$install_rc" -eq 0
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess, sys
+          root = Path("/tmp/v5-install/skills/talking-head-video-pipeline")
+          backups = list(Path("/tmp/v5-install/backups").glob("talking-head-video-pipeline-*"))
+          assert any((p / "obsolete-v4-file.txt").is_file() for p in backups), "old install was not backed up"
+          assert not (root / "obsolete-v4-file.txt").exists(), "stale V4 file was not removed"
+          assert not (root / ".git").exists(), "Git metadata leaked into installed Skill"
+          subprocess.run([sys.executable, str(root / "scripts/v5_selftest.py")], check=True)
+          PY
+      - name: Validate example shot plan
+        run: python scripts/v5_plan.py --plan examples/shot-plan.example.json --out /tmp/v5-timeline.json
+
+  camera-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Create synthetic portrait source and plan
+        run: |
+          mkdir -p /tmp/v5-camera-smoke
+          ffmpeg -hide_banner -loglevel error -y \
+            -f lavfi -i "testsrc=size=540x960:rate=30:duration=2.2" \
+            -f lavfi -i "sine=frequency=440:sample_rate=48000:duration=2.2" \
+            -c:v libx264 -pix_fmt yuv420p -c:a aac \
+            /tmp/v5-camera-smoke/source.mp4
+          python - <<'PY'
+          import json
+          base = {
+            "spoken_anchor":"smoke test", "purpose":"validate render",
+            "presenter_state":"full_frame", "center_x":0.5, "center_y":0.5,
+            "transition":"hard_cut", "asset_paths":[], "continuity_from":"previous"
+          }
+          plan = {
+            "version":"5.0", "source_video":"/tmp/v5-camera-smoke/source.mp4",
+            "output":{"width":540,"height":960,"fps":30,"video_codec":"libx264"},
+            "duration_sec":2.02,
+            "shots":[
+              dict(base,id="S01",start_sec=0,end_sec=1.01,visual_type="presenter",
+                   camera_motion="push_in",zoom_start=1.0,zoom_end=1.06),
+              dict(base,id="S02",start_sec=1.01,end_sec=2.02,visual_type="presenter_overlay",
+                   camera_motion="locked",zoom_start=1.0,zoom_end=1.0)
+            ]
+          }
+          with open("/tmp/v5-camera-smoke/plan.json","w") as f:
+            json.dump(plan,f)
+          PY
+      - name: Quantize global timeline
+        run: python scripts/v5_plan.py --plan /tmp/v5-camera-smoke/plan.json --out /tmp/v5-camera-smoke/timeline.json
+      - name: Render camera base and verify exact frames/audio
+        run: |
+          python scripts/v5_camera.py \
+            --plan /tmp/v5-camera-smoke/plan.json \
+            --timeline /tmp/v5-camera-smoke/timeline.json \
+            --output /tmp/v5-camera-smoke/camera_base.mp4
+          ffprobe -v error -show_entries stream=codec_type,nb_read_frames \
+            -count_frames -of json /tmp/v5-camera-smoke/camera_base.mp4

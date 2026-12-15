@@ -1,17 +1,30 @@
-# 中国大陆网络与离线优先规范 v4.0
+# 中国大陆网络与离线优先规范 V5
 
-核心工作流local-first：媒体探测、静音粗剪、已缓存模型的转写、EDL、SRT、导演计划校验、HyperFrames渲染和质检尽可能本地运行。外网不可用不得阻塞离线可完成的阶段A。连通性随运营商、地区、时段和代理状态变化；不得把域名永久标记为必通或必封。VPN不代表所有子进程自动继承代理。
+## 运行原则
 
-## 可选下载通道
-- npm：可选 npm_config_registry=https://registry.npmmirror.com；先检查镜像连通和版本一致性。
-- Python：可选 UV_DEFAULT_INDEX=https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple 或用户认可的镜像。
-- 模型：优先复用本地 faster-whisper 模型；首次下载失败先停止重试，提供官方源、用户选择的镜像或手动离线放置；下载后校验完整性。
-- Chromium：优先本机Chrome；浏览器下载失败先探测HyperFrames所需版本，再准备匹配缓存；禁止硬编码旧版build。
-- 字体：优先仓库/本机字体，提供Noto Sans CJK、苹方、微软雅黑等系统回退；禁止渲染时强制请求Google Fonts。
-- GitHub：网络不稳时允许可联网环境下载ZIP后离线安装；运行时不依赖在线拉取。
+- 媒体探测、转写（模型已缓存时）、剪辑决策、EDL、镜头计划校验、镜头执行、字幕和QC优先本地运行。
+- 图片/视频生成依赖当前宿主实际可调用的服务；不得把境外云端API设为必需项。
+- 网络不可用时，离线可完成的Stage A和本地镜头执行仍应继续；生成能力不可用时标记BLOCKED并提供本地图解/用户素材降级路径。
+- 默认不要求VPN，不假设代理会被所有子进程继承。
 
-## 代理安全
-不自动读取/回显代理凭据、Token、Cookie；不写入仓库、日志或计划文件；不擅自修改系统级代理。禁止 curl | bash 直接执行远程脚本；先下载并检查来源/哈希。默认不要求VPN。
+## 下载与更新
 
-## 平台与硬件
-Python、FFmpeg/FFprobe、CPU H.264是通用基线；Intel Mac、Apple Silicon、Windows x64先按CPU检查。AMD Radeon仅在FFmpeg -encoders探测到AMF且驱动支持时启用h264_amf，否则回退libx264；不得套用CUDA/NVENC参数。macOS先探测VideoToolbox；Intel与Apple Silicon不共用未经验证参数。GPU编码失败不得阻塞成片。
+- 优先复用本地faster-whisper模型；首次下载失败时停止无限重试，提供可选镜像或手动离线放置。
+- npm、Python依赖仅在确有必要时安装；先检查官方源/用户认可镜像的可达性与版本一致性。
+- GitHub访问不稳定时，可在可联网环境下载指定分支ZIP，再通过安装脚本离线安装。
+- 运行时不依赖在线拉取模板、字体、模型或脚本。
+
+## 安全
+
+- 不读取或回显代理凭据、Token、Cookie。
+- 不将密钥写入仓库、日志、JSON计划或交付报告。
+- 不擅自修改系统级代理。
+- 禁止curl | bash直接执行远程脚本；下载后先检查来源，再执行。
+- 原始口播视频默认不上传到不必要的第三方服务。
+
+## Intel Mac硬件策略
+
+- CPU/libx264为默认编码路径。
+- 只有FFmpeg编码器列表确认h264_videotoolbox存在且短片实测通过，才启用VideoToolbox。
+- 不使用CUDA、NVENC、AMD AMF或MLX Whisper作为默认路径。
+- GPU编码失败不得阻塞本地CPU成片。
