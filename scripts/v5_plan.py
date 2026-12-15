@@ -143,7 +143,7 @@ def main():
         errors,_=validate(p)
         t=quantize(p)
         bad=json.loads(json.dumps(p))
-        bad["shots"][1]["start_sec"]=1.0
+        bad["shots"][1]["start_sec"]=0.98
         bad_errors,_=validate(bad)
         motion=json.loads(json.dumps(p))
         motion["shots"][0]["zoom_end"]=1.1
