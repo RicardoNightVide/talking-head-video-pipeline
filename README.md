@@ -43,6 +43,7 @@ bash /tmp/talking-head-video-pipeline-v5/scripts/install.sh /tmp/talking-head-vi
 
 - SKILL.md：唯一主流程和硬规则。
 - references/shortform-workflow.md：短视频流程与时间线契约。
+- references/pipeline-stage-a.md：保守去废话、重录take、切点保护与字幕规范。
 - references/jinchenma-adaptation.md：吸收的审稿、take选择、动效和QA方法。
 - references/visual-direction.md：镜头调度与图片/B-roll规范。
 - references/intel-mac.md：Intel Mac运行约束。
