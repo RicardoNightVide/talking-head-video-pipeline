@@ -9,16 +9,16 @@
 #
 # 行为:
 #   1. 校验来源包里有 SKILL.md
-#   2. 已安装旧版时整目录备份到 ~/.workbuddy/skill-backups/<名字>-<时间戳>
+#   2. 已安装旧版时整目录备份到 ~/.agents/skill-backups/<名字>-<时间戳>
 #   3. 镜像到 ~/.workbuddy/skills/talking-head-video-pipeline（排除 __pycache__/.DS_Store）
 #   4. 跑 check_env.py 与 selftest.py，把结论打出来
 # 环境变量: WORKBUDDY_SKILLS_DIR 可覆盖安装根目录
 set -euo pipefail
 
 NAME="talking-head-video-pipeline"
-SKILLS_DIR="${WORKBUDDY_SKILLS_DIR:-$HOME/.workbuddy/skills}"
+SKILLS_DIR="${SKILL_INSTALL_DIR:-${WORKBUDDY_SKILLS_DIR:-$HOME/.agents/skills}}"
 TARGET="$SKILLS_DIR/$NAME"
-BACKUP_ROOT="$HOME/.workbuddy/skill-backups"
+BACKUP_ROOT="${SKILL_BACKUP_DIR:-$HOME/.agents/skill-backups}"
 DRY_RUN=0
 SRC_ARG=""
 
@@ -88,8 +88,9 @@ fi
 mkdir -p "$SKILLS_DIR"
 mkdir -p "$TARGET"
 if command -v rsync >/dev/null 2>&1; then
-  rsync -a --exclude '__pycache__' --exclude '.DS_Store' "$SRC_ROOT"/ "$TARGET"/
+  rsync -a --delete --exclude '__pycache__' --exclude '.DS_Store' "$SRC_ROOT"/ "$TARGET"/
 else
+  find "$TARGET" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
   cp -R "$SRC_ROOT"/. "$TARGET"/
   find "$TARGET" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
 fi
@@ -105,7 +106,7 @@ ENV_RC=$?
 "$PY" "$TARGET/scripts/check_env.py" | sed -n '1,12p'
 say ""
 say "== 包自检 =="
-"$PY" "$TARGET/scripts/selftest.py"
+"$PY" "$TARGET/scripts/v5_selftest.py"
 ST_RC=$?
 set -e
 
