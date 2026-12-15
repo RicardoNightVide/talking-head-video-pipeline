@@ -25,7 +25,7 @@ V5不是外部Skill集合。它只有一套主流程、一份导演计划、一�
 7. 原视频人物肤色、环境色和画面质感不做无理由美颜/调色。公司蓝色 #004da2 只用于生成的图形、卡片、标注和动效。
 8. 成片保留内嵌中文字幕；字幕不得遮脸、遮关键证据或被底边裁切。
 9. 默认一遍完成全片，不先做多个版本消耗预算。只有用户明确要求试片时才先做局部样片。
-10. 不得把计划、预览、dry-run、工具安装或文件存在说成已完成渲染。交付报告必须区分 PLANNED、AVAILABLE、INVOKED、RENDERED、QC_PASSED、VISUALLY_REVIEWED、BLOCKED、SKIPPED。
+10. 不得把计划、预览、dry-run、工具安装或文件存在说成已完成渲染。交付报告必须区分 PLANNED、AVAILABLE、INVOKED、OUTPUT_VERIFIED、RENDERED、QC_PASSED、VISUALLY_REVIEWED、BLOCKED、SKIPPED。
 
 ## 3. V5架构：三层，不堆Skill
 
