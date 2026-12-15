@@ -16,7 +16,17 @@
 set -euo pipefail
 
 NAME="talking-head-video-pipeline"
-SKILLS_DIR="${SKILL_INSTALL_DIR:-${WORKBUDDY_SKILLS_DIR:-$HOME/.agents/skills}}"
+if [ -n "${SKILL_INSTALL_DIR:-}" ]; then
+  SKILLS_DIR="$SKILL_INSTALL_DIR"
+elif [ -n "${WORKBUDDY_SKILLS_DIR:-}" ]; then
+  SKILLS_DIR="$WORKBUDDY_SKILLS_DIR"
+elif [ -d "$HOME/.agents/skills/$NAME" ]; then
+  SKILLS_DIR="$HOME/.agents/skills"
+elif [ -d "$HOME/.workbuddy/skills/$NAME" ]; then
+  SKILLS_DIR="$HOME/.workbuddy/skills"
+else
+  SKILLS_DIR="$HOME/.agents/skills"
+fi
 TARGET="$SKILLS_DIR/$NAME"
 BACKUP_ROOT="${SKILL_BACKUP_DIR:-$HOME/.agents/skill-backups}"
 DRY_RUN=0
