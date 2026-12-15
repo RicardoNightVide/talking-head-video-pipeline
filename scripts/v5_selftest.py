@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 REQUIRED=["SKILL.md","README.md","VERSION","CHANGELOG.md",
           "references/shortform-workflow.md","references/jinchenma-adaptation.md",
           "references/visual-direction.md","references/intel-mac.md",
-          "scripts/v5_plan.py","scripts/v5_camera.py","examples/shot-plan.example.json"]
+          "scripts/v5_plan.py","scripts/v5_camera.py","scripts/v5_env.py","examples/shot-plan.example.json"]
 def main():
     missing=[p for p in REQUIRED if not (ROOT/p).is_file()]
     compile_errors=[]
