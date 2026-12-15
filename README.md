@@ -18,12 +18,13 @@
 
 ~~~text
 请更新我的 talking-head-video-pipeline Skill 到 V5.0。
-仓库：https://github.com/RicardoNightVide/talking-head-video-pipeline
-分支：v5.0-shortform-rebuild
-请先备份当前版本，再将该分支安装到现有 Skill 目录。
-不要删除备份，不要修改其他 Skill。
-安装后运行 python3 scripts/v5_selftest.py 和 python3 scripts/v5_plan.py --self-test。
-检查 FFmpeg、ffprobe、本地ASR及当前宿主可用的图片/B-roll生成能力。
+先克隆仓库分支 v5.0-shortform-rebuild：
+git clone --depth 1 -b v5.0-shortform-rebuild https://github.com/RicardoNightVide/talking-head-video-pipeline.git /tmp/talking-head-video-pipeline-v5
+然后运行：
+bash /tmp/talking-head-video-pipeline-v5/scripts/install.sh /tmp/talking-head-video-pipeline-v5
+安装脚本会先备份旧版，再镜像安装并清理旧版残留文件。
+不要删除备份，不要修改其他Skill。
+安装后运行 python3 scripts/v5_selftest.py、python3 scripts/v5_plan.py --self-test、python3 scripts/v5_env.py。
 不要自动升级HyperFrames或安装MLX Whisper。
 最后报告版本、安装路径、自检结果和不可用能力。
 ~~~
