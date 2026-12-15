@@ -45,7 +45,12 @@ die() { printf '✗ %s\n' "$*" >&2; exit 1; }
 
 # ---------- 1. 解析来源 ----------
 TMP_DIR=""
-cleanup() { [ -n "$TMP_DIR" ] && rm -rf "$TMP_DIR"; }
+cleanup() {
+  if [ -n "$TMP_DIR" ]; then
+    rm -rf "$TMP_DIR"
+  fi
+  return 0
+}
 trap cleanup EXIT
 
 if [ -z "$SRC_ARG" ]; then
