@@ -18,6 +18,17 @@ jobs:
         run: python scripts/v5_selftest.py
       - name: Validate installer shell syntax
         run: bash -n scripts/install.sh
+      - name: Smoke-test backup, clean install and stale-file removal
+        run: |
+          mkdir -p /tmp/v5-install/skills/talking-head-video-pipeline
+          echo old-version > /tmp/v5-install/skills/talking-head-video-pipeline/VERSION
+          echo stale > /tmp/v5-install/skills/talking-head-video-pipeline/obsolete-v4-file.txt
+          SKILL_INSTALL_DIR=/tmp/v5-install/skills SKILL_BACKUP_DIR=/tmp/v5-install/backups \
+            bash scripts/install.sh "$PWD"
+          test -f /tmp/v5-install/backups/talking-head-video-pipeline-*/obsolete-v4-file.txt
+          test ! -f /tmp/v5-install/skills/talking-head-video-pipeline/obsolete-v4-file.txt
+          test ! -d /tmp/v5-install/skills/talking-head-video-pipeline/.git
+          python /tmp/v5-install/skills/talking-head-video-pipeline/scripts/v5_selftest.py
       - name: Validate example shot plan
         run: python scripts/v5_plan.py --plan examples/shot-plan.example.json --out /tmp/v5-timeline.json
 
