@@ -49,6 +49,7 @@ bash "$WORK/scripts/install.sh" "$WORK"
 - references/visual-direction.md：镜头调度与图片/B-roll规范。
 - references/capability-adapters.md：图片生成、B-roll、镜头语言和时间线辅助的可选适配器。
 - references/intel-mac.md：Intel Mac运行约束。
+- references/mainland-network.md：中国大陆网络与离线优先策略。
 - scripts/v5_plan.py：导演计划验证与全局帧量化。
 - scripts/v5_camera.py：人物画面数字推拉执行器。
 - scripts/v5_selftest.py：离线自检。
