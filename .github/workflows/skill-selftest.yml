@@ -1,10 +1,13 @@
 name: V5 Skill self-test
 
 on:
-  push:
-    branches: [main, "feat/**", "v5/**", "v5.0-shortform-rebuild"]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: v5-selftest-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   package-selftest:
@@ -14,6 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install FFmpeg for installer capability smoke test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Compile scripts and run offline V5 self-test
         run: python scripts/v5_selftest.py
       - name: Validate installer shell syntax
@@ -23,8 +30,13 @@ jobs:
           mkdir -p /tmp/v5-install/skills/talking-head-video-pipeline
           echo old-version > /tmp/v5-install/skills/talking-head-video-pipeline/VERSION
           echo stale > /tmp/v5-install/skills/talking-head-video-pipeline/obsolete-v4-file.txt
+          set +e
           SKILL_INSTALL_DIR=/tmp/v5-install/skills SKILL_BACKUP_DIR=/tmp/v5-install/backups \
             bash scripts/install.sh "$PWD"
+          install_rc=$?
+          set -e
+          echo "installer_exit_code=$install_rc"
+          test "$install_rc" -eq 0
           test -f /tmp/v5-install/backups/talking-head-video-pipeline-*/obsolete-v4-file.txt
           test ! -f /tmp/v5-install/skills/talking-head-video-pipeline/obsolete-v4-file.txt
           test ! -d /tmp/v5-install/skills/talking-head-video-pipeline/.git
