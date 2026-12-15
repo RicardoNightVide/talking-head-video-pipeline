@@ -123,8 +123,10 @@ set -e
 say ""
 if [ "$ST_RC" -eq 0 ]; then
   say "✓ V5 Skill 安装完成。新会话中运行 scripts/v5_env.py 检查本机能力。"
+  say "提示: 重启豆包或刷新 Skill 列表后生效。"
+  exit 0
 else
   say "✗ 包装上了，但自检没过，按上面的 FAIL 项修完再用（旧版在 $BACKUP_ROOT）"
+  say "提示: 重启豆包或刷新 Skill 列表后生效。"
+  exit "$ST_RC"
 fi
-say "提示: 重启豆包或刷新 Skill 列表后生效。"
-exit "$ST_RC"
