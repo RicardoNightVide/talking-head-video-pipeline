@@ -52,6 +52,15 @@ def main():
     src=Path(plan["source_video"]).expanduser().resolve()
     if not src.is_file():
         ap.error("source_video not found: "+str(src))
+    source_info=probe(a.ffprobe,src)
+    source_video=next((x for x in source_info["streams"] if x.get("codec_type")=="video"),None)
+    source_audio=next((x for x in source_info["streams"] if x.get("codec_type")=="audio"),None)
+    if not source_video or not source_audio:
+        ap.error("source_video must contain both video and original audio streams")
+    source_ratio=source_video["width"]/source_video["height"]
+    output_ratio=plan["output"]["width"]/plan["output"]["height"]
+    if abs(source_ratio/output_ratio-1.0)>0.03:
+        ap.error("source aspect ratio differs from output by more than 3%; normalize/crop the clean cut first to avoid distortion")
     out=Path(a.output).expanduser().resolve()
     out.parent.mkdir(parents=True,exist_ok=True)
     shots_dir=out.parent/"camera_shots"
