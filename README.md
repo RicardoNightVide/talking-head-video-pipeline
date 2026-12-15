@@ -18,11 +18,12 @@
 
 ~~~text
 请更新我的 talking-head-video-pipeline Skill 到 V5.0。
-先克隆仓库分支 v5.0-shortform-rebuild：
-git clone --depth 1 -b v5.0-shortform-rebuild https://github.com/RicardoNightVide/talking-head-video-pipeline.git /tmp/talking-head-video-pipeline-v5
-然后运行：
-bash /tmp/talking-head-video-pipeline-v5/scripts/install.sh /tmp/talking-head-video-pipeline-v5
-安装脚本会先备份旧版，再镜像安装并清理旧版残留文件。
+先定位当前会话实际加载的 talking-head-video-pipeline 安装目录；若找到，安装时将 SKILL_INSTALL_DIR 设为该目录的父目录，确保升级的是正在使用的那一份。
+然后执行：
+WORK=$(mktemp -d /tmp/talking-head-v5.XXXXXX)
+git clone --depth 1 -b v5.0-shortform-rebuild https://github.com/RicardoNightVide/talking-head-video-pipeline.git "$WORK"
+bash "$WORK/scripts/install.sh" "$WORK"
+安装脚本会先备份旧版，再镜像安装并清理旧版残留文件；默认优先检测 .agents/skills，其次检测 .workbuddy/skills。
 不要删除备份，不要修改其他Skill。
 安装后运行 python3 scripts/v5_selftest.py、python3 scripts/v5_plan.py --self-test、python3 scripts/v5_env.py。
 不要自动升级HyperFrames或安装MLX Whisper。
