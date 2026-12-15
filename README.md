@@ -46,6 +46,7 @@ bash /tmp/talking-head-video-pipeline-v5/scripts/install.sh /tmp/talking-head-vi
 - references/pipeline-stage-a.md：保守去废话、重录take、切点保护与字幕规范。
 - references/jinchenma-adaptation.md：吸收的审稿、take选择、动效和QA方法。
 - references/visual-direction.md：镜头调度与图片/B-roll规范。
+- references/capability-adapters.md：图片生成、B-roll、镜头语言和时间线辅助的可选适配器。
 - references/intel-mac.md：Intel Mac运行约束。
 - scripts/v5_plan.py：导演计划验证与全局帧量化。
 - scripts/v5_camera.py：人物画面数字推拉执行器。
