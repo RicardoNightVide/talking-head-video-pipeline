@@ -47,8 +47,16 @@ def main():
     if errors:
         ap.error("; ".join(errors))
     timeline=json.loads(Path(a.timeline).read_text(encoding="utf-8"))
-    if timeline.get("frame_alignment")!="global_boundaries":
-        ap.error("timeline must use global_boundaries")
+    expected_timeline=quantize(plan)
+    if (timeline.get("frame_alignment")!="global_boundaries"
+            or timeline.get("fps")!=expected_timeline["fps"]
+            or timeline.get("duration_frames")!=expected_timeline["duration_frames"]
+            or len(timeline.get("shots",[]))!=len(expected_timeline["shots"])):
+        ap.error("timeline does not match the validated plan")
+    for actual, expected in zip(timeline["shots"], expected_timeline["shots"]):
+        for key in ("id","start_frame","end_frame_exclusive","frame_count"):
+            if actual.get(key)!=expected.get(key):
+                ap.error("timeline shot mismatch: %s.%s"%(expected["id"],key))
     src=Path(plan["source_video"]).expanduser().resolve()
     if not src.is_file():
         ap.error("source_video not found: "+str(src))
@@ -61,6 +69,10 @@ def main():
     output_ratio=plan["output"]["width"]/plan["output"]["height"]
     if abs(source_ratio/output_ratio-1.0)>0.03:
         ap.error("source aspect ratio differs from output by more than 3%; normalize/crop the clean cut first to avoid distortion")
+    codec=plan["output"].get("video_codec","libx264")
+    enc=run([a.ffmpeg,"-hide_banner","-encoders"])
+    if codec not in enc.stdout:
+        ap.error("requested encoder is not available: "+codec)
     out=Path(a.output).expanduser().resolve()
     out.parent.mkdir(parents=True,exist_ok=True)
     shots_dir=out.parent/"camera_shots"
@@ -89,13 +101,19 @@ def main():
     concat.write_text("".join("file '%s'\n"%Path(p).as_posix().replace("'","'\\''") for p in rendered),encoding="utf-8")
     silent=shots_dir/"camera_video_only.mp4"
     run([a.ffmpeg,"-hide_banner","-y","-f","concat","-safe","0","-i",str(concat),"-c","copy",str(silent)])
-    run([a.ffmpeg,"-hide_banner","-y","-i",str(silent),"-i",str(src),"-map","0:v:0","-map","1:a:0?","-c:v","copy","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",str(out)])
+    run([a.ffmpeg,"-hide_banner","-y","-i",str(silent),"-i",str(src),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",str(out)])
     final=probe(a.ffprobe,out)
     v=next((x for x in final["streams"] if x.get("codec_type")=="video"),None)
+    audio=next((x for x in final["streams"] if x.get("codec_type")=="audio"),None)
     frames=int(v.get("nb_read_frames",-1)) if v else -1
     expected=timeline["duration_frames"]
     if frames!=expected:
         raise RuntimeError("camera_base frame mismatch expected=%d actual=%d"%(expected,frames))
+    if not audio:
+        raise RuntimeError("camera_base lost the original audio stream")
+    actual_duration=float(final.get("format",{}).get("duration",0))
+    if abs(actual_duration-expected/fps)>(1.0/fps+0.01):
+        raise RuntimeError("camera_base duration mismatch expected=%.3f actual=%.3f"%(expected/fps,actual_duration))
     report={"status":"rendered","output":str(out),"source":str(src),"fps":fps,
             "expected_frames":expected,"actual_frames":frames,"frame_alignment":"global_boundaries",
             "shots":len(rendered),"shot_files":rendered,"warnings":warnings}
