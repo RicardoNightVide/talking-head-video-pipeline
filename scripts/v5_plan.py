@@ -83,11 +83,12 @@ def validate(plan,check_assets=False):
         if ef>expected:
             errors.append(tag+" exceeds project duration")
         previous_end=ef
-        if s["visual_type"] not in VISUALS:
+        if not isinstance(s["visual_type"],str) or s["visual_type"] not in VISUALS:
             errors.append(tag+" invalid visual_type")
-        visual_types.add(s["visual_type"])
+        else:
+            visual_types.add(s["visual_type"])
         motion=s["camera_motion"]
-        if motion not in MOTIONS:
+        if not isinstance(motion,str) or motion not in MOTIONS:
             errors.append(tag+" invalid camera_motion")
         z0,z1=s["zoom_start"],s["zoom_end"]
         if not is_number(z0) or not is_number(z1) or not (1.0<=z0<=1.8 and 1.0<=z1<=1.8):
@@ -101,7 +102,7 @@ def validate(plan,check_assets=False):
         for key in ("center_x","center_y"):
             if not is_number(s[key]) or not 0<=s[key]<=1:
                 errors.append(tag+" %s must be a finite number in 0..1"%key)
-        if s["transition"] not in TRANSITIONS:
+        if not isinstance(s["transition"],str) or s["transition"] not in TRANSITIONS:
             errors.append(tag+" invalid transition")
         if not isinstance(s["asset_paths"],list) or any(not isinstance(p,str) or not p for p in s["asset_paths"]):
             errors.append(tag+" asset_paths must be an array of non-empty paths")
