@@ -117,12 +117,12 @@ def main():
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
     if args.self_test:
-        sample = {"version":"5.0","output":{"width":1080,"height":1920,"fps":30},"duration_sec":2.0,
-                  "shots":[{"id":"a","start_sec":0,"end_sec":1.0,"spoken_anchor":"a","purpose":"a","visual_type":"presenter","presenter_state":"full_frame","camera_motion":"locked","zoom_start":1.0,"zoom_end":1.0,"center_x":0.5,"center_y":0.5,"transition":"hard_cut","asset_paths":[],"continuity_from":"opening"},
-                           {"id":"b","start_sec":1.0,"end_sec":2.0,"spoken_anchor":"b","purpose":"b","visual_type":"infographic","presenter_state":"voiceover","camera_motion":"locked","zoom_start":1.0,"zoom_end":1.0,"center_x":0.5,"center_y":0.5,"transition":"graphic_reveal","asset_paths":[],"continuity_from":"a"}]}
+        sample = {"version":"5.0","output":{"width":1080,"height":1920,"fps":30},"duration_sec":2.02,
+                  "shots":[{"id":"a","start_sec":0,"end_sec":1.01,"spoken_anchor":"a","purpose":"a","visual_type":"presenter","presenter_state":"full_frame","camera_motion":"locked","zoom_start":1.0,"zoom_end":1.0,"center_x":0.5,"center_y":0.5,"transition":"hard_cut","asset_paths":[],"continuity_from":"opening"},
+                           {"id":"b","start_sec":1.01,"end_sec":2.02,"spoken_anchor":"b","purpose":"b","visual_type":"infographic","presenter_state":"voiceover","camera_motion":"locked","zoom_start":1.0,"zoom_end":1.0,"center_x":0.5,"center_y":0.5,"transition":"graphic_reveal","asset_paths":[],"continuity_from":"a"}]}
         e, _ = validate(sample)
         tl = quantize(sample)
-        ok = not e and [x["frame_count"] for x in tl["shots"]] == [30,30]
+        ok = not e and [x["frame_count"] for x in tl["shots"]] == [30,31] and tl["duration_frames"] == 61
         print(json.dumps({"status":"pass" if ok else "fail","errors":e,"frame_alignment":tl["frame_alignment"]},ensure_ascii=False))
         return 0 if ok else 1
     if not args.plan:
