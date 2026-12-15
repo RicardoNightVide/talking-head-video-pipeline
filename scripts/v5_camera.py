@@ -101,7 +101,7 @@ def main():
     concat.write_text("".join("file '%s'\n"%Path(p).as_posix().replace("'","'\\''") for p in rendered),encoding="utf-8")
     silent=shots_dir/"camera_video_only.mp4"
     run([a.ffmpeg,"-hide_banner","-y","-f","concat","-safe","0","-i",str(concat),"-c","copy",str(silent)])
-    run([a.ffmpeg,"-hide_banner","-y","-i",str(silent),"-i",str(src),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",str(out)])
+    run([a.ffmpeg,"-hide_banner","-y","-i",str(silent),"-i",str(src),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","copy","-t","%.9f"%(timeline["duration_frames"]/fps),"-movflags","+faststart",str(out)])
     final=probe(a.ffprobe,out)
     v=next((x for x in final["streams"] if x.get("codec_type")=="video"),None)
     audio=next((x for x in final["streams"] if x.get("codec_type")=="audio"),None)
