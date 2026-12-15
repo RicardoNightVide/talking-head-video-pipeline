@@ -28,6 +28,7 @@ V5不是外部Skill集合。它只有一套主流程、一份导演计划、一�
 10. 不得把计划、预览、dry-run、工具安装或文件存在说成已完成渲染。交付报告必须区分 PLANNED、AVAILABLE、INVOKED、OUTPUT_VERIFIED、RENDERED、QC_PASSED、VISUALLY_REVIEWED、BLOCKED、SKIPPED。
 
 ## 3. V5架构：三层，不堆Skill
+运行网络与离线规则见 references/mainland-network.md；V5不得把海外云端服务设为硬依赖。
 
 ### A. 剪辑内核（确定性、本地优先）
 - FFmpeg/ffprobe：媒体探测、切点执行、编码、音画复核。
