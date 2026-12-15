@@ -10,7 +10,7 @@
 # 行为:
 #   1. 校验来源包里有 SKILL.md
 #   2. 已安装旧版时整目录备份到 ~/.agents/skill-backups/<名字>-<时间戳>
-#   3. 镜像到 ~/.workbuddy/skills/talking-head-video-pipeline（排除 __pycache__/.DS_Store）
+#   3. 镜像到 ~/.agents/skills/talking-head-video-pipeline（排除 __pycache__/.DS_Store）
 #   4. 跑 v5_env.py 与 v5_selftest.py，把结论打出来
 # 环境变量: WORKBUDDY_SKILLS_DIR 可覆盖安装根目录
 set -euo pipefail
@@ -80,7 +80,7 @@ if [ -d "$TARGET" ] && [ "$DRY_RUN" -eq 0 ]; then
 fi
 
 if [ "$DRY_RUN" -eq 1 ]; then
-  say "（dry-run）将把 $SRC_ROOT 镜像到 $TARGET，然后跑 check_env + selftest"
+  say "（dry-run）将把 $SRC_ROOT 镜像到 $TARGET，然后跑 v5_env + v5_selftest"
   exit 0
 fi
 
@@ -115,5 +115,5 @@ if [ "$ST_RC" -eq 0 ]; then
 else
   say "✗ 包装上了，但自检没过，按上面的 FAIL 项修完再用（旧版在 $BACKUP_ROOT）"
 fi
-say "提示: 重启 WorkBuddy 或刷新 Skill 列表后生效。"
+say "提示: 重启豆包或刷新 Skill 列表后生效。"
 exit "$ST_RC"
