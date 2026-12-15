@@ -11,7 +11,7 @@
 #   1. 校验来源包里有 SKILL.md
 #   2. 已安装旧版时整目录备份到 ~/.agents/skill-backups/<名字>-<时间戳>
 #   3. 镜像到 ~/.workbuddy/skills/talking-head-video-pipeline（排除 __pycache__/.DS_Store）
-#   4. 跑 check_env.py 与 selftest.py，把结论打出来
+#   4. 跑 v5_env.py 与 v5_selftest.py，把结论打出来
 # 环境变量: WORKBUDDY_SKILLS_DIR 可覆盖安装根目录
 set -euo pipefail
 
@@ -101,9 +101,8 @@ PY="${PYTHON:-python3}"
 say ""
 say "== 环境自检 =="
 set +e
-"$PY" "$TARGET/scripts/check_env.py" --write-env "$HOME/.workbuddy/video-pipeline/env.sh" >/dev/null 2>&1
+"$PY" "$TARGET/scripts/v5_env.py"
 ENV_RC=$?
-"$PY" "$TARGET/scripts/check_env.py" | sed -n '1,12p'
 say ""
 say "== 包自检 =="
 "$PY" "$TARGET/scripts/v5_selftest.py"
@@ -112,7 +111,7 @@ set -e
 
 say ""
 if [ "$ST_RC" -eq 0 ]; then
-  say "✓ 安装完成。阶段 B 渲染前先执行: source $HOME/.workbuddy/video-pipeline/env.sh"
+  say "✓ V5 Skill 安装完成。新会话中运行 scripts/v5_env.py 检查本机能力。"
 else
   say "✗ 包装上了，但自检没过，按上面的 FAIL 项修完再用（旧版在 $BACKUP_ROOT）"
 fi
