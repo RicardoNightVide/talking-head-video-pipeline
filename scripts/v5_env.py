@@ -5,7 +5,8 @@ import json, platform, shutil, subprocess, sys, importlib.util
 from pathlib import Path
 
 def command(name,args):
-    path=shutil.which(name)
+    candidates=[shutil.which(name), str(Path.home()/".workbuddy"/"video-pipeline"/"bin"/name)]
+    path=next((p for p in candidates if p and Path(p).is_file()),None)
     if not path:
         return {"status":"BLOCKED","path":None}
     try:
