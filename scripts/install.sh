@@ -88,11 +88,12 @@ fi
 mkdir -p "$SKILLS_DIR"
 mkdir -p "$TARGET"
 if command -v rsync >/dev/null 2>&1; then
-  rsync -a --delete --exclude '__pycache__' --exclude '.DS_Store' "$SRC_ROOT"/ "$TARGET"/
+  rsync -a --delete --exclude '.git' --exclude '__pycache__' --exclude '.DS_Store' "$SRC_ROOT"/ "$TARGET"/
 else
   find "$TARGET" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
   cp -R "$SRC_ROOT"/. "$TARGET"/
   find "$TARGET" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
+  rm -rf "$TARGET/.git"
 fi
 say "已安装文件: $(find "$TARGET" -type f | wc -l | tr -d ' ') 个"
 
