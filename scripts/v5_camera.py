@@ -23,7 +23,7 @@ def make_filter(shot, width, height, fps, frames):
     z0, z1 = float(shot["zoom_start"]), float(shot["zoom_end"])
     cx, cy = float(shot["center_x"]), float(shot["center_y"])
     if abs(z1-z0) < 0.001:
-        crop = "crop=iw/{z}:ih/{z}:max(0,min(iw-iw/{z},(iw-iw/{z})*{cx})):max(0,min(ih-ih/{z},(ih-ih/{z})*{cy}))".format(z=z0,cx=cx,cy=cy)
+        crop = "crop=iw/{z}:ih/{z}:(iw-iw/{z})*{cx}:(ih-ih/{z})*{cy}".format(z=z0,cx=cx,cy=cy)
         return crop + ",scale={}:{}:flags=lanczos,fps={},setsar=1".format(width,height,fps)
     inc = (z1-z0) / max(frames,1)
     z = "min(max({:.6f}+on*{:.10f},1),1.8)".format(z0,inc)
