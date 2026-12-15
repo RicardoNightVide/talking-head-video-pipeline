@@ -37,10 +37,16 @@ jobs:
           set -e
           echo "installer_exit_code=$install_rc"
           test "$install_rc" -eq 0
-          test -f /tmp/v5-install/backups/talking-head-video-pipeline-*/obsolete-v4-file.txt
-          test ! -f /tmp/v5-install/skills/talking-head-video-pipeline/obsolete-v4-file.txt
-          test ! -d /tmp/v5-install/skills/talking-head-video-pipeline/.git
-          python /tmp/v5-install/skills/talking-head-video-pipeline/scripts/v5_selftest.py
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess, sys
+          root = Path("/tmp/v5-install/skills/talking-head-video-pipeline")
+          backups = list(Path("/tmp/v5-install/backups").glob("talking-head-video-pipeline-*"))
+          assert any((p / "obsolete-v4-file.txt").is_file() for p in backups), "old install was not backed up"
+          assert not (root / "obsolete-v4-file.txt").exists(), "stale V4 file was not removed"
+          assert not (root / ".git").exists(), "Git metadata leaked into installed Skill"
+          subprocess.run([sys.executable, str(root / "scripts/v5_selftest.py")], check=True)
+          PY
       - name: Validate example shot plan
         run: python scripts/v5_plan.py --plan examples/shot-plan.example.json --out /tmp/v5-timeline.json
 
