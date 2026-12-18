@@ -69,6 +69,7 @@ REQUIRED_FILES = [
     "scripts/visual_director/render_visual_timeline.py",
     "scripts/visual_director/smoke_test_render.py",
     "scripts/visual_director/apply_subject_analysis.py",
+    "scripts/visual_director/render_knowledge_scene.py",
     "v6/references/subject-detection-runtime.md",
     "scripts/visual_director/validate_shot_plan.py",
     "scripts/visual_director/validate_knowledge_scene.py",
@@ -278,6 +279,17 @@ def main():
     checks.append(_result("v6_renderer_cli", renderer_help.returncode == 0, "V6 六态合成器 CLI / imports 可启动" if renderer_help.returncode == 0 else "V6 六态合成器无法启动", None if renderer_help.returncode == 0 else (renderer_help.stdout + renderer_help.stderr)[-1000:]))
     subject_help = subprocess.run([sys.executable, os.path.join(SCRIPTS, "visual_director", "apply_subject_analysis.py"), "--help"], capture_output=True, text=True)
     checks.append(_result("v6_subject_handoff_cli", subject_help.returncode == 0, "人物检测结果交接 CLI 可启动" if subject_help.returncode == 0 else "人物检测结果交接 CLI 无法启动", None if subject_help.returncode == 0 else (subject_help.stdout + subject_help.stderr)[-1000:]))
+    knowledge_renderer = os.path.join(SCRIPTS, "visual_director", "render_knowledge_scene.py")
+    knowledge_help = subprocess.run([sys.executable, knowledge_renderer, "--help"], capture_output=True, text=True)
+    checks.append(_result("v6_knowledge_renderer_cli", knowledge_help.returncode == 0, "知识场景渲染 CLI 可启动" if knowledge_help.returncode == 0 else "知识场景渲染 CLI 无法启动", None if knowledge_help.returncode == 0 else (knowledge_help.stdout + knowledge_help.stderr)[-1000:]))
+    with tempfile.TemporaryDirectory(prefix="v6-knowledge-html-") as td:
+        html_out = os.path.join(td, "knowledge-scene.html")
+        html_run = subprocess.run([sys.executable, knowledge_renderer, "--scene", os.path.join(SKILL_DIR, "v6", "examples", "knowledge-scene.example.json"), "--duration", "8", "--out", html_out, "--html-only"], capture_output=True, text=True)
+        html_ok = html_run.returncode == 0 and os.path.isfile(html_out)
+        if html_ok:
+            generated = open(html_out, encoding="utf-8").read()
+            html_ok = 'data-composition-id=' in generated and 'gsap.timeline' in generated and 'window.__timelines' in generated
+        checks.append(_result("v6_knowledge_html", html_ok, "V6 知识场景 JSON 可生成 GSAP composition HTML" if html_ok else "V6 知识场景 HTML 生成失败", None if html_ok else (html_run.stdout + html_run.stderr)[-1200:]))
     env_report = {}
     if not args.skip_env:
         env_check, env_report = check_env(args.require_ready)
