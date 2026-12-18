@@ -68,7 +68,7 @@ def main():
         samples = {}
         for key, t in (("push_a", "0.05"), ("push_b", "1.95"), ("pan_a", "2.05"), ("pan_b", "3.95")):
             frame = d/f"{key}.ppm"
-            run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", t, "-i", str(output), "-frames:v", "1", "-f", "image2", "-vcodec", "ppm", "-y", str(frame)])
+            run([ffmpeg, "-hide_banner", "-loglevel", "error", "-ss", t, "-i", str(output), "-frames:v", "1", "-f", "image2", "-vcodec", "ppm", "-y", str(frame)])
             samples[key] = read_ppm(frame)
         push_delta = mean_diff(samples["push_a"][2], samples["push_b"][2])
         pan_delta = mean_diff(samples["pan_a"][2], samples["pan_b"][2])
