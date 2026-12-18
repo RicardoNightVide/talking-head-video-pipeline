@@ -87,7 +87,7 @@ def main() -> int:
                 shot("s7-cutaway",12,"cutaway","举出一个具体场景","看到口播描述的真实情境","口播正在描述孩子面对作业时停顿的具体场景，因此使用全屏情境素材帮助观众理解",False,camera(),cutaway_visual,[],True),
                 shot("s8-close",14,"speaker","主持人给出结论","形成清晰收束","回到主持人完成结论",True,camera("pull_out",1.05,1.0),none),
             ]
-            plan={"version":"6.0.0","project":{"source_file":str(source),"duration_sec":16,
+            plan={"version":"6.0.0","project":{"source_file":"source.mp4","duration_sec":16,
                   "canvas":[270,480],"caption_safe_zone":{"x":0.04,"y":0.80,"w":0.92,"h":0.17},
                   "subject_regions":subject,"speaker_visibility_target":0.70,"max_zoom":1.15},
                   "shots":shots}
