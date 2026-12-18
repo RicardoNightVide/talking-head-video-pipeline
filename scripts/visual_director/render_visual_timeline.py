@@ -208,7 +208,7 @@ def main() -> int:
             report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
             print(json.dumps(report,ensure_ascii=False,indent=2)); return 1
     report["subtitles"]=str(args.srt.resolve()) if args.srt else None
-    report["notes"]=["Audio mapped once from clean A-roll after visual assembly.","HTML/JSON scene assets must be rendered to MP4/PNG by the installed creative engine first.","QC is a separate mandatory gate."]
+    report["notes"]=["Visual segments use lossless FFV1 10-bit intermediates; final H.264 output is encoded once after bottom-band/subtitle filters.","Audio mapped once from clean A-roll after visual assembly.","HTML/JSON scene assets must be rendered to MP4/PNG by the installed creative engine first.","QC is a separate mandatory gate."]
     report_path=args.report.resolve() if args.report else out.with_suffix(".render-report.json")
     report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False,indent=2))
