@@ -1,0 +1,26 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Knowledge Cover Scene",
+  "type":"object",
+  "required":["version","id","concept","diagram_type","spoken_anchor","learner_takeaway","factual_status","canvas","background","components","events","caption_safe_zone"],
+  "properties":{
+    "version":{"const":"1.0"},
+    "id":{"type":"string","minLength":1},
+    "concept":{"type":"string","minLength":3},
+    "diagram_type":{"enum":["process","cycle","cause_effect","timeline","comparison","curve","hierarchy","anatomy","spatial_map","paper_cut"]},
+    "spoken_anchor":{"type":"string","minLength":2},
+    "learner_takeaway":{"type":"string","minLength":5},
+    "factual_status":{"enum":["from_speech","verified_source","illustrative"]},
+    "canvas":{"type":"array","prefixItems":[{"const":540},{"const":960}],"minItems":2,"maxItems":2},
+    "background":{"type":"object","required":["color","opacity"],"properties":{"color":{"type":"string"},"opacity":{"type":"number","minimum":0.98,"maximum":1}}},
+    "caption_safe_zone":{"$ref":"#/$defs/box"},
+    "components":{"type":"array","minItems":3,"items":{"$ref":"#/$defs/component"}},
+    "events":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/event"}},
+    "sources":{"type":"array","items":{"type":"string"}}
+  },
+  "$defs":{
+    "box":{"type":"object","required":["x","y","w","h"],"properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1},"w":{"type":"number","exclusiveMinimum":0,"maximum":1},"h":{"type":"number","exclusiveMinimum":0,"maximum":1}}},
+    "component":{"type":"object","required":["id","role","text","box","layer","motion_capable"],"properties":{"id":{"type":"string"},"role":{"enum":["title","object","step","arrow","label","data","background","illustration"]},"text":{"type":"string"},"box":{"$ref":"#/$defs/box"},"layer":{"type":"integer","minimum":0},"motion_capable":{"type":"boolean"},"fact_ref":{"type":["string","null"]}}},
+    "event":{"type":"object","required":["at","action","targets","spoken_anchor"],"properties":{"at":{"type":"number","minimum":0},"action":{"enum":["enter","split","connect","highlight","rearrange","trace","rotate","reveal","exit"]},"targets":{"type":"array","minItems":1,"items":{"type":"string"}},"spoken_anchor":{"type":"string","minLength":1}}}
+  }
+}
