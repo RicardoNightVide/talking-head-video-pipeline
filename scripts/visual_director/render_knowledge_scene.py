@@ -213,7 +213,7 @@ def render(scene:dict,duration:float,out:Path,fps:int,crf:int)->dict:
         shutil.copy2(gsap,assets/"gsap.min.js")
         (project/"index.html").write_text(build_html(scene,duration,fps),encoding="utf-8")
         preflight=run([sys.executable,str(SKILL_ROOT/"scripts"/"preflight_composition.py"),
-                       "--dir",str(project),"--mode","final","--expected-duration",str(duration),
+                       "--dir",str(project),"--mode","preview","--expected-duration",str(duration),
                        "--check-continuity","--json"],cwd=project,env=env)
         preflight_data=json.loads(preflight.stdout)
         if preflight_data.get("status")!="pass":
