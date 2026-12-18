@@ -1,3 +1,10 @@
+## 6.0.0-dev.2 — 2026-12-18
+
+- 新增六态确定性主时间轴合成器：speaker / overlay / split / pip / cover / cutaway。
+- 统一从 clean A-roll 回贴一次原声，支持最终 SRT 叠加、固定底部字幕安全带与自动 qc_gate。
+- 新增合成器 CLI 启动自检，并将 V6 开发分支纳入 GitHub Actions 包自检。
+- 六态合成器目前支持图片与视频资产；HTML/JSON 知识场景仍须由当前宿主的真实创作渲染引擎先输出媒体文件，完整豆包端到端验收未完成。
+
 ## 6.0.0-dev.1 — 2026-12-18
 
 - 以 archive/pre-rebuild-main-20261217（v4.2.0）为完整生产基线，保留阶段 A / B、Whisper、EDL、SRT、B-roll 路由、音频、HyperFrames 降级渲染与 QC。
