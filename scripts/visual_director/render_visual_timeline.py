@@ -83,23 +83,32 @@ def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
     elif treatment == "cover" or treatment == "cutaway":
         filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps},format=yuv420p[vout]")
     elif treatment == "split":
-        if not has_asset:
-            filters.append("[host]null[vout]")
+        if not has_asset or not speaker_visible:
+            if has_asset:
+                filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p[vout]")
+            else:
+                filters.append("[host]null[vout]")
         else:
-            box=resolve_box(shot,0); left_w=max(2,int(W*0.5)//2*2); right_w=W-left_w
+            left_w=max(2,int(W*0.5)//2*2); right_w=W-left_w
             filters.append(f"[host]scale={left_w}:{H}:force_original_aspect_ratio=increase,crop={left_w}:{H}[left]")
             filters.append(f"[1:v]scale={right_w}:{H}:force_original_aspect_ratio=increase,crop={right_w}:{H},fps={fps}[right]")
             filters.append("[left][right]hstack=inputs=2,setsar=1,format=yuv420p[vout]")
     elif treatment == "pip":
-        if not has_asset:
-            filters.append("[host]null[vout]")
+        if not has_asset or not speaker_visible:
+            if has_asset:
+                filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p[vout]")
+            else:
+                filters.append("[host]null[vout]")
         else:
             b=resolve_box(shot,0); x=int(W*float(b["x"])); y=int(H*float(b["y"])); w=max(2,int(W*float(b["w"]))//2*2); h=max(2,int(H*float(b["h"]))//2*2)
-            filters.append(f"[1:v]scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black@0.0[asset]")
-            filters.append(f"[host][asset]overlay={x}:{y}:eof_action=pass,format=yuv420p[vout]")
+            filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps}[background]")
+            filters.append(f"[host]scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2[host_pip]")
+            filters.append(f"[background][host_pip]overlay={x}:{y}:eof_action=pass,format=yuv420p[vout]")
     elif treatment == "overlay":
         if not has_asset:
             filters.append("[host]null[vout]")
+        elif not speaker_visible:
+            filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p[vout]")
         else:
             b=resolve_box(shot,0); x=int(W*float(b["x"])); y=int(H*float(b["y"])); w=max(2,int(W*float(b["w"]))//2*2); h=max(2,int(H*float(b["h"]))//2*2)
             filters.append(f"[1:v]scale={w}:{h}:force_original_aspect_ratio=decrease[asset]")
