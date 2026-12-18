@@ -67,6 +67,7 @@ REQUIRED_FILES = [
     "scripts/visual_director/analyze_subject.py",
     "scripts/visual_director/setup_vision_env.py",
     "scripts/visual_director/render_visual_timeline.py",
+    "scripts/visual_director/smoke_test_render.py",
     "v6/references/subject-detection-runtime.md",
     "scripts/visual_director/validate_shot_plan.py",
     "scripts/visual_director/validate_knowledge_scene.py",
