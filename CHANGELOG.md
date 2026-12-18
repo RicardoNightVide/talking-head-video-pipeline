@@ -1,3 +1,9 @@
+## 6.0.0-dev.10 — 2026-12-18
+
+- 最终生产渲染现在强制要求 Stage A 最终 SRT；缺少字幕参数、字幕文件不存在或字幕没有有效 cue 时，在渲染任何镜头前立即停止。
+- 将 SRT→ASS 转换与 cue 校验前移到渲染前置阶段，避免整片渲染后才因字幕问题失败，也避免意外交付无字幕成片。
+- 六态端到端 smoke test 新增“缺少 SRT 必须 fail-closed”的负向用例。
+
 ## 6.0.0-dev.9 — 2026-12-18
 
 - 加固 erduo 证据门禁：Director、fresh Creator、Parent render、independent Reviewer、targeted revision 五阶段必须分别提交不同的真实证据/产物文件，禁止重复使用同一 plan 或日志凑齐五阶段。

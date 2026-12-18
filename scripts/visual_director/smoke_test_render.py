@@ -115,6 +115,13 @@ Synthetic subtitle test
             merged_report=json.loads(merged_plan.with_suffix(".subject-merge-report.json").read_text(encoding="utf-8"))
             if merged_report.get("status")!="pass" or merged_report.get("regions_applied")!=1:
                 raise RuntimeError("Successful subject-analysis handoff did not apply the measured region")
+            # Production rendering must fail before work starts when final SRT is omitted.
+            missing_srt_output=work/"must-not-render-without-srt.mp4"
+            missing_srt=subprocess.run([sys.executable,str(RENDERER),"--video",str(source),
+                "--plan",str(plan_path),"--out",str(missing_srt_output)],
+                capture_output=True,text=True)
+            if missing_srt.returncode == 0 or missing_srt_output.exists():
+                raise RuntimeError("Renderer accepted a production render without the required final SRT")
             cmd=[sys.executable,str(RENDERER),"--video",str(source),"--plan",str(plan_path),
                  "--out",str(output),"--srt",str(srt),"--fps","30","--crf","30","--preset","ultrafast"]
             result=run(cmd)

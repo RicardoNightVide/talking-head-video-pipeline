@@ -166,7 +166,7 @@ def main() -> int:
     ap.add_argument("--video",required=True,type=Path,help="Stage A clean A-roll MP4; its audio is the single final audio source")
     ap.add_argument("--plan",required=True,type=Path)
     ap.add_argument("--out",required=True,type=Path)
-    ap.add_argument("--srt",type=Path)
+    ap.add_argument("--srt",type=Path,required=True,help="Final Stage A SRT; required for production output")
     ap.add_argument("--report",type=Path)
     ap.add_argument("--fps",type=int,default=30)
     ap.add_argument("--crf",type=int,default=17)
@@ -176,8 +176,10 @@ def main() -> int:
     ap.add_argument("--skip-qc",action="store_true",help="development only; final delivery must run qc_gate")
     args=ap.parse_args()
     ffmpeg=resolve_tool("ffmpeg",args.ffmpeg); ffprobe=resolve_tool("ffprobe",args.ffprobe)
-    if args.srt:
-        ensure_ass_filter(ffmpeg)
+    srt_path=args.srt.resolve()
+    if not srt_path.is_file():
+        raise SystemExit(f"SRT not found: {srt_path}")
+    ensure_ass_filter(ffmpeg)
     source=args.video.resolve(); plan_path=args.plan.resolve(); out=args.out.resolve()
     plan=json.loads(plan_path.read_text(encoding="utf-8"))
     source_ref=str(plan.get("project",{}).get("source_file","")).strip()
@@ -203,6 +205,12 @@ def main() -> int:
     if abs(expected-float(plan["project"]["duration_sec"]))>0.12: raise SystemExit("Shot plan duration mismatch")
     W,H=map(int,plan["project"]["canvas"])
     if (W,H)!=(meta["width"],meta["height"]): raise SystemExit(f"Canvas {W}x{H} must match source {meta['width']}x{meta['height']} for this renderer")
+    # Validate and convert subtitles before rendering any shot, so a missing or
+    # malformed SRT cannot waste a full render or produce a subtitle-free final.
+    ass_content=srt_to_ass(srt_path.read_text(encoding="utf-8-sig"),W,H,90)
+    cue_count=ass_content.count("Dialogue: ")
+    if cue_count == 0 or "[Events]" not in ass_content:
+        raise SystemExit("SRT contains no valid subtitle cues")
     out.parent.mkdir(parents=True,exist_ok=True)
     report={"status":"running","source":str(source),"plan":str(plan_path),"output":str(out),"shots":[],"audio_source":str(source),"audio_mapped_once":False,"subtitles":None,"subtitle_render":None,"plan_warnings":validation_warnings}
     with tempfile.TemporaryDirectory(prefix="v6-visual-") as td:
@@ -217,22 +225,15 @@ def main() -> int:
         run([ffmpeg,"-y","-f","concat","-safe","0","-i",str(concat_list),"-c","copy","-movflags","+faststart",str(visual)])
         # Constant bottom caption-safe brand band prevents frame-to-frame black-strip variation.
         vf=brand_band_filter()
-        if args.srt:
-            srt=args.srt.resolve()
-            if not srt.is_file(): raise SystemExit(f"SRT not found: {srt}")
-            # Preserve the legacy brand treatment: white bold Chinese text on a
-            # semi-transparent company-blue backing, with a subtle cue fade.
-            ass_path=td/"final-subtitles.ass"
-            ass_content=srt_to_ass(srt.read_text(encoding="utf-8-sig"),W,H,90)
-            ass_path.write_text(ass_content,encoding="utf-8")
-            cue_count=ass_content.count("Dialogue: ")
-            if cue_count == 0 or "[Events]" not in ass_content:
-                raise SystemExit("SRT contains no valid subtitle cues")
-            report["subtitle_render"]={"format":"ASS","cue_count":cue_count,
-                "font":"Noto Sans CJK SC","text_color":"#FFFFFF",
-                "backing_color":"#004DA2","backing_opacity":0.53,
-                "cue_fade_ms":90,"bottom_margin_percent":11}
-            vf += f",ass=filename='{esc_filter_path(ass_path)}'"
+        # Preserve the legacy brand treatment: white bold Chinese text on a
+        # semi-transparent company-blue backing, with a subtle cue fade.
+        ass_path=td/"final-subtitles.ass"
+        ass_path.write_text(ass_content,encoding="utf-8")
+        report["subtitle_render"]={"format":"ASS","cue_count":cue_count,
+            "font":"Noto Sans CJK SC","text_color":"#FFFFFF",
+            "backing_color":"#004DA2","backing_opacity":0.53,
+            "cue_fade_ms":90,"bottom_margin_percent":11}
+        vf += f",ass=filename='{esc_filter_path(ass_path)}'"
         mux_cmd=[ffmpeg,"-y","-i",str(visual),"-i",str(source),"-map","0:v:0","-map","1:a:0?","-vf",vf,"-c:v","libx264","-preset",args.preset,"-crf",str(args.crf),"-pix_fmt","yuv420p","-r",str(args.fps),"-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t",f"{expected:.6f}","-shortest","-movflags","+faststart",str(out)]
         run(mux_cmd)
         report["audio_mapped_once"]=True
@@ -252,7 +253,7 @@ def main() -> int:
             report_path=args.report.resolve() if args.report else out.with_suffix(".render-report.json")
             report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
             print(json.dumps(report,ensure_ascii=False,indent=2)); return 1
-    report["subtitles"]=str(args.srt.resolve()) if args.srt else None
+    report["subtitles"]=str(srt_path)
     report["notes"]=["Visual segments use lossless FFV1 10-bit intermediates; final H.264 output is encoded once after bottom-band/subtitle filters.","Audio mapped once from clean A-roll after visual assembly.","HTML/JSON scene assets must be rendered to MP4/PNG by the installed creative engine first.","QC is a separate mandatory gate."]
     report_path=args.report.resolve() if args.report else out.with_suffix(".render-report.json")
     report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
