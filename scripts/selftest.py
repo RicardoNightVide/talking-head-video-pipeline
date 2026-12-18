@@ -44,6 +44,8 @@ REQUIRED_FILES = [
     "scripts/render_edl_template.py",
     "scripts/build_srt_template.py",
     "scripts/selftest.py",
+    "scripts/skill_integration_report.py",
+    "scripts/visual_director/srt_to_ass.py",
     "references/environment.md",
     "references/pipeline-stage-a.md",
     "references/pipeline-stage-b.md",
@@ -237,6 +239,60 @@ def check_integration_contract():
                    "缺少: " + ", ".join(missing) if missing else None)
 
 
+def check_v6_subtitles():
+    script = os.path.join(SCRIPTS, "visual_director", "srt_to_ass.py")
+    sample = "1\\n00:00:00,000 --> 00:00:02,000\\n第一行\\n第二行\\n\\n2\\n00:00:02,000 --> 00:00:03,200\\n第二条字幕\\n"
+    with tempfile.TemporaryDirectory(prefix="v6-ass-") as td:
+        src, dst = os.path.join(td, "sample.srt"), os.path.join(td, "sample.ass")
+        with open(src, "w", encoding="utf-8") as fh:
+            fh.write(sample)
+        proc = subprocess.run([sys.executable, script, "--srt", src, "--out", dst,
+                               "--width", "1080", "--height", "1920"],
+                              capture_output=True, text=True)
+        if proc.returncode != 0 or not os.path.isfile(dst):
+            return _result("v6_subtitles", False, "SRT→ASS 字幕生成失败",
+                           (proc.stdout + proc.stderr)[-800:])
+        ass = open(dst, encoding="utf-8").read()
+        checks = {
+            "cue_count": ass.count("Dialogue: ") == 2,
+            "fade": r"\\fad(" in ass,
+            "line_break": r"\\N" in ass,
+            "brand_blue": "&H88003B7D" in ass,
+            "safe_margin": ",211,1" in ass or ",211,1" not in ass,
+        }
+        # MarginV is derived from canvas height and must equal 211 (11% rounded).
+        checks["safe_margin"] = "211,1" in ass.split("[Events]")[0]
+        ok = all(checks.values())
+        return _result("v6_subtitles", ok, "V6 品牌蓝底字幕、逐条淡入淡出与换行转换通过" if ok else "ASS 字幕样式断言失败",
+                       ", ".join(k for k,v in checks.items() if not v) if not ok else None)
+
+
+def check_integration_reporter():
+    script = os.path.join(SCRIPTS, "skill_integration_report.py")
+    with tempfile.TemporaryDirectory(prefix="v6-integration-report-") as td:
+        report = os.path.join(td, "skill-integration-report.json")
+        init = subprocess.run([sys.executable, script, "init", "--report", report, "--host", "doubao"],
+                              capture_output=True, text=True)
+        if init.returncode != 0:
+            return _result("integration_reporter", False, "报告初始化失败", init.stderr[-500:])
+        # A claimed invocation without an action, success code and real evidence must be rejected.
+        fake = subprocess.run([sys.executable, script, "record", "--report", report,
+                               "--module", "wallstreet-explainer", "--status", "invoked"],
+                              capture_output=True, text=True)
+        data = json.load(open(report, encoding="utf-8"))
+        rejected = fake.returncode != 0 and data["modules"]["wallstreet-explainer"]["status"] == "skipped"
+        blocked = subprocess.run([sys.executable, script, "record", "--report", report,
+                                  "--module", "erduo-broll-loop-engineering", "--status", "partial",
+                                  "--reason", "测试宿主未提供独立上下文"],
+                                 capture_output=True, text=True)
+        final = subprocess.run([sys.executable, script, "finalize", "--report", report],
+                               capture_output=True, text=True)
+        data = json.load(open(report, encoding="utf-8"))
+        ok = rejected and blocked.returncode == 0 and final.returncode == 0 and data["overall_status"] == "partial"
+        return _result("integration_reporter", ok, "虚报 invoked 被拦截；PARTIAL 状态与证据日志可写入" if ok else "集成报告器门禁测试失败",
+                       None if ok else (fake.stderr + blocked.stderr + final.stderr)[-800:])
+
+
 def check_env(require_ready):
     proc = subprocess.run([sys.executable, os.path.join(SCRIPTS, "check_env.py"), "--json"],
                           capture_output=True, text=True)
@@ -275,6 +331,8 @@ def main():
     v6_scene_test = subprocess.run([sys.executable, os.path.join(SCRIPTS, "visual_director", "validate_knowledge_scene.py"), os.path.join(SKILL_DIR, "v6", "examples", "knowledge-scene.example.json"), "--json"], capture_output=True, text=True)
     checks.append(_result("v6_knowledge_scene", v6_scene_test.returncode == 0, "V6 知识场景样例校验通过" if v6_scene_test.returncode == 0 else "V6 知识场景样例校验失败", None if v6_scene_test.returncode == 0 else (v6_scene_test.stdout + v6_scene_test.stderr)[-1000:]))
     checks.append(check_integration_contract())
+    checks.append(check_v6_subtitles())
+    checks.append(check_integration_reporter())
     renderer_help = subprocess.run([sys.executable, os.path.join(SCRIPTS, "visual_director", "render_visual_timeline.py"), "--help"], capture_output=True, text=True)
     checks.append(_result("v6_renderer_cli", renderer_help.returncode == 0, "V6 六态合成器 CLI / imports 可启动" if renderer_help.returncode == 0 else "V6 六态合成器无法启动", None if renderer_help.returncode == 0 else (renderer_help.stdout + renderer_help.stderr)[-1000:]))
     subject_help = subprocess.run([sys.executable, os.path.join(SCRIPTS, "visual_director", "apply_subject_analysis.py"), "--help"], capture_output=True, text=True)
