@@ -136,4 +136,4 @@ python3 scripts/visual_director/render_knowledge_scene.py \
   --html-only
 ```
 
-HTML 与同目录 assets 文件夹交给当前 erduo / Vibe 创作链生成实际 MP4。HyperFrames 只作为用户明确批准后的降级选项，命令需追加 --allow-hyperframes-fallback；不会默认绕过 erduo。
+HTML 与同目录 assets 文件夹交给 erduo 主引擎完成镜头落位和最终渲染；Vibe-Knowledge 仅按需提供图片/分层视觉资产。HyperFrames 只作为用户明确批准后的降级选项，命令需追加 --allow-hyperframes-fallback；不会默认绕过 erduo。
