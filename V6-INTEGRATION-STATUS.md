@@ -1,7 +1,7 @@
 # V6.0 集成状态与验收边界
 
 更新时间：2026-12-18  
-当前开发版本：6.0.0-dev.5  
+当前开发版本：6.0.0-dev.6  
 开发分支：v6.0.0-full-production  
 生产基线：archive/pre-rebuild-main-20261217（v4.2.0）
 
@@ -47,7 +47,7 @@
 - **知识场景动态生成**：新增 render_knowledge_scene.py，可按 knowledge-scene Schema 将 JSON 转成 GSAP composition HTML，并在本机发现到 GSAP 时把本地脚本一起打包；该生成器已纳入包自检。
 - **知识动画真实渲染**：默认将生成的 HTML + assets 交给 erduo 主引擎按其当前支持流程处理，并核验真实 MP4/PNG 产物；若不支持该 HTML，必须停止并请求用户明确批准 HyperFrames 降级。Vibe-Knowledge 仅提供按需视觉资产。两条真实宿主渲染路径仍未在用户 Intel Mac / 豆包端验收。
 - **外部 Skill 宿主闭环**：报告器与调用记录规则已实现；erduo 独立 Director / Creator / Reviewer、Wallstreet 逐镜调度、Vibe-Knowledge 真实资产生成、video-use helper 在豆包桌面端的实际调用仍需核验；不得伪称已调用。
-- **字幕动效实机验收**：代码已迁入并通过 Ubuntu + FFmpeg/libass 的合成回归；仍需在用户 Intel Mac 的 FFmpeg/libass 环境确认字体回退、中文字形和最终视觉效果。
+- **字幕动效实机验收**：代码已迁入并通过 Ubuntu + FFmpeg/libass 的六态合成回归，render-report 会记录样式与 cue 数；仍需在用户 Intel Mac 的 FFmpeg/libass 环境确认字体回退、中文字形和最终视觉效果。
 - **真实端到端回归**：尚未用用户提供的 Intel Mac / 豆包环境，对 40–50 秒真实素材完成 Stage A → Stage B → 六态合成 → 原声/字幕 → 最终 QC。
 - 尚未发布 release、生成最终安装 ZIP、合并 main。
 
@@ -62,4 +62,4 @@
 5. 最终视频只回贴一次原声，字幕与画面时间轴一致。
 6. qc_gate 通过，关键帧联系表经视觉复核，交付 MP4、SRT、EDL、镜头计划、资产来源、集成报告和 QC JSON。
 
-在上述验收完成前，6.0.0-dev.5 只作为独立开发分支，不替换原生产版本。
+在上述验收完成前，6.0.0-dev.6 只作为独立开发分支，不替换原生产版本。
