@@ -62,6 +62,7 @@ def build_html(scene:dict,duration:float,fps:int=30)->str:
         ".fact-label{position:absolute;right:30px;top:28px;padding:7px 14px;border-radius:18px;background:#003b7d;color:#fff;font-size:14px;letter-spacing:1px}"
     ]
     body=[]
+    id_map={c["id"]:slug(c["id"]) for c in comps}
     body.append(f'<div class="scene-bg clip" id="scene-background" data-start="0" data-duration="{duration:.3f}" data-track-index="0"></div>')
     for i,c in enumerate(comps,1):
         b=c["box"]
@@ -71,7 +72,7 @@ def build_html(scene:dict,duration:float,fps:int=30)->str:
         motion=bool(c.get("motion_capable",True))
         style=f"left:{x*540:.2f}px;top:{y*960:.2f}px;width:{w*540:.2f}px;height:{h*960:.2f}px;"
         initial="opacity:0" if motion else "opacity:1"
-        body.append(f'<div id="{html.escape(c["id"],quote=True)}" class="component role-{role} layer-{min(7,int(c.get("layer",1)))} clip" style="{style}{initial}" data-start="0" data-duration="{duration:.3f}" data-track-index="{i}">{text}</div>')
+        body.append(f'<div id="{html.escape(id_map[c["id"]],quote=True)}" class="component role-{role} layer-{min(7,int(c.get("layer",1)))} clip" style="{style}{initial}" data-start="0" data-duration="{duration:.3f}" data-track-index="{i}">{text}</div>')
     if scene.get("factual_status")=="illustrative":
         body.append('<div class="fact-label">示意动画</div>')
     events=[]
@@ -82,7 +83,7 @@ def build_html(scene:dict,duration:float,fps:int=30)->str:
         for idx,target in enumerate(event["targets"]):
             if target not in {c["id"] for c in comps}:
                 raise ValueError(f"event target does not exist: {target}")
-            selector="#"+target
+            selector="#"+id_map[target]
             if action in {"enter","reveal"}:
                 events.append(f'tl.fromTo("{selector}",{{y:24,opacity:0}},{{y:0,opacity:1,duration:.48,ease:"power3.out"}},{at:.3f});')
                 seen.add(target)
@@ -167,7 +168,10 @@ def render(scene:dict,duration:float,out:Path,fps:int,crf:int)->dict:
         env["HYPERFRAMES_BROWSER_PATH"]=str(browser)
         env["HYPERFRAMES_NO_TELEMETRY"]="1"
         env["HYPERFRAMES_SKIP_SKILLS"]="1"
-        env["PATH"]=str(node.parent)+os.pathsep+env.get("PATH","")
+        path_items=[str(node.parent)]
+        for key in ("ffmpeg","ffprobe"):
+            if commands.get(key): path_items.append(str(Path(commands[key]).parent))
+        env["PATH"]=os.pathsep.join(path_items)+os.pathsep+env.get("PATH","")
         run([str(node),str(hf),"init",str(init_dir),"--example=blank","--non-interactive","--resolution=portrait"],cwd=temp,env=env)
         project.mkdir(parents=True,exist_ok=True)
         for name in ("hyperframes.json","package.json"):
