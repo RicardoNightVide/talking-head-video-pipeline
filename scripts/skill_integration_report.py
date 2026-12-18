@@ -58,6 +58,14 @@ def record(args):
         raise SystemExit("Unknown module: " + args.module)
     if args.status not in STATUSES:
         raise SystemExit("Invalid status: " + args.status)
+    if args.status in ("skipped", "blocked", "partial") and not args.reason:
+        raise SystemExit("skipped / blocked / partial 必须填写 --reason")
+    if args.phase and args.module != "erduo-broll-loop-engineering":
+        raise SystemExit("--phase 只适用于 erduo-broll-loop-engineering")
+    if (args.shot_count is not None or args.camera_fields_complete) and args.module != "wallstreet-explainer":
+        raise SystemExit("--shot-count / --camera-fields-complete 只适用于 Wallstreet")
+    if args.generated_count is not None and args.module != "vibe-knowledge":
+        raise SystemExit("--generated-count 只适用于 Vibe-Knowledge")
     evidence = [Path(x).expanduser() for x in (args.evidence or [])]
     outputs = [Path(x).expanduser() for x in (args.output or [])]
     missing = [str(p) for p in evidence + outputs if not p.exists()]
