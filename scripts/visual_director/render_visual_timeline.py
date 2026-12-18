@@ -80,36 +80,37 @@ def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
     movement=cam.get("movement","locked")
     movement_map={"push_in":"push_in","pull_out":"pull_out","pan_x":"pan_x","pan_y":"pan_y","reframe_cut":"reframe_cut","locked":"locked"}
     cam_for_filter={"movement":movement_map.get(movement,"locked"),"from":cam.get("from",{"scale":1,"cx":.5,"cy":.5}),"to":cam.get("to",{"scale":1,"cx":.5,"cy":.5}),"easing":cam.get("easing","smoothstep")}
-    filters.append(f"[0:v]{crop_filter(cam_for_filter,dur,W,H,fps)},setsar=1[host]")
+    host_filter=crop_filter(cam_for_filter,dur,W,H,fps).replace("format=yuv420p","format=yuv420p10le")
+    filters.append(f"[0:v]{host_filter},setsar=1[host]")
     if treatment == "speaker" or (treatment == "overlay" and not has_asset):
         filters.append("[host]null[vout]")
     elif treatment == "cover" or treatment == "cutaway":
         filters.append("[host]nullsink")
-        filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps},format=yuv420p[vout]")
+        filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps},format=yuv420p10le[vout]")
     elif treatment == "split":
         if not has_asset or not speaker_visible:
             if has_asset:
                 filters.append("[host]nullsink")
-                filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p[vout]")
+                filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p10le[vout]")
             else:
                 filters.append("[host]null[vout]")
         else:
             left_w=max(2,int(W*0.5)//2*2); right_w=W-left_w
             filters.append(f"[host]scale={left_w}:{H}:force_original_aspect_ratio=increase,crop={left_w}:{H}[left]")
             filters.append(f"[1:v]scale={right_w}:{H}:force_original_aspect_ratio=increase,crop={right_w}:{H},fps={fps}[right]")
-            filters.append("[left][right]hstack=inputs=2,setsar=1,format=yuv420p[vout]")
+            filters.append("[left][right]hstack=inputs=2,setsar=1,format=yuv420p10le[vout]")
     elif treatment == "pip":
         if not has_asset or not speaker_visible:
             if has_asset:
                 filters.append("[host]nullsink")
-                filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p[vout]")
+                filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p10le[vout]")
             else:
                 filters.append("[host]null[vout]")
         else:
             b=resolve_box(shot,0); x=int(W*float(b["x"])); y=int(H*float(b["y"])); w=max(2,int(W*float(b["w"]))//2*2); h=max(2,int(H*float(b["h"]))//2*2)
             filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps}[background]")
             filters.append(f"[host]scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2[host_pip]")
-            filters.append(f"[background][host_pip]overlay={x}:{y}:eof_action=pass,format=yuv420p[vout]")
+            filters.append(f"[background][host_pip]overlay={x}:{y}:eof_action=pass,format=yuv420p10le[vout]")
     elif treatment == "overlay":
         if not has_asset:
             filters.append("[host]null[vout]")
@@ -123,7 +124,7 @@ def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
     else:
         filters.append("[host]null[vout]")
 
-    cmd=inputs+["-filter_complex",";".join(filters),"-map","[vout]","-an","-r",str(fps),"-c:v","libx264","-preset",preset,"-crf",str(crf),"-pix_fmt","yuv420p","-movflags","+faststart",str(out)]
+    cmd=inputs+["-filter_complex",";".join(filters),"-map","[vout]","-an","-r",str(fps),"-c:v","ffv1","-level","3","-coder","1","-context","1","-g","1","-pix_fmt","yuv420p10le","-f","matroska",str(out)]
     run(cmd)
     return {"shot_id":shot["id"],"treatment":treatment,"start_sec":start,"end_sec":end,
             "asset":str(asset) if asset else None,"asset_requested":asset_requested,"asset_used":bool(has_asset),
@@ -174,12 +175,12 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="v6-visual-") as td:
         td=Path(td); segs=[]
         for i,shot in enumerate(shots):
-            seg=td/f"shot-{i:03d}.mp4"
+            seg=td/f"shot-{i:03d}.mkv"
             report["shots"].append(render_shot(ffmpeg,source,plan,plan_path,shot,seg,args.fps,args.crf,args.preset))
             segs.append(seg)
         concat_list=td/"concat.txt"
         concat_list.write_text("".join(f"file '{p.as_posix()}'\n" for p in segs),encoding="utf-8")
-        visual=td/"visual-only.mp4"
+        visual=td/"visual-only.mkv"
         run([ffmpeg,"-y","-f","concat","-safe","0","-i",str(concat_list),"-c","copy","-movflags","+faststart",str(visual)])
         # Constant bottom caption-safe brand band prevents frame-to-frame black-strip variation.
         vf="drawbox=x=0:y=ih*0.89:w=iw:h=ih*0.11:color=0x003b7d:t=fill,drawbox=x=0:y=ih*0.89:w=iw:h=2:color=0x7fb3e6:t=fill"
