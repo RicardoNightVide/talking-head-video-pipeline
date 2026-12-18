@@ -197,6 +197,7 @@ def render(scene:dict,duration:float,out:Path,fps:int,crf:int)->dict:
     if not out.is_file():
         raise RuntimeError("HyperFrames render command returned without an MP4")
     return {"status":"pass","output":str(out.resolve()),"engine":"installed HyperFrames runtime",
+            "fallback_engine":"hyperframes","user_approved_fallback":True,
             "fps":fps,"resolution":"portrait","duration_sec":duration}
 
 def main()->int:
@@ -206,7 +207,8 @@ def main()->int:
     ap.add_argument("--out",required=True,type=Path)
     ap.add_argument("--fps",type=int,default=30)
     ap.add_argument("--crf",type=int,default=15)
-    ap.add_argument("--html-only",action="store_true",help="write generated HTML only; do not invoke HyperFrames")
+    ap.add_argument("--html-only",action="store_true",help="write generated HTML only; default route for the erduo creator workflow")
+    ap.add_argument("--allow-hyperframes-fallback",action="store_true",help="explicitly approve the documented HyperFrames fallback renderer")
     ap.add_argument("--report",type=Path)
     args=ap.parse_args()
     try:
@@ -215,9 +217,12 @@ def main()->int:
         if args.html_only:
             args.out.parent.mkdir(parents=True,exist_ok=True)
             args.out.write_text(markup,encoding="utf-8")
-            result={"status":"html_ready","html":str(args.out.resolve()),"composition_id":slug(scene["id"])}
-        else:
+            result={"status":"html_ready","html":str(args.out.resolve()),"composition_id":slug(scene["id"]),
+                    "next_step":"Hand the composition HTML to the installed erduo/Vibe creative workflow for the approved render asset."}
+        elif args.allow_hyperframes_fallback:
             result=render(scene,args.duration,args.out.resolve(),args.fps,args.crf)
+        else:
+            raise RuntimeError("Default policy: generate HTML with --html-only and let erduo/Vibe render it. HyperFrames is a fallback and requires explicit --allow-hyperframes-fallback approval.")
         result["scene_id"]=scene.get("id")
         result["warnings"]=validate(scene)[1]
         report=args.report or args.out.with_suffix(".knowledge-render-report.json")
