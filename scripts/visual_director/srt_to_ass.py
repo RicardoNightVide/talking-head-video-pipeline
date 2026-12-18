@@ -16,11 +16,11 @@ def ass_time(value: str) -> str:
     if not m:
         raise ValueError("Invalid SRT timestamp: " + value)
     h, minute, sec, ms = map(int, m.groups())
-    centis = round(ms / 10)
-    if centis == 100:
-        sec += 1
-        centis = 0
-    return f"{h}:{minute:02d}:{sec:02d}.{centis:02d}"
+    total_cs = round(((h * 3600 + minute * 60 + sec) * 1000 + ms) / 10)
+    hours, rem = divmod(total_cs, 360000)
+    minutes, rem = divmod(rem, 6000)
+    seconds, centis = divmod(rem, 100)
+    return f"{hours}:{minutes:02d}:{seconds:02d}.{centis:02d}"
 
 def clean_text(value: str) -> str:
     value = re.sub(r"<br\s*/?>", lambda _match: r"\N", value, flags=re.I)
@@ -66,7 +66,7 @@ PlayResY: {height}
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: V6Brand,Noto Sans CJK SC,{max(28,round(height*0.030))},&H00FFFFFF,&H00FFFFFF,&H00003B7D,&H88003B7D,-1,0,0,0,100,100,0,0,3,0,0,2,{round(width*0.07)},{round(width*0.07)},{round(height*0.11)},1
+Style: V6Brand,Noto Sans CJK SC,{max(28,round(height*0.030))},&H00FFFFFF,&H00FFFFFF,&H00A24D00,&H88A24D00,-1,0,0,0,100,100,0,0,3,0,0,2,{round(width*0.07)},{round(width*0.07)},{round(height*0.11)},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
