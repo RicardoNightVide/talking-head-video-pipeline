@@ -84,7 +84,7 @@ def main() -> int:
                 shot("s4-pip",6,"pip","进入机制解释","图解为主并保留讲者信任感","全屏图解作为主画面并保留主持人小窗",True,camera(),pip_visual,box_pip),
                 shot("s5-cover",8,"cover","总结完整机制","完整理解步骤关系","用全屏纸片图解呈现分步机制",False,camera(),cover_visual,[],True),
                 shot("s6-return",10,"speaker","回到主持人继续解释","把机制落回实际做法","知识画面结束后回到主持人",True,camera(),none),
-                shot("s7-cutaway",12,"cutaway","举出一个具体场景","看到口播描述的真实情境","用全屏情境素材辅助理解",False,camera(),cutaway_visual,[],True),
+                shot("s7-cutaway",12,"cutaway","举出一个具体场景","看到口播描述的真实情境","口播正在描述孩子面对作业时停顿的具体场景，因此使用全屏情境素材帮助观众理解",False,camera(),cutaway_visual,[],True),
                 shot("s8-close",14,"speaker","主持人给出结论","形成清晰收束","回到主持人完成结论",True,camera("pull_out",1.05,1.0),none),
             ]
             plan={"version":"6.0.0","project":{"source_file":str(source),"duration_sec":16,
