@@ -2,7 +2,7 @@
 
 可在豆包或 WorkBuddy 任一软件内运行的口播视频流水线 Skill：两步剪辑（auto-editor + 本地 Whisper）→ SRT / 逐字稿 → erduo v1.1.1 父 Skill 角色接力作为 B-roll 主引擎；Wallstreet 提供镜头调度、Vibe-Knowledge 提供按需视觉资产、video-use 提供转写/时间线辅助。
 
-v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；原生产基线 v4.2.0 保留在归档分支。当前 V6 开发分支版本为 `6.0.0-dev.3`，已通过 GitHub Actions 的六态 FFmpeg 合成与 QC 合成回归，但尚未完成用户 Intel Mac / 豆包真实素材验收。erduo 上游 v1.1.1 已停止维护，Doubao / WorkBuddy 不在其官方支持矩阵内；外部 Skill 的宿主调用必须在实际环境中核验。
+v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；原生产基线 v4.2.0 保留在归档分支。当前 V6 开发分支版本为 `6.0.0-dev.4`，已通过 GitHub Actions 的六态 FFmpeg 合成与 QC 合成回归，但尚未完成用户 Intel Mac / 豆包真实素材验收。erduo 上游 v1.1.1 已停止维护，Doubao / WorkBuddy 不在其官方支持矩阵内；外部 Skill 的宿主调用必须在实际环境中核验。
 
 ## 目录结构
 
