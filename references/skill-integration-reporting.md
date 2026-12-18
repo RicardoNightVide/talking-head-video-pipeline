@@ -15,7 +15,7 @@ python3 scripts/skill_integration_report.py init \
 
 ## 2. erduo v1.1.1 角色任务准备
 
-先确认已安装的 erduo 父 Skill 根目录（该目录内应同时存在 `SKILL.md`、`references/creative-director.md` 与 `scripts/prepare-creative-task.mjs`）。本仓库不复制或改写上游 Skill。
+先确认已安装的 erduo 父 Skill 根目录（该目录内应同时存在 `SKILL.md`、Director 角色参考文件与 `scripts/prepare-creative-task.mjs`）。本仓库不复制或改写上游 Skill。
 
 在本次项目目录建立以下结构，并把原始输入原样复制进去；不要用摘要替代原始 SRT：
 
