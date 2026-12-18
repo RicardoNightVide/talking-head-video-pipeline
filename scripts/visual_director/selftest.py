@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from validate_shot_plan import validate
 
-example=json.loads((Path(__file__).resolve().parents[1]/"examples/shot-plan.example.json").read_text(encoding="utf-8"))
+example=json.loads((Path(__file__).resolve().parents[2]/"v6/examples/shot-plan.example.json").read_text(encoding="utf-8"))
 checks=[]
 
 def check(name, plan, predicate):
