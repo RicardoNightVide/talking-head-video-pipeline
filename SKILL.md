@@ -18,6 +18,8 @@ V6 视觉导演模块位于原有阶段 A 之后、阶段 B 镜头创作/渲染�
 
 **OpenCV 规则：** 人物检测依赖未就绪或检测不可靠时 fail-closed：关闭 overlay / 人物避让依赖的浮层，不得假装检测通过；不影响原有粗剪、字幕、B-roll 和基础渲染链路。
 
+人物检测环境必须独立于豆包 Python 沙箱和 Docling/MCP 环境。首次部署时运行 `python3 scripts/visual_director/setup_vision_env.py`，在 `~/.workbuddy/video-pipeline/vision-venv` 建立隔离环境，并验证 NumPy、cv2、`haarcascade_frontalface_alt2.xml` 文件存在且可加载。只有验证 JSON 返回 `status=pass` 且 `cascade_loadable=true`，才允许调用该环境执行 `analyze_subject.py`；调用时必须使用 `~/.workbuddy/video-pipeline/vision-venv/bin/python`。详细流程见 `v6/references/subject-detection-runtime.md`。不得复用 Docling 的 cv2，也不得把 pip 安装成功当作检测器可用。
+
 当前开发状态必须如实标注：V6 Alpha2 的镜头规则与数字运镜已迁入；完整六态统一渲染与本机端到端回归仍在开发，不能仅凭模块自检宣称 V6 完整版交付。
 
 ## v4.1 单软件端到端执行规则（最高优先级）
