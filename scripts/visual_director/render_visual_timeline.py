@@ -128,7 +128,7 @@ def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
     run(cmd)
     return {"shot_id":shot["id"],"treatment":treatment,"start_sec":start,"end_sec":end,
             "asset":str(asset) if asset else None,"asset_requested":asset_requested,"asset_used":bool(has_asset),
-            "asset_missing":asset_missing,"degraded":bool(asset_missing and treatment in {"overlay","split","pip"}),"video":str(out)}
+            "asset_missing":asset_missing,"degraded":bool(asset_missing and treatment in {"overlay","split","pip"})}
 
 def main() -> int:
     ap=argparse.ArgumentParser(description=__doc__)
