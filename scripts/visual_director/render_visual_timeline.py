@@ -44,7 +44,7 @@ def resolve_box(shot: dict, idx: int) -> dict:
     overlays = shot.get("overlays") or []
     if overlays:
         return overlays[min(idx, len(overlays)-1)]["box"]
-    return {"x":0.62,"y":0.06,"w":0.32,"h":0.24}
+    return {"x":0.68,"y":0.05,"w":0.28,"h":0.28}
 
 def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
                 shot: dict, out: Path, fps: int, crf: int, preset: str) -> dict:
