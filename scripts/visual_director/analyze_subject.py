@@ -6,7 +6,7 @@ If face detection is weak or absent, confidence remains low so overlays can be
 rejected by validate_shot_plan.py instead of guessing where the presenter is.
 """
 from __future__ import annotations
-import argparse, json, sys
+import argparse, json, os, sys
 from pathlib import Path
 
 def clamp(v):
@@ -33,7 +33,7 @@ def union(boxes):
     bot = max(b[1] + b[3] for b in boxes)
     return {"x": round(x, 4), "y": round(y, 4), "w": round(r-x, 4), "h": round(bot-y, 4)}
 
-def analyze(video: Path, interval: float, window: float, min_face_ratio: float):
+def analyze(video: Path, interval: float, window: float, min_face_ratio: float, cascade_override: Path | None = None):
     try:
         import cv2
     except ImportError as exc:
@@ -51,7 +51,10 @@ def analyze(video: Path, interval: float, window: float, min_face_ratio: float):
         raise RuntimeError("video metadata is incomplete")
     duration = frames / fps
 
-    cascade_path = Path(cv2.data.haarcascades) / "haarcascade_frontalface_alt2.xml"
+    cascade_path = cascade_override or (Path(os.environ["V6_HAAR_CASCADE"]) if os.environ.get("V6_HAAR_CASCADE") else Path(cv2.data.haarcascades) / "haarcascade_frontalface_alt2.xml")
+    if not cascade_path.is_file():
+        cap.release()
+        raise RuntimeError(f"face detector data file missing: {cascade_path}")
     cascade = cv2.CascadeClassifier(str(cascade_path))
     if cascade.empty():
         cap.release()
@@ -120,6 +123,7 @@ def main():
     ap.add_argument("--interval", type=float, default=.5)
     ap.add_argument("--window", type=float, default=3.0, help="time-window size for local subject envelopes")
     ap.add_argument("--min-face-ratio", type=float, default=.035)
+    ap.add_argument("--cascade", type=Path, help="optional explicit Haar cascade XML path")
     ap.add_argument("--out", type=Path)
     args=ap.parse_args()
     if args.interval < .2 or args.interval > 3:
@@ -127,9 +131,14 @@ def main():
     if args.window < 1 or args.window > 10:
         ap.error("--window must be between 1 and 10 seconds")
     try:
-        result=analyze(args.video, args.interval, args.window, args.min_face_ratio)
+        result=analyze(args.video, args.interval, args.window, args.min_face_ratio, args.cascade)
     except Exception as exc:
-        print(json.dumps({"status":"fail","error":str(exc)},ensure_ascii=False,indent=2))
+        failure={"status":"fail","stage":"subject_analysis","error":str(exc),"source_file":str(args.video)}
+        out=json.dumps(failure,ensure_ascii=False,indent=2)
+        if args.out:
+            args.out.parent.mkdir(parents=True,exist_ok=True)
+            args.out.write_text(out,encoding="utf-8")
+        print(out)
         return 2
     out=json.dumps(result,ensure_ascii=False,indent=2)
     if args.out:
