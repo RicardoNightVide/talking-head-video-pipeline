@@ -106,10 +106,19 @@ def record(args):
 
 def finalize(args):
     report = load(args.report)
-    statuses = [m["status"] for m in report["modules"].values()]
-    if all(s == "invoked" for s in statuses):
+    modules = report["modules"]
+    loop = report["erduo_review_loop"]
+    required_loop = all(loop.get(k) is True for k in
+                        ("director", "fresh_creator", "parent_render",
+                         "independent_reviewer", "targeted_revision"))
+    wallstreet_ok = (modules["wallstreet-explainer"]["status"] == "invoked"
+                     and report["director_coverage"].get("camera_fields_complete") is True
+                     and report["director_coverage"].get("shot_count", 0) > 0)
+    erduo_ok = modules["erduo-broll-loop-engineering"]["status"] == "invoked" and required_loop
+    hard_block = any(m["status"] in ("partial", "blocked") for m in modules.values())
+    if erduo_ok and wallstreet_ok and not hard_block:
         overall = "full"
-    elif any(s in ("invoked", "partial", "blocked") for s in statuses):
+    elif any(m["events"] for m in modules.values()):
         overall = "partial"
     else:
         overall = "not_started"
