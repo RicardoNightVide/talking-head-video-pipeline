@@ -98,3 +98,10 @@ Vibe-Knowledge 是完整知识短片工作室，包含脚本母版、风格库�
 - erduo 的独立视觉 Reviewer 必须实际查看渲染媒体；仅看 JSON、HTML 或截图不等于完成动态审美复核。
 - video-use 的 transcript pack 必须保留时间码与逐字文本；不允许只用摘要代替源 transcript。
 - 未通过审美检查时，只返修对应镜头和受影响的相邻接缝；不通过随机转场、通用 SVG 或重复模板掩盖问题。
+
+
+## 8. V6 证据门禁与调用报告器
+
+V6 使用 `scripts/skill_integration_report.py` 生成 `skill-integration-report.json`。本工具**只记录，不会调用外部 Skill**。当前宿主必须先真实读取/调用模块，再记录真实 action、退出码和当前任务中存在的证据/产物。报告器会拒绝缺少 action、成功退出码或真实文件证据的 `invoked` 记录。
+
+操作命令、各模块记录示例与状态定义见 `references/skill-integration-reporting.md`。每次任务先 init，调用过程中逐阶段 record，最后 finalize。只有 erduo 的 Director → fresh Creator → Parent render → independent Reviewer → targeted revision 五阶段均有证据、Wallstreet 每镜六项 camera 字段完整且没有 partial/blocked，整体状态才可为 `full`。发现安装目录只允许记录 `available`，不能记录 `invoked`。
