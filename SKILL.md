@@ -31,7 +31,7 @@ V6 视觉导演模块位于原有阶段 A 之后、阶段 B 镜头创作/渲染�
 
 1. **环境与备份**：执行 scripts/check_env.py --json；原片只读，建立本任务工作目录和源文件备份。若 Stage A blocked，先修复实际缺项，不得假报 ready。
 2. **Stage A 保留链路**：按原 pipeline-stage-a.md 执行 auto-editor、Whisper、VAD、保守语义删减、EDL、clean A-roll 与最终 SRT；所有时间码统一以 clean A-roll 为基准。
-3. **人物保护**：首次使用先运行 setup_vision_env.py；用 vision-venv 执行 analyze_subject.py，再用 apply_subject_analysis.py 校验源文件、时长、画布并写入 shot-plan。分析失败则 fail-closed。
+3. **人物保护**：先检查 check_env.py JSON 中 components.vision_runtime；若未就绪且本任务需要人物保护，首次使用运行 setup_vision_env.py；随后用 vision-venv 执行 analyze_subject.py，再用 apply_subject_analysis.py 校验源文件、时长、画布并写入 shot-plan。分析失败则 fail-closed。
 4. **导演计划**：根据口播语义、人物区域与时长生成 v6/examples/shot-plan.example.json 同结构的 shot-plan；执行 validate_shot_plan.py。overlay / split / pip 必须有 asset_ref；不得编造人物坐标或素材来源。
 5. **知识画面**：对每个知识场景 JSON 执行 validate_knowledge_scene.py；用 render_knowledge_scene.py --html-only 生成 composition HTML 与本地 assets，再交给 erduo 主引擎按当前父 Skill 流程尝试镜头落位和渲染，并核验实际 MP4/PNG 产物；若不支持该 HTML，停止并请求明确批准 HyperFrames 降级。Vibe-Knowledge 仅提供所需视觉资产。HyperFrames 只有用户明确批准后才可用 --allow-hyperframes-fallback。
 6. **B-roll 与资产**：erduo 为唯一 B-roll 主引擎；Wallstreet 提供逐镜调度；Vibe-Knowledge 按需生成图像/分层视觉资产；video-use 只作辅助。每个资产写来源、授权/生成记录、shot_id 和 asset_ref。不得把规划 JSON 当成已生成资产。
