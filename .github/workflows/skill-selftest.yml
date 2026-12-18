@@ -25,3 +25,33 @@ jobs:
         run: python scripts/visual_director/smoke_test_render.py
       - name: Validate bundled director-plan example
         run: python scripts/validate_director_plan.py examples/director-plan.example.json --json
+      - name: Build Doubao Skill install package
+        run: |
+          mkdir -p dist
+          git archive --format=zip --prefix=talking-head-video-pipeline/ HEAD -o dist/talking-head-video-pipeline-6.0.0-dev.10.zip
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import PurePosixPath
+          p = "dist/talking-head-video-pipeline-6.0.0-dev.10.zip"
+          with ZipFile(p) as z:
+              names = set(z.namelist())
+              required = [
+                  "talking-head-video-pipeline/SKILL.md",
+                  "talking-head-video-pipeline/VERSION",
+                  "talking-head-video-pipeline/scripts/selftest.py",
+                  "talking-head-video-pipeline/scripts/visual_director/render_visual_timeline.py",
+                  "talking-head-video-pipeline/INSTALL-DOUBAO.md",
+              ]
+              missing = [x for x in required if x not in names]
+              assert not missing, f"Package missing files: {missing}"
+              version = z.read("talking-head-video-pipeline/VERSION").decode().strip()
+              assert version == "6.0.0-dev.10", version
+          print(f"Verified install ZIP: {p}")
+          PY
+      - name: Upload Doubao Skill package
+        uses: actions/upload-artifact@v4
+        with:
+          name: talking-head-video-pipeline-6.0.0-dev.10
+          path: dist/talking-head-video-pipeline-6.0.0-dev.10.zip
+          if-no-files-found: error
+          retention-days: 30

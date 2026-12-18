@@ -2,7 +2,7 @@
 
 可在豆包或 WorkBuddy 任一软件内运行的口播视频流水线 Skill：两步剪辑（auto-editor + 本地 Whisper）→ SRT / 逐字稿 → erduo v1.1.1 父 Skill 角色接力作为 B-roll 主引擎；Wallstreet 提供镜头调度、Vibe-Knowledge 提供按需视觉资产、video-use 提供转写/时间线辅助。
 
-v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；原生产基线 v4.2.0 保留在归档分支。当前 V6 开发分支版本为 `6.0.0-dev.4`，已通过 GitHub Actions 的六态 FFmpeg 合成与 QC 合成回归，但尚未完成用户 Intel Mac / 豆包真实素材验收。erduo 上游 v1.1.1 已停止维护，Doubao / WorkBuddy 不在其官方支持矩阵内；外部 Skill 的宿主调用必须在实际环境中核验。
+v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；原生产基线 v4.2.0 保留在归档分支。当前 V6 开发分支版本为 `6.0.0-dev.10`，已通过 GitHub Actions 的六态 FFmpeg 合成与 QC 合成回归，但尚未完成用户 Intel Mac / 豆包真实素材验收。erduo 上游 v1.1.1 已停止维护，Doubao / WorkBuddy 不在其官方支持矩阵内；外部 Skill 的宿主调用必须在实际环境中核验。
 
 ## 目录结构
 
@@ -93,12 +93,12 @@ python3 scripts/selftest.py --skip-env
 
 ## V6.0 集成开发版说明
 
-当前分支 `v6.0.0-full-production` 以归档的 v4.2.0 完整生产链路为基线，保留原有阶段 A / B 能力，并将 V6 Visual Director 模块放入 `scripts/visual_director/`。V6 尚处于集成开发阶段，不能将 Alpha2 单独当作完整生产 Skill。
+当前分支 `v6.0.0-full-production`，版本 `6.0.0-dev.10` 以归档的 v4.2.0 完整生产链路为基线，保留原有阶段 A / B 能力，并将 V6 Visual Director 模块放入 `scripts/visual_director/`。V6 尚处于集成开发阶段，不能将 Alpha2 单独当作完整生产 Skill。
 
 FFmpeg / FFprobe 解析优先级：显式参数或 `VIDEO_PIPELINE_FFMPEG` / `VIDEO_PIPELINE_FFPROBE` → `VIDEO_PIPELINE_HOME/bin`（默认 `~/.workbuddy/video-pipeline/bin`）→ 已知 WorkBuddy 离线目录 → PATH。无需为此修改 shell rc 文件。
 
 
-## V6 六态统一合成（开发中）
+## V6 六态统一合成（候选验收版）
 
 `scripts/visual_director/render_visual_timeline.py` 是主流水线的确定性合成器，不取代 erduo 的 B-roll 创作权。它读取已通过校验的 shot-plan，将 speaker / overlay / split / pip / cover / cutaway 六种状态逐镜渲染，按顺序拼接，最后只从 Stage A clean A-roll 回贴一次音轨，并可烧录最终 SRT。
 
@@ -112,7 +112,7 @@ python3 scripts/visual_director/render_visual_timeline.py \
   --out renders/v6-final.mp4
 ```
 
-`visual.asset_ref` 必须指向已存在的 PNG/JPG/WEBP 或 MP4/MOV/WEBM/MKV 文件，路径相对 shot-plan JSON。cover/cutaway 缺少素材会停止渲染；其他状态缺少素材时按安全策略退回主持人画面。当前脚本不直接渲染 HTML/JSON 场景，必须先由当前宿主已安装的 HyperFrames / erduo 创作链产出真实媒体文件。正常执行自动调用 `qc_gate.py`；只有 QC 返回 pass 才报告 qc_pass。此渲染器目前仍需真实宿主端到端验收，不能视为 V6 正式发布。
+`visual.asset_ref` 必须指向已存在的 PNG/JPG/WEBP 或 MP4/MOV/WEBM/MKV 文件，路径相对 shot-plan JSON。cover/cutaway 缺少素材会停止渲染；其他状态缺少素材时按安全策略退回主持人画面。当前脚本不直接渲染 HTML/JSON 场景，必须先由当前宿主已安装的 HyperFrames / erduo 创作链产出真实媒体文件。正常执行自动调用 `qc_gate.py`；只有 QC 返回 pass 才报告 qc_pass。此渲染器目前仍需真实宿主端到端验收，当前作为豆包宿主验收候选包；宿主端外部 Skill 调用、OpenCV 实机与真实视频端到端仍需用户在豆包内进行最终验收。
 
 
 ## V6 人物检测环境（首次使用时）
