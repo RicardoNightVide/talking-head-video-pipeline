@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, json, shutil, subprocess, sys
 from pathlib import Path
+from media_tool_resolver import resolve_tool
 
 def run(cmd):
     p=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
@@ -13,8 +14,10 @@ def main():
     ap.add_argument("--video",required=True,type=Path)
     ap.add_argument("--plan",required=True,type=Path)
     ap.add_argument("--out-dir",required=True,type=Path)
+    ap.add_argument("--ffmpeg",default=None)
     args=ap.parse_args()
-    if not shutil.which("ffmpeg"): raise SystemExit("ffmpeg is required")
+    try: ffmpeg=resolve_tool(ffmpeg,args.ffmpeg)
+    except FileNotFoundError as exc: raise SystemExit(str(exc))
     plan=json.loads(args.plan.read_text(encoding="utf-8"))
     args.out_dir.mkdir(parents=True,exist_ok=True)
     manifest=[]
