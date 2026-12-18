@@ -65,6 +65,8 @@ REQUIRED_FILES = [
     "scripts/visual_director/camera_smoke_test.py",
     "scripts/visual_director/extract_review_frames.py",
     "scripts/visual_director/analyze_subject.py",
+    "scripts/visual_director/setup_vision_env.py",
+    "v6/references/subject-detection-runtime.md",
     "scripts/visual_director/validate_shot_plan.py",
     "scripts/visual_director/validate_knowledge_scene.py",
     "v6/schemas/shot-plan.schema.json",
