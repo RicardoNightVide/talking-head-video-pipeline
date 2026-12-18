@@ -33,7 +33,7 @@
       "spoken_anchor": "大脑需要把一件复杂任务拆成可以开始的小步骤", "takeaway": "看懂任务拆分如何降低启动阻力",
       "visual_reason": "这是一个抽象机制，需要全屏展示步骤关系，侧边小卡无法建立整体结构", "speaker_visible": false,
       "camera": {"movement": "locked", "from": {"scale": 1.0, "cx": 0.5, "cy": 0.5}, "to": {"scale": 1.0, "cx": 0.5, "cy": 0.5}, "easing": "linear"},
-      "visual": {"kind": "paper_cut", "purpose": "全屏拆解任务的纸片动画：大任务纸张分裂成三张小任务卡，再沿路径排成起步顺序", "source": "vector", "asset_ref": "scenes/task-breakdown.html", "full_frame": true, "opacity": 1.0, "factual_status": "illustrative", "label": "原理示意", "layer_count": 4, "motion_beats": 3},
+      "visual": {"kind": "paper_cut", "purpose": "全屏拆解任务的纸片动画：大任务纸张分裂成三张小任务卡，再沿路径排成起步顺序", "source": "vector", "asset_ref": "scenes/task-breakdown.mp4", "full_frame": true, "opacity": 1.0, "factual_status": "illustrative", "label": "原理示意", "layer_count": 4, "motion_beats": 3},
       "overlays": [], "return_to_speaker": true
     },
     {
