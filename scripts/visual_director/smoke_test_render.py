@@ -50,6 +50,7 @@ def main() -> int:
             cover=work/"cover.mp4"
             plan_path=work/"shot-plan.json"
             output=work/"v6-six-state-smoke.mp4"
+            srt=work/"test.srt"
             run(["ffmpeg","-hide_banner","-loglevel","error","-y",
                  "-f","lavfi","-i","testsrc2=size=270x480:rate=30:duration=16",
                  "-f","lavfi","-i","sine=frequency=440:sample_rate=48000:duration=16",
@@ -92,6 +93,7 @@ def main() -> int:
                   "subject_regions":subject,"speaker_visibility_target":0.70,"max_zoom":1.15},
                   "shots":shots}
             plan_path.write_text(json.dumps(plan,ensure_ascii=False,indent=2),encoding="utf-8")
+            srt.write_text("1\\n00:00:00,000 --> 00:00:02,000\\nSynthetic subtitle test\\n",encoding="utf-8")
             handoff=Path(__file__).resolve().parent/"apply_subject_analysis.py"
             failed_analysis=work/"failed-analysis.json"
             failed_analysis.write_text(json.dumps({"status":"fail","source_file":str(source),"error":"synthetic missing cv2"}),encoding="utf-8")
@@ -110,7 +112,7 @@ def main() -> int:
             if merged_report.get("status")!="pass" or merged_report.get("regions_applied")!=1:
                 raise RuntimeError("Successful subject-analysis handoff did not apply the measured region")
             cmd=[sys.executable,str(RENDERER),"--video",str(source),"--plan",str(plan_path),
-                 "--out",str(output),"--fps","30","--crf","30","--preset","ultrafast"]
+                 "--out",str(output),"--srt",str(srt),"--fps","30","--crf","30","--preset","ultrafast"]
             result=run(cmd)
             report_path=output.with_suffix(".render-report.json")
             if not output.is_file() or not report_path.is_file():
