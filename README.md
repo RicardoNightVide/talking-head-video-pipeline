@@ -90,3 +90,9 @@ python3 scripts/selftest.py --skip-env
 - 参考文件与脚本的口径变更，同步更新 `SKILL.md` 路由、目录结构与本 README。
 - 版本号改动时：`VERSION`、`SKILL.md` 标题、`CHANGELOG.md` 三处一起更新，`selftest.py` 会校验一致性。
 - 不在仓库内提交任何凭据、token、真实个案信息；样片成片、关键帧截图与打包 zip 不进本仓库。
+
+## V6.0 集成开发版说明
+
+当前分支 `v6.0.0-full-production` 以归档的 v4.2.0 完整生产链路为基线，保留原有阶段 A / B 能力，并将 V6 Visual Director 模块放入 `scripts/visual_director/`。V6 尚处于集成开发阶段，不能将 Alpha2 单独当作完整生产 Skill。
+
+FFmpeg / FFprobe 解析优先级：显式参数或 `VIDEO_PIPELINE_FFMPEG` / `VIDEO_PIPELINE_FFPROBE` → `VIDEO_PIPELINE_HOME/bin`（默认 `~/.workbuddy/video-pipeline/bin`）→ 已知 WorkBuddy 离线目录 → PATH。无需为此修改 shell rc 文件。
