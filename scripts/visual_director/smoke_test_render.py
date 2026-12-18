@@ -92,6 +92,23 @@ def main() -> int:
                   "subject_regions":subject,"speaker_visibility_target":0.70,"max_zoom":1.15},
                   "shots":shots}
             plan_path.write_text(json.dumps(plan,ensure_ascii=False,indent=2),encoding="utf-8")
+            handoff=Path(__file__).resolve().parent/"apply_subject_analysis.py"
+            failed_analysis=work/"failed-analysis.json"
+            failed_analysis.write_text(json.dumps({"status":"fail","source_file":str(source),"error":"synthetic missing cv2"}),encoding="utf-8")
+            failed_plan=work/"failed-closed-plan.json"
+            run([sys.executable,str(handoff),"--plan",str(plan_path),"--analysis",str(failed_analysis),"--out",str(failed_plan)])
+            failed_payload=json.loads(failed_plan.read_text(encoding="utf-8"))
+            failed_report=json.loads(failed_plan.with_suffix(".subject-merge-report.json").read_text(encoding="utf-8"))
+            if failed_payload["project"]["subject_regions"] or failed_report.get("status")!="fail_closed":
+                raise RuntimeError("Subject-analysis failure did not fail closed")
+            successful_analysis=work/"successful-analysis.json"
+            successful_analysis.write_text(json.dumps({"status":"pass","source_file":str(source),"duration_sec":16,
+                "canvas":[270,480],"subject_regions":subject,"review_required":False,"overlay_policy":"pass"}),encoding="utf-8")
+            merged_plan=work/"merged-plan.json"
+            run([sys.executable,str(handoff),"--plan",str(plan_path),"--analysis",str(successful_analysis),"--out",str(merged_plan)])
+            merged_report=json.loads(merged_plan.with_suffix(".subject-merge-report.json").read_text(encoding="utf-8"))
+            if merged_report.get("status")!="pass" or merged_report.get("regions_applied")!=1:
+                raise RuntimeError("Successful subject-analysis handoff did not apply the measured region")
             cmd=[sys.executable,str(RENDERER),"--video",str(source),"--plan",str(plan_path),
                  "--out",str(output),"--fps","30","--crf","30","--preset","ultrafast"]
             result=run(cmd)
