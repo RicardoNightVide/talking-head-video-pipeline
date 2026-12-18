@@ -194,6 +194,28 @@ def check_browser():
     return comp(False, note="未找到浏览器；设置 HYPERFRAMES_BROWSER_PATH 或安装 Chrome/Edge")
 
 
+def check_vision_runtime():
+    """Optional V6 subject detector runtime; never blocks Stage A/B."""
+    python = ROOT / "vision-venv" / ("Scripts" if IS_WIN else "bin") / exe("python")
+    if not python.is_file():
+        return comp(False, note="可选人物检测环境未安装；首次使用运行 scripts/visual_director/setup_vision_env.py")
+    code = (
+        "import cv2,numpy; from pathlib import Path; "
+        "p=Path(cv2.data.haarcascades)/'haarcascade_frontalface_alt2.xml'; "
+        "c=cv2.CascadeClassifier(str(p)); "
+        "assert p.is_file() and not c.empty(); "
+        "print('OpenCV '+cv2.__version__+' / NumPy '+numpy.__version__+' / Haar OK')"
+    )
+    try:
+        p = subprocess.run([str(python), "-c", code], capture_output=True, text=True, timeout=12)
+        detail = (p.stdout or p.stderr or "").strip().splitlines()
+        message = detail[0][:160] if detail else ""
+        return comp(p.returncode == 0, str(python), message,
+                    "" if p.returncode == 0 else (message or "人物检测环境导入或 Haar 级联加载失败"))
+    except Exception as exc:
+        return comp(False, str(python), note=str(exc)[:160])
+
+
 def check_hyperframes():
     package = ERDUO_APP / "runtime" / "node_modules" / "hyperframes" / "package.json"
     if package.is_file():
@@ -304,6 +326,7 @@ def build_report():
         "node": check_node(),
         "browser": check_browser(),
         "hyperframes_runtime": check_hyperframes(),
+        "vision_runtime": check_vision_runtime(),
         "erduo_repo": comp(
             (ERDUO_REPO / "scripts" / "install.mjs").is_file(), str(ERDUO_REPO),
             note="" if (ERDUO_REPO / "scripts" / "install.mjs").is_file() else "erduo 仓库未部署"),
