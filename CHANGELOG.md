@@ -3,6 +3,7 @@
 - 六态统一合成器完成真实 FFmpeg 合成回归：speaker / overlay / split / pip / cover / cutaway 全部进入 16 秒竖屏测试片。
 - 合成测试从 clean A-roll 只映射一次音轨，输出 270×480 / 30fps / 16 秒；qc_gate 结果 0 error、0 warning。
 - 新增 OpenCV 检测结果到 shot-plan 的安全交接脚本，并在合成回归中验证成功交接与失败 fail-closed 两条路径。
+- 新增 knowledge-scene JSON → GSAP composition HTML 生成器；本地 GSAP 资源可随 HTML 打包，默认遵循 erduo-first，HyperFrames 仅可在明确批准后作为降级引擎。
 - 主包自检现覆盖 V6 镜头计划、知识场景、合成器 CLI、人物区域交接和六态合成回归。
 - 仍未完成真实 Intel Mac / 豆包 1080×1920 素材端到端验收；HTML 知识场景自动生成/渲染与外部 Skill 的宿主调用闭环仍需完成。
 
