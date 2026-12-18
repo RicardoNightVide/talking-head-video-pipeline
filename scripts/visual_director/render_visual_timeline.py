@@ -116,7 +116,7 @@ def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
             filters.append("[host]null[vout]")
         elif not speaker_visible:
             filters.append("[host]nullsink")
-            filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p[vout]")
+            filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p10le[vout]")
         else:
             b=resolve_box(shot,0); x=int(W*float(b["x"])); y=int(H*float(b["y"])); w=max(2,int(W*float(b["w"]))//2*2); h=max(2,int(H*float(b["h"]))//2*2)
             filters.append(f"[1:v]scale={w}:{h}:force_original_aspect_ratio=decrease,format=rgba,colorchannelmixer=aa={float(visual.get('opacity',1.0)):.4f}[asset]")
