@@ -79,7 +79,11 @@ def main() -> int:
                               "source_python":source_python}, ensure_ascii=False))
         base.parent.mkdir(parents=True, exist_ok=True)
         if not py.exists():
-            venv.EnvBuilder(with_pip=True, clear=False).create(base)
+            created = run([source_python, "-m", "venv", str(base)])
+            if created.returncode:
+                print(json.dumps({"status":"fail","stage":"venv_create",
+                                  "source_python":source_python,"log":created.stdout[-3000:]}, ensure_ascii=False, indent=2))
+                return 2
         install = run([str(py), "-m", "pip", "install", "--upgrade",
                        "pip", "numpy", "opencv-python-headless>=4.8,<5"])
         if install.returncode:
