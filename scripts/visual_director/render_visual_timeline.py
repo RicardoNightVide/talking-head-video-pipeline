@@ -204,7 +204,7 @@ def main() -> int:
             srt=args.srt.resolve()
             if not srt.is_file(): raise SystemExit(f"SRT not found: {srt}")
             subtitle_style=f"Alignment=2,MarginV={round(H*0.11)},Fontsize={max(14,round(H*0.03))},Outline=2,Shadow=1,BorderStyle=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000"
-            vf += f",subtitles='{esc_filter_path(srt)}':force_style='{subtitle_style}'"
+            vf += f",subtitles=filename='{esc_filter_path(srt)}':force_style='{subtitle_style}'"
         mux_cmd=[ffmpeg,"-y","-i",str(visual),"-i",str(source),"-map","0:v:0","-map","1:a:0?","-vf",vf,"-c:v","libx264","-preset",args.preset,"-crf",str(args.crf),"-pix_fmt","yuv420p","-r",str(args.fps),"-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t",f"{expected:.6f}","-shortest","-movflags","+faststart",str(out)]
         run(mux_cmd)
         report["audio_mapped_once"]=True
