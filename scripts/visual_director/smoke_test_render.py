@@ -96,6 +96,7 @@ def main() -> int:
             srt.write_text("""1
 00:00:00,000 --> 00:00:02,000
 Synthetic subtitle test
+
 """,encoding="utf-8")
             handoff=Path(__file__).resolve().parent/"apply_subject_analysis.py"
             failed_analysis=work/"failed-analysis.json"
