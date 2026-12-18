@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse, json, math, shutil, subprocess, sys
 from pathlib import Path
 
+
 def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if p.returncode:
@@ -15,6 +16,7 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
             f"command failed ({p.returncode}): {' '.join(map(str, cmd))}\n{p.stderr[-5000:]}"
         )
     return p
+
 
 def probe(path: Path) -> dict:
     p = run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)])
@@ -33,8 +35,10 @@ def probe(path: Path) -> dict:
         "duration": float(data.get("format", {}).get("duration", v.get("duration", 0))),
     }
 
+
 def _expr_number(v: float) -> str:
     return f"{float(v):.8f}"
+
 
 def _smooth(progress: str) -> str:
     # FFmpeg expression commas are protected by the surrounding single quotes
@@ -42,8 +46,10 @@ def _smooth(progress: str) -> str:
     u = f"min(max(({progress}),0),1)"
     return f"(({u})*({u})*(3-2*({u})))"
 
+
 def _lerp(a: float, b: float, e: str) -> str:
     return f"({_expr_number(a)}+({_expr_number(b-a)})*({e}))"
+
 
 def crop_filter(camera: dict, duration: float, out_w: int, out_h: int, fps: int) -> str:
     """Build a frame-evaluated zoompan expression for real zoom and pan.
@@ -55,6 +61,24 @@ def crop_filter(camera: dict, duration: float, out_w: int, out_h: int, fps: int)
     a, b = camera["from"], camera["to"]
     movement = camera["movement"]
     easing = camera.get("easing", "smoothstep")
+
+    for point in (a, b):
+        scale = float(point["scale"])
+        if scale > 1.001:
+            half = 0.5 / scale
+            if (float(point["cx"]) - half < -0.002 or float(point["cx"]) + half > 1.002 or
+                    float(point["cy"]) - half < -0.002 or float(point["cy"]) + half > 1.002):
+                raise ValueError("camera focal point exceeds crop bounds; refusing a clamped/no-op move")
+    if movement == "pan_x":
+        if min(float(a["scale"]), float(b["scale"])) < 1.04:
+            raise ValueError("pan_x requires scale >=1.04; 1.0x has no crop area to pan")
+        if abs(float(b["scale"]) - float(a["scale"])) > 0.005:
+            raise ValueError("pan_x must keep scale constant")
+    if movement == "pan_y":
+        if min(float(a["scale"]), float(b["scale"])) < 1.04:
+            raise ValueError("pan_y requires scale >=1.04; 1.0x has no crop area to pan")
+        if abs(float(b["scale"]) - float(a["scale"])) > 0.005:
+            raise ValueError("pan_y must keep scale constant")
 
     if movement == "locked":
         z = _expr_number(a["scale"])
@@ -77,6 +101,7 @@ def crop_filter(camera: dict, duration: float, out_w: int, out_h: int, fps: int)
         f"setsar=1,format=yuv420p"
     )
 
+
 def validate_plan_timing(plan: dict, source_duration: float) -> None:
     shots = plan.get("shots")
     if not isinstance(shots, list) or not shots:
@@ -93,6 +118,7 @@ def validate_plan_timing(plan: dict, source_duration: float) -> None:
         raise ValueError(f"plan ends at {expected:.3f}s beyond source duration {source_duration:.3f}s")
     if abs(expected - float(plan["project"]["duration_sec"])) > 0.12:
         raise ValueError("last shot end does not match project.duration_sec")
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
@@ -199,6 +225,7 @@ def main() -> int:
         "camera_events": camera_events, "rendered": rendered,
     }, ensure_ascii=False, indent=2))
     return 0
+
 
 if __name__ == "__main__":
     try:
