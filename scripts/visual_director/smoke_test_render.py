@@ -93,7 +93,7 @@ def main() -> int:
                   "subject_regions":subject,"speaker_visibility_target":0.70,"max_zoom":1.15},
                   "shots":shots}
             plan_path.write_text(json.dumps(plan,ensure_ascii=False,indent=2),encoding="utf-8")
-            srt.write_text("1\\n00:00:00,000 --> 00:00:02,000\\nSynthetic subtitle test\\n",encoding="utf-8")
+            srt.write_text("1\n00:00:00,000 --> 00:00:02,000\\nSynthetic subtitle test\\n",encoding="utf-8")
             handoff=Path(__file__).resolve().parent/"apply_subject_analysis.py"
             failed_analysis=work/"failed-analysis.json"
             failed_analysis.write_text(json.dumps({"status":"fail","source_file":str(source),"error":"synthetic missing cv2"}),encoding="utf-8")
