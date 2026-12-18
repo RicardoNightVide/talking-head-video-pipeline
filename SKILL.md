@@ -26,6 +26,20 @@ V6 视觉导演模块位于原有阶段 A 之后、阶段 B 镜头创作/渲染�
 
 当前开发状态必须如实标注：V6 六态确定性合成器与独立 OpenCV 环境已迁入开发分支；知识场景 JSON→GSAP HTML 生成已实现但 erduo 实际渲染尚未验收、外部创作 Skill 在豆包宿主内的真实调用闭环、完整 Stage A→B→QC 端到端回归仍未全部验收。不能仅凭模块自检宣称 V6 完整版交付。
 
+
+## V6 生产执行顺序（默认自动完成，不要求用户手工搬运中间文件）
+
+1. **环境与备份**：执行 scripts/check_env.py --json；原片只读，建立本任务工作目录和源文件备份。若 Stage A blocked，先修复实际缺项，不得假报 ready。
+2. **Stage A 保留链路**：按原 pipeline-stage-a.md 执行 auto-editor、Whisper、VAD、保守语义删减、EDL、clean A-roll 与最终 SRT；所有时间码统一以 clean A-roll 为基准。
+3. **人物保护**：首次使用先运行 setup_vision_env.py；用 vision-venv 执行 analyze_subject.py，再用 apply_subject_analysis.py 校验源文件、时长、画布并写入 shot-plan。分析失败则 fail-closed。
+4. **导演计划**：根据口播语义、人物区域与时长生成 v6/examples/shot-plan.example.json 同结构的 shot-plan；执行 validate_shot_plan.py。overlay / split / pip 必须有 asset_ref；不得编造人物坐标或素材来源。
+5. **知识画面**：对每个知识场景 JSON 执行 validate_knowledge_scene.py；用 render_knowledge_scene.py --html-only 生成 composition HTML 与本地 assets，再由 erduo 主引擎负责镜头落位和最终渲染。Vibe-Knowledge 仅提供所需视觉资产。HyperFrames 只有用户明确批准后才可用 --allow-hyperframes-fallback。
+6. **B-roll 与资产**：erduo 为唯一 B-roll 主引擎；Wallstreet 提供逐镜调度；Vibe-Knowledge 按需生成图像/分层视觉资产；video-use 只作辅助。每个资产写来源、授权/生成记录、shot_id 和 asset_ref。不得把规划 JSON 当成已生成资产。
+7. **统一合成**：完成真实媒体资产后执行 render_visual_timeline.py，输入必须是与 shot-plan.project.source_file 完全一致的 clean A-roll；project.duration_sec / canvas 必须与源片一致。合成器只从 clean A-roll 回贴一次原声，最后叠加最终 SRT 与固定底部安全带。
+8. **验收与交付**：不使用 --skip-qc。只有 report.status=qc_pass 才是无降级通过；qc_pass_degraded 表示可选素材缺失并回退主持人画面，必须在交付说明中逐镜列出；qc_fail 禁止交付。最终输出 MP4、SRT、EDL、shot-plan、subject-merge-report、知识场景 HTML/资产、skill-integration-report、render-report、QC JSON 与关键帧联系表。
+
+若任一外部 Skill 无法在当前宿主内真实调用，记录 PARTIAL / BLOCKED 和缺失能力；不得伪造调用日志。不得要求用户把中间文件在豆包、WorkBuddy 或其他软件之间手动搬运。
+
 ## v4.1 单软件端到端执行规则（最高优先级）
 
 **一次剪辑任务只允许使用一个宿主软件：豆包或 WorkBuddy，二选一。禁止把导演、剪辑、渲染、质检拆给两个软件协作，也不得要求用户在两个软件之间搬运文件或提示词。**
