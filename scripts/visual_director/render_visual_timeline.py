@@ -54,12 +54,14 @@ def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
     dur = end - start
     treatment = shot["treatment"]
     visual = shot.get("visual") or {}
+    asset_requested = bool(visual.get("asset_ref"))
     asset = asset_path(plan_path, visual.get("asset_ref"))
     speaker_visible = bool(shot.get("speaker_visible", treatment in {"speaker","overlay","split","pip"}))
     if treatment in {"cover","cutaway"} and (not asset or not asset.is_file()):
         raise RuntimeError(f"{shot['id']}: {treatment} requires an existing visual.asset_ref media file")
     if asset and asset.suffix.lower() not in VIDEO_EXT | IMAGE_EXT:
         raise RuntimeError(f"{shot['id']}: unsupported asset type {asset.suffix}; render HTML/JSON scenes to MP4/PNG first")
+    asset_missing = bool(asset_requested and (asset is None or not asset.is_file()))
     if asset and not asset.is_file():
         if treatment in {"cover","cutaway"}:
             raise RuntimeError(f"{shot['id']}: required asset missing: {asset}")
@@ -124,7 +126,8 @@ def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
     cmd=inputs+["-filter_complex",";".join(filters),"-map","[vout]","-an","-r",str(fps),"-c:v","libx264","-preset",preset,"-crf",str(crf),"-pix_fmt","yuv420p","-movflags","+faststart",str(out)]
     run(cmd)
     return {"shot_id":shot["id"],"treatment":treatment,"start_sec":start,"end_sec":end,
-            "asset":str(asset) if asset else None,"asset_used":bool(has_asset),"video":str(out)}
+            "asset":str(asset) if asset else None,"asset_requested":asset_requested,"asset_used":bool(has_asset),
+            "asset_missing":asset_missing,"degraded":bool(asset_missing and treatment in {"overlay","split","pip"}),"video":str(out)}
 
 def main() -> int:
     ap=argparse.ArgumentParser(description=__doc__)
@@ -187,6 +190,7 @@ def main() -> int:
         mux_cmd=[ffmpeg,"-y","-i",str(visual),"-i",str(source),"-map","0:v:0","-map","1:a:0?","-vf",vf,"-c:v","libx264","-preset",args.preset,"-crf",str(args.crf),"-pix_fmt","yuv420p","-r",str(args.fps),"-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t",f"{expected:.6f}","-shortest","-movflags","+faststart",str(out)]
         run(mux_cmd)
         report["audio_mapped_once"]=True
+    report["degradations"]=[{"shot_id":x["shot_id"],"treatment":x["treatment"],"reason":"planned visual asset missing; safely fell back to presenter"} for x in report["shots"] if x.get("degraded")]
     report["status"]="rendered_not_qc_passed"
     report["output_probe"]=probe(out,ffprobe)
     if not args.skip_qc:
@@ -197,7 +201,7 @@ def main() -> int:
         q=subprocess.run(qc_cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
         try: report["qc"]=json.loads(q.stdout)
         except Exception: report["qc"]={"status":"error","stdout":q.stdout[-3000:],"stderr":q.stderr[-3000:]}
-        report["status"]="qc_pass" if q.returncode==0 and report["qc"].get("status")=="pass" else "qc_fail"
+        report["status"]=("qc_pass_degraded" if report["degradations"] else "qc_pass") if q.returncode==0 and report["qc"].get("status")=="pass" else "qc_fail"
         if report["status"]=="qc_fail":
             report_path=args.report.resolve() if args.report else out.with_suffix(".render-report.json")
             report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
