@@ -124,6 +124,9 @@ Synthetic subtitle test
             report=json.loads(report_path.read_text(encoding="utf-8"))
             if report.get("status")!="qc_pass":
                 raise RuntimeError("Final QC did not pass: "+json.dumps(report.get("qc",{}).get("findings",[]),ensure_ascii=False))
+            subtitle_meta=report.get("subtitle_render") or {}
+            if subtitle_meta.get("format")!="ASS" or subtitle_meta.get("cue_count")!=1 or subtitle_meta.get("backing_color")!="#004DA2":
+                raise RuntimeError("Branded ASS subtitle metadata missing or incorrect")
             treatments=[x.get("treatment") for x in report.get("shots",[])]
             expected=["speaker","overlay","split","pip","cover","speaker","cutaway","speaker"]
             if treatments!=expected:
