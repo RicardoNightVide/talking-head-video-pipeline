@@ -23,7 +23,7 @@ def ass_time(value: str) -> str:
     return f"{h}:{minute:02d}:{sec:02d}.{centis:02d}"
 
 def clean_text(value: str) -> str:
-    value = re.sub(r"<br\s*/?>", r"\N", value, flags=re.I)
+    value = re.sub(r"<br\s*/?>", lambda _match: r"\N", value, flags=re.I)
     value = re.sub(r"</?(?:i|b|u)>", "", value, flags=re.I)
     value = re.sub(r"<[^>]+>", "", value)
     value = value.replace("{", r"\{").replace("}", r"\}")
