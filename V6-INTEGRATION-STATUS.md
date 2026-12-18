@@ -22,7 +22,7 @@
 
 1. **FFmpeg / FFprobe 解析器**：显式参数、环境变量、VIDEO_PIPELINE_HOME、已知 WorkBuddy 离线目录与 PATH 多级解析；不要求修改 shell 配置。
 2. **Doubao Desktop Skill 发现**：check_env.py 现在扫描 Doubao Desktop 的 .user_skills 根目录，并与 WorkBuddy / Agents 目录合并检查；同一宿主可以识别豆包侧安装的技能。
-3. **独立 OpenCV 环境引导**：setup_vision_env.py 在独立 vision-venv 安装 NumPy / opencv-python-headless，并验证 cv2 导入、Haar XML 存在且可加载。
+3. **独立 OpenCV 环境引导**：setup_vision_env.py 在独立 vision-venv 安装 NumPy / opencv-python-headless；check_env.py 新增可选 vision_runtime 检查，验证 cv2 导入、Haar XML 存在且可加载。
 4. **人物区域安全交接**：analyze_subject.py 成功结果显式返回 status=pass；apply_subject_analysis.py 校验源文件、时长、画布，将区域写入 shot-plan；检测失败则清空区域并 fail-closed。
 5. **六态统一合成器**：render_visual_timeline.py 实现 speaker / overlay / split / pip / cover / cutaway；支持图片与视频资产；全屏 takeover 缺素材时停止；主持人运镜按镜头计划执行。
 6. **唯一原声与最终合成**：视觉段使用 FFV1 10-bit 无损中间文件，拼接后从 clean A-roll 只映射一次原声；最后叠加固定底部安全带与可选最终 SRT，再统一进行一次 H.264 有损编码。
