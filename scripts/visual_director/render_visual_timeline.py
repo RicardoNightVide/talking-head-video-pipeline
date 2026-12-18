@@ -165,7 +165,7 @@ def main() -> int:
         if abs(float(s["start_sec"])-expected)>0.08: raise SystemExit(f"Timeline gap/overlap before {s.get('id')}: expected {expected:.3f}, got {s['start_sec']}")
         if float(s["end_sec"])<=float(s["start_sec"]): raise SystemExit(f"Invalid duration: {s.get('id')}")
         expected=float(s["end_sec"])
-    if expected>meta["duration"]+0.15: raise SystemExit("Shot plan exceeds source duration")
+    if abs(expected-meta["duration"])>0.15: raise SystemExit("Shot plan must cover the full clean A-roll duration: plan={:.3f}s source={:.3f}s".format(expected,meta["duration"]))
     if abs(expected-float(plan["project"]["duration_sec"]))>0.12: raise SystemExit("Shot plan duration mismatch")
     W,H=map(int,plan["project"]["canvas"])
     if (W,H)!=(meta["width"],meta["height"]): raise SystemExit(f"Canvas {W}x{H} must match source {meta['width']}x{meta['height']} for this renderer")
