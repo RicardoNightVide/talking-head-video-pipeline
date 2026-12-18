@@ -1,3 +1,11 @@
+## 6.0.0-dev.6 — 2026-12-18
+
+- 最终合成器新增 libass / FFmpeg ass filter 前置检查；缺少字幕渲染能力时在开始分段渲染前立即停止，避免无字幕成片或白跑。
+- render-report 增加字幕渲染元数据：ASS 格式、cue 数、字体、白字、#004DA2 半透明蓝底、90ms cue fade、11% 安全边距。
+- 六态 smoke test 现在验证真实 ASS 字幕参与最终 FFmpeg 合成、报告元数据正确，并完成 QC。
+- Skill 报告器进一步要求 Vibe / video-use 等可选模块必须显式记录 invoked 或带原因的 skipped；没有 erduo 五阶段证据与 Wallstreet 完整逐镜字段，不能输出 FULL。
+- GitHub Actions 已通过字幕 + 六态合成 + QC，以及 Skill 报告器完整路径单元测试；Intel Mac / 豆包宿主仍需真实验收。
+
 ## 6.0.0-dev.5 — 2026-12-18
 
 - V6 最终 SRT 不再使用普通白字描边：新增 SRT→ASS 转换，恢复品牌蓝半透明字幕底、白色粗体字与逐 cue 淡入淡出；字幕保留 11% 底部安全边距。
