@@ -42,6 +42,13 @@ check("full-screen cover must return directly to speaker",bad,lambda e:any("retu
 bad=copy.deepcopy(example); bad["shots"][5]["camera"]["to"]["cx"]=0.82
 check("camera crop cannot cut off presenter",bad,lambda e:any("cut off protected presenter" in x for x in e))
 
+
+bad=copy.deepcopy(example); bad["shots"][5]["camera"]["from"]={"scale":1.0,"cx":0.5,"cy":0.5}; bad["shots"][5]["camera"]["to"]={"scale":1.0,"cx":0.56,"cy":0.5}
+check("pan at 1.0x rejected because crop cannot move",bad,lambda e:any("pan_x needs scale >=1.04" in x for x in e))
+
+bad=copy.deepcopy(example); bad["shots"][5]["camera"]["to"]["cx"]=0.60
+check("camera focal point outside source bounds rejected",bad,lambda e:any("outside source bounds" in x for x in e))
+
 for name,ok,errors in checks:
     print(("PASS" if ok else "FAIL")+" - "+name)
     if not ok: print("  "+"; ".join(errors))
