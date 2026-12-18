@@ -122,3 +122,18 @@ python3 scripts/visual_director/setup_vision_env.py
 ```
 
 该命令只创建独立 vision-venv，不修改豆包 Python 或 Docling 环境。分析 clean A-roll 后，使用 `apply_subject_analysis.py` 将检测结果按源文件、时长和画布写入 shot-plan；失败时自动 fail-closed。
+
+
+## V6 知识场景生成
+
+将 v6/examples/knowledge-scene.example.json 或自有知识场景 JSON 转成可交接的 GSAP composition HTML：
+
+```bash
+python3 scripts/visual_director/render_knowledge_scene.py \
+  --scene project/knowledge-scene.json \
+  --duration 8 \
+  --out project/knowledge-scene.html \
+  --html-only
+```
+
+HTML 与同目录 assets 文件夹交给当前 erduo / Vibe 创作链生成实际 MP4。HyperFrames 只作为用户明确批准后的降级选项，命令需追加 --allow-hyperframes-fallback；不会默认绕过 erduo。
