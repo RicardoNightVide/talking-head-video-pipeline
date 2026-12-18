@@ -3,6 +3,7 @@
 from __future__ import annotations
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
+from media_tool_resolver import resolve_tool
 
 ROOT = Path(__file__).resolve().parents[1]
 EXEC = Path(__file__).with_name("execute_camera.py")
@@ -44,14 +45,16 @@ def mean_diff(a, b):
 
 
 def main():
-    for tool in ("ffmpeg", "ffprobe"):
-        if not shutil.which(tool):
-            raise SystemExit(f"SKIP: {tool} is unavailable")
+    try:
+        ffmpeg = resolve_tool("ffmpeg")
+        ffprobe = resolve_tool("ffprobe")
+    except FileNotFoundError as exc:
+        raise SystemExit(f"SKIP: {exc}")
     with tempfile.TemporaryDirectory(prefix="visual-director-camera-test-") as tmp:
         d = Path(tmp)
         still, source, plan_path, output = d/"pattern.ppm", d/"source.mp4", d/"plan.json", d/"camera.mp4"
         write_ppm(still)
-        run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", str(still), "-t", "4", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast", "-y", str(source)])
+        run([ffmpeg, "-hide_banner", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", str(still), "-t", "4", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast", "-y", str(source)])
         plan = {
             "version": "6.0.0",
             "project": {"source_file": str(source), "duration_sec": 4, "canvas": [540, 960], "caption_safe_zone": {"x": 0.04, "y": 0.80, "w": 0.92, "h": 0.17}, "subject_regions": [], "speaker_visibility_target": 0.0, "max_zoom": 1.15},
@@ -61,7 +64,7 @@ def main():
             ]
         }
         plan_path.write_text(json.dumps(plan), encoding="utf-8")
-        run([sys.executable, str(EXEC), "--video", str(source), "--plan", str(plan_path), "--out", str(output), "--fps", "30", "--crf", "18", "--preset", "ultrafast"])
+        run([sys.executable, str(EXEC), "--video", str(source), "--plan", str(plan_path), "--out", str(output), "--fps", "30", "--crf", "18", "--preset", "ultrafast", "--ffmpeg", ffmpeg, "--ffprobe", ffprobe])
         samples = {}
         for key, t in (("push_a", "0.05"), ("push_b", "1.95"), ("pan_a", "2.05"), ("pan_b", "3.95")):
             frame = d/f"{key}.ppm"
