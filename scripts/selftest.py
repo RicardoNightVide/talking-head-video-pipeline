@@ -241,7 +241,7 @@ def check_integration_contract():
 
 def check_v6_subtitles():
     script = os.path.join(SCRIPTS, "visual_director", "srt_to_ass.py")
-    sample = "1\\n00:00:00,000 --> 00:00:02,000\\n第一行\\n第二行\\n\\n2\\n00:00:02,000 --> 00:00:03,200\\n第二条字幕\\n"
+    sample = "1\n00:00:00,000 --> 00:00:02,000\n第一行\n第二行\n\n2\n00:00:02,000 --> 00:00:03,200\n第二条字幕\n"
     with tempfile.TemporaryDirectory(prefix="v6-ass-") as td:
         src, dst = os.path.join(td, "sample.srt"), os.path.join(td, "sample.ass")
         with open(src, "w", encoding="utf-8") as fh:
@@ -255,8 +255,8 @@ def check_v6_subtitles():
         ass = open(dst, encoding="utf-8").read()
         checks = {
             "cue_count": ass.count("Dialogue: ") == 2,
-            "fade": r"\\fad(" in ass,
-            "line_break": r"\\N" in ass,
+            "fade": r"\fad(" in ass,
+            "line_break": r"\N" in ass,
             "brand_blue": "&H88003B7D" in ass,
         }
         # MarginV is derived from canvas height and must equal 211 (11% rounded).
