@@ -15,6 +15,12 @@ def check(name, plan, predicate):
 
 check("valid presenter-first example accepted",copy.deepcopy(example),lambda e:not e)
 
+bad=copy.deepcopy(example)
+bad["shots"][0]["treatment"]="pip"
+bad["shots"][0]["visual"]={"kind":"diagram","purpose":"full-screen diagram behind presenter bubble","source":"vector","asset_ref":None,"full_frame":True,"opacity":1.0,"factual_status":"from_speech"}
+bad["shots"][0]["overlays"]=[{"id":"presenter-bubble","box":{"x":0.05,"y":0.05,"w":0.28,"h":0.28},"role":"hero"}]
+check("PIP without a real asset reference rejected",bad,lambda e:any("requires a visual.asset_ref" in x for x in e))
+
 bad=copy.deepcopy(example); bad["shots"][2]["visual"]["opacity"]=0.45
 check("translucent cover rejected",bad,lambda e:any("opaque" in x for x in e))
 
