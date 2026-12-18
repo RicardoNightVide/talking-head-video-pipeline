@@ -268,6 +268,8 @@ def main():
     plan_test = subprocess.run([sys.executable, os.path.join(SCRIPTS, "validate_director_plan.py"), "--self-test"], capture_output=True, text=True)
     checks.append(_result("director_plan", plan_test.returncode == 0, "导演计划正反例自检通过" if plan_test.returncode == 0 else "导演计划自检失败", None if plan_test.returncode == 0 else (plan_test.stdout + plan_test.stderr)[-500:]))
     checks.append(check_integration_contract())
+    renderer_help = subprocess.run([sys.executable, os.path.join(SCRIPTS, "visual_director", "render_visual_timeline.py"), "--help"], capture_output=True, text=True)
+    checks.append(_result("v6_renderer_cli", renderer_help.returncode == 0, "V6 六态合成器 CLI / imports 可启动" if renderer_help.returncode == 0 else "V6 六态合成器无法启动", None if renderer_help.returncode == 0 else (renderer_help.stdout + renderer_help.stderr)[-1000:]))
     env_report = {}
     if not args.skip_env:
         env_check, env_report = check_env(args.require_ready)
