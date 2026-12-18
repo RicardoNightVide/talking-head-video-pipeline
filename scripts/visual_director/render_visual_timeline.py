@@ -133,6 +133,7 @@ def main() -> int:
     ap.add_argument("--preset",default="medium")
     ap.add_argument("--ffmpeg")
     ap.add_argument("--ffprobe")
+    ap.add_argument("--skip-qc",action="store_true",help="development only; final delivery must run qc_gate")
     args=ap.parse_args()
     ffmpeg=resolve_tool("ffmpeg",args.ffmpeg); ffprobe=resolve_tool("ffprobe",args.ffprobe)
     source=args.video.resolve(); plan_path=args.plan.resolve(); out=args.out.resolve()
@@ -161,16 +162,30 @@ def main() -> int:
         concat_list.write_text("".join(f"file '{p.as_posix()}'\n" for p in segs),encoding="utf-8")
         visual=td/"visual-only.mp4"
         run([ffmpeg,"-y","-f","concat","-safe","0","-i",str(concat_list),"-c","copy","-movflags","+faststart",str(visual)])
-        mux_cmd=[ffmpeg,"-y","-i",str(visual),"-i",str(source),"-map","0:v:0","-map","1:a:0?","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-shortest","-movflags","+faststart"]
+        # Constant bottom caption-safe brand band prevents frame-to-frame black-strip variation.
+        vf="drawbox=x=0:y=ih*0.89:w=iw:h=ih*0.11:color=#003b7d:t=fill,drawbox=x=0:y=ih*0.89:w=iw:h=2:color=#7fb3e6:t=fill"
         if args.srt:
             srt=args.srt.resolve()
             if not srt.is_file(): raise SystemExit(f"SRT not found: {srt}")
-            mux_cmd += ["-vf",f"subtitles='{esc_filter_path(srt)}'"]
-        mux_cmd += [str(out)]
+            vf += f",subtitles='{esc_filter_path(srt)}'"
+        mux_cmd=[ffmpeg,"-y","-i",str(visual),"-i",str(source),"-map","0:v:0","-map","1:a:0?","-vf",vf,"-c:v","libx264","-preset",args.preset,"-crf",str(args.crf),"-pix_fmt","yuv420p","-r",str(args.fps),"-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t",f"{expected:.6f}","-shortest","-movflags","+faststart",str(out)]
         run(mux_cmd)
         report["audio_mapped_once"]=True
     report["status"]="rendered_not_qc_passed"
     report["output_probe"]=probe(out,ffprobe)
+    if not args.skip_qc:
+        qc_script=HERE.parent / "qc_gate.py"
+        qc_cmd=[sys.executable,str(qc_script),"--video",str(out),"--audio-src",str(source),
+                "--width",str(W),"--height",str(H),"--fps",str(args.fps),
+                "--tag","v6_final","--out-dir",str(out.parent),"--ffmpeg",ffmpeg,"--ffprobe",ffprobe,"--json"]
+        q=subprocess.run(qc_cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+        try: report["qc"]=json.loads(q.stdout)
+        except Exception: report["qc"]={"status":"error","stdout":q.stdout[-3000:],"stderr":q.stderr[-3000:]}
+        report["status"]="qc_pass" if q.returncode==0 and report["qc"].get("status")=="pass" else "qc_fail"
+        if report["status"]=="qc_fail":
+            report_path=args.report.resolve() if args.report else out.with_suffix(".render-report.json")
+            report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+            print(json.dumps(report,ensure_ascii=False,indent=2)); return 1
     report["subtitles"]=str(args.srt.resolve()) if args.srt else None
     report["notes"]=["Audio mapped once from clean A-roll after visual assembly.","HTML/JSON scene assets must be rendered to MP4/PNG by the installed creative engine first.","QC is a separate mandatory gate."]
     report_path=args.report.resolve() if args.report else out.with_suffix(".render-report.json")
