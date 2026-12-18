@@ -254,6 +254,8 @@ def validate(plan):
             if kind != "none" or shot.get("overlays"):
                 fail(errors, f"{p}: speaker treatment must not carry B-roll/graphics; use overlay for a purposeful element")
         if treatment in {"overlay", "split", "pip"}:
+            if not visual.get("asset_ref"):
+                fail(errors, f"{p}: {treatment} requires a visual.asset_ref")
             items = shot.get("overlays")
             if not isinstance(items, list):
                 fail(errors, f"{p}.overlays must be an array")
