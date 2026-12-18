@@ -288,7 +288,7 @@ def main():
         html_ok = html_run.returncode == 0 and os.path.isfile(html_out)
         if html_ok:
             generated = open(html_out, encoding="utf-8").read()
-            html_ok = 'data-composition-id=' in generated and 'gsap.timeline' in generated and 'window.__timelines' in generated
+            html_ok = 'data-composition-id=' in generated and 'gsap.timeline' in generated and 'window.__timelines' in generated and '先让任务出现一个明确的入口' in generated
         checks.append(_result("v6_knowledge_html", html_ok, "V6 知识场景 JSON 可生成 GSAP composition HTML" if html_ok else "V6 知识场景 HTML 生成失败", None if html_ok else (html_run.stdout + html_run.stderr)[-1200:]))
     env_report = {}
     if not args.skip_env:
