@@ -99,7 +99,7 @@ def build_html(scene:dict,duration:float,fps:int=30)->str:
             elif action=="rearrange":
                 events.append(f'tl.to("{selector}",{{x:0,y:0,rotation:0,duration:.45,ease:"power2.inOut"}},{at:.3f});')
             elif action=="rotate":
-                events.append(f'tl.fromTo("{selector}",{{rotation:-7}},{{rotation:0,duration:.5,ease:"power2.out"}},{at:.3f});')
+                events.append(f'tl.fromTo("{selector}",{{rotation:-7,y:18,opacity:0}},{{rotation:0,y:0,opacity:1,duration:.5,ease:"power2.out"}},{at:.3f});')
                 seen.add(target)
             elif action=="exit":
                 events.append(f'tl.to("{selector}",{{opacity:0,duration:.28,ease:"power1.in"}},{at:.3f});')
