@@ -59,6 +59,7 @@ def build_html(scene:dict,duration:float,fps:int=30)->str:
         ".role-background{border:0;background:transparent;box-shadow:none}",
         ".role-illustration{background:#edf5ff;color:#102a4c}",
         ".layer-1{z-index:1}.layer-2{z-index:2}.layer-3{z-index:3}.layer-4{z-index:4}.layer-5{z-index:5}.layer-6{z-index:6}.layer-7{z-index:7}",
+        ".takeaway-label{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 12px;border-radius:18px;background:#dbeaff;color:#003b7d;font-size:16px;font-weight:700;line-height:1.2;opacity:0}",
         ".fact-label{position:absolute;right:30px;top:28px;padding:7px 14px;border-radius:18px;background:#003b7d;color:#fff;font-size:14px;letter-spacing:1px}"
     ]
     body=[]
@@ -73,6 +74,22 @@ def build_html(scene:dict,duration:float,fps:int=30)->str:
         style=f"left:{x*540:.2f}px;top:{y*960:.2f}px;width:{w*540:.2f}px;height:{h*960:.2f}px;"
         initial="opacity:0" if motion else "opacity:1"
         body.append(f'<div id="{html.escape(id_map[c["id"]],quote=True)}" class="component role-{role} layer-{min(7,int(c.get("layer",1)))} clip" style="{style}{initial}" data-start="0" data-duration="{duration:.3f}" data-track-index="{i}">{text}</div>')
+    cap_top=float(scene["caption_safe_zone"]["y"])
+    occupied=sorted((float(c["box"]["y"]),float(c["box"]["y"]+c["box"]["h"])) for c in comps)
+    gaps=[]
+    cursor=0.04
+    for top,bottom in occupied:
+        if top-cursor>0: gaps.append((cursor,top))
+        cursor=max(cursor,bottom)
+    if cap_top-cursor>0: gaps.append((cursor,cap_top))
+    takeaway_gap=max(gaps,key=lambda g:g[1]-g[0]) if gaps else None
+    takeaway_at=None
+    if takeaway_gap and takeaway_gap[1]-takeaway_gap[0]>=0.065 and scene.get("learner_takeaway"):
+        takeaway_h=0.055
+        takeaway_y=takeaway_gap[0]+((takeaway_gap[1]-takeaway_gap[0])-takeaway_h)/2
+        takeaway_text=html.escape(str(scene["learner_takeaway"]))
+        body.append(f'<div id="learner-takeaway" class="takeaway-label clip" style="left:8%;top:{takeaway_y*960:.2f}px;width:84%;height:{takeaway_h*960:.2f}px" data-start="0" data-duration="{duration:.3f}" data-track-index="{len(comps)+1}">{takeaway_text}</div>')
+        takeaway_at=min(max(0.2,max(float(e["at"]) for e in scene["events"])+0.15),duration-0.45)
     if scene.get("factual_status")=="illustrative":
         body.append('<div class="fact-label">示意动画</div>')
     events=[]
@@ -108,6 +125,8 @@ def build_html(scene:dict,duration:float,fps:int=30)->str:
             at=min(.15+i*.12,max(0,duration-.55))
             selector="#"+c["id"]
             events.append(f'tl.fromTo("{selector}",{{y:18,opacity:0}},{{y:0,opacity:1,duration:.45,ease:"power3.out"}},{at:.3f});')
+    if takeaway_at is not None:
+        events.append(f'tl.fromTo("#learner-takeaway",{{y:12,opacity:0}},{{y:0,opacity:1,duration:.42,ease:"power3.out"}},{takeaway_at:.3f});')
     event_js="\n  ".join(events)
     return f'''<!doctype html>
 <html lang="zh-CN" data-resolution="portrait">
