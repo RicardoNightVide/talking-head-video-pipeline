@@ -32,6 +32,20 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess:
         raise RuntimeError(f"Command failed ({p.returncode}): {' '.join(map(str,cmd))}\n{p.stderr[-5000:]}")
     return p
 
+def ensure_ass_filter(ffmpeg: str) -> None:
+    """Fail before rendering shots when this FFmpeg build lacks libass support."""
+    p = subprocess.run([ffmpeg, "-hide_banner", "-filters"],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if p.returncode:
+        raise RuntimeError("Unable to inspect FFmpeg filters: " + p.stdout[-2000:])
+    available = any(len(line.split()) >= 3 and line.split()[1] == "ass"
+                    for line in p.stdout.splitlines())
+    if not available:
+        raise RuntimeError("This FFmpeg build has no 'ass' filter (libass). "
+                           "Install/use an FFmpeg build with libass before burning V6 subtitles; "
+                           "the renderer stopped before processing shots.")
+
+
 def asset_path(plan_path: Path, value: str | None) -> Path | None:
     if not value:
         return None
@@ -162,6 +176,8 @@ def main() -> int:
     ap.add_argument("--skip-qc",action="store_true",help="development only; final delivery must run qc_gate")
     args=ap.parse_args()
     ffmpeg=resolve_tool("ffmpeg",args.ffmpeg); ffprobe=resolve_tool("ffprobe",args.ffprobe)
+    if args.srt:
+        ensure_ass_filter(ffmpeg)
     source=args.video.resolve(); plan_path=args.plan.resolve(); out=args.out.resolve()
     plan=json.loads(plan_path.read_text(encoding="utf-8"))
     source_ref=str(plan.get("project",{}).get("source_file","")).strip()
