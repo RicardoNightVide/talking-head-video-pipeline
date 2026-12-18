@@ -24,7 +24,7 @@
 2. **独立 OpenCV 环境引导**：setup_vision_env.py 在独立 vision-venv 安装 NumPy / opencv-python-headless，并验证 cv2 导入、Haar XML 存在且可加载。
 3. **人物区域安全交接**：analyze_subject.py 成功结果显式返回 status=pass；apply_subject_analysis.py 校验源文件、时长、画布，将区域写入 shot-plan；检测失败则清空区域并 fail-closed。
 4. **六态统一合成器**：render_visual_timeline.py 实现 speaker / overlay / split / pip / cover / cutaway；支持图片与视频资产；全屏 takeover 缺素材时停止；主持人运镜按镜头计划执行。
-5. **唯一原声与最终合成**：视觉段先渲染拼接，再从 clean A-roll 只映射一次原声；最后叠加固定底部安全带与可选最终 SRT。
+5. **唯一原声与最终合成**：视觉段使用 FFV1 10-bit 无损中间文件，拼接后从 clean A-roll 只映射一次原声；最后叠加固定底部安全带与可选最终 SRT，再统一进行一次 H.264 有损编码。
 6. **自动最终 QC**：合成器默认调用 qc_gate.py；只有 QC 通过才返回 qc_pass，QC 失败则阻止成功退出。
 7. **回归测试**：GitHub Actions 执行 16 秒、270×480、30fps 合成视频，逐一覆盖六种画面状态；同时验证人物检测成功交接与失败 fail-closed。
 
