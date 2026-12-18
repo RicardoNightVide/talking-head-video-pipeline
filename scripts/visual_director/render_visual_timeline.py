@@ -143,9 +143,10 @@ def main() -> int:
     ffmpeg=resolve_tool("ffmpeg",args.ffmpeg); ffprobe=resolve_tool("ffprobe",args.ffprobe)
     source=args.video.resolve(); plan_path=args.plan.resolve(); out=args.out.resolve()
     plan=json.loads(plan_path.read_text(encoding="utf-8"))
-    declared_source=Path(str(plan.get("project",{}).get("source_file",""))).expanduser()
-    if not str(declared_source):
+    source_ref=str(plan.get("project",{}).get("source_file","")).strip()
+    if not source_ref:
         raise SystemExit("plan.project.source_file is required")
+    declared_source=Path(source_ref).expanduser()
     if not declared_source.is_absolute():
         declared_source=(plan_path.parent/declared_source).resolve()
     if declared_source.resolve()!=source:
