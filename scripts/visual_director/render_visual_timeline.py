@@ -37,6 +37,22 @@ def asset_path(plan_path: Path, value: str | None) -> Path | None:
     p = Path(value).expanduser()
     return p.resolve() if p.is_absolute() else (plan_path.parent / p).resolve()
 
+def brand_band_filter() -> str:
+    top=(0,59,125)       # #003b7d
+    bottom=(0,26,61)     # #001a3d
+    bands=[]
+    count=16
+    step=0.11/count
+    for i in range(count):
+        t=i/(count-1)
+        rgb=tuple(round(top[k]*(1-t)+bottom[k]*t) for k in range(3))
+        color="0x"+"".join(f"{v:02x}" for v in rgb)
+        y=0.89+i*step
+        h=step+0.001
+        bands.append(f"drawbox=x=0:y=ih*{y:.6f}:w=iw:h=ih*{h:.6f}:color={color}:t=fill")
+    bands.append("drawbox=x=0:y=ih*0.89:w=iw:h=2:color=0x7fb3e6:t=fill")
+    return ",".join(bands)
+
 def esc_filter_path(path: Path) -> str:
     return str(path).replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
 
@@ -183,7 +199,7 @@ def main() -> int:
         visual=td/"visual-only.mkv"
         run([ffmpeg,"-y","-f","concat","-safe","0","-i",str(concat_list),"-c","copy","-movflags","+faststart",str(visual)])
         # Constant bottom caption-safe brand band prevents frame-to-frame black-strip variation.
-        vf="drawbox=x=0:y=ih*0.89:w=iw:h=ih*0.11:color=0x003b7d:t=fill,drawbox=x=0:y=ih*0.89:w=iw:h=2:color=0x7fb3e6:t=fill"
+        vf=brand_band_filter()
         if args.srt:
             srt=args.srt.resolve()
             if not srt.is_file(): raise SystemExit(f"SRT not found: {srt}")
