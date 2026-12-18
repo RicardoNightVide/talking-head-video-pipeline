@@ -1,7 +1,7 @@
 # V6.0 集成状态与验收边界
 
 更新时间：2026-12-18  
-当前开发版本：6.0.0-dev.4  
+当前开发版本：6.0.0-dev.5  
 开发分支：v6.0.0-full-production  
 生产基线：archive/pre-rebuild-main-20261217（v4.2.0）
 
@@ -27,7 +27,7 @@
 5. **六态统一合成器**：render_visual_timeline.py 实现 speaker / overlay / split / pip / cover / cutaway；支持图片与视频资产；全屏 takeover 缺素材时停止；主持人运镜按镜头计划执行。
 6. **唯一原声与最终合成**：视觉段使用 FFV1 10-bit 无损中间文件，拼接后从 clean A-roll 只映射一次原声；最后叠加固定底部安全带与可选最终 SRT，再统一进行一次 H.264 有损编码。
 7. **自动最终 QC**：合成器默认调用 qc_gate.py；只有 QC 通过才返回 qc_pass，QC 失败则阻止成功退出。
-8. **回归测试**：GitHub Actions 执行 16 秒、270×480、30fps 合成视频，逐一覆盖六种画面状态；同时验证人物检测成功交接与失败 fail-closed。
+8. **回归测试**：GitHub Actions 执行 16 秒、270×480、30fps 合成视频，逐一覆盖六种画面状态；同时验证人物检测成功交接与失败 fail-closed。\n9. **品牌动态字幕**：新增 SRT→ASS 转换，白色粗体、半透明 #004da2 品牌蓝底、逐条约 90ms 淡入淡出、11% 底部安全边距；字幕作为最后一道视频滤镜叠加，原始 SRT 不改写。\n10. **Skill 调用证据报告器**：新增 skill_integration_report.py 与操作手册；虚报 invoked 会被拒绝，FULL 必须有 erduo 五阶段真实证据和 Wallstreet 每镜完整调度字段。
 
 ## 已通过的自动化验收
 
@@ -46,8 +46,8 @@
 - **真实 OpenCV 安装**：尚未在用户 Intel Mac 的 Python 3.13 WorkBuddy venv 上实际安装并运行；setup 脚本与 CI 交接测试通过不等于用户主机检测成功。
 - **知识场景动态生成**：新增 render_knowledge_scene.py，可按 knowledge-scene Schema 将 JSON 转成 GSAP composition HTML，并在本机发现到 GSAP 时把本地脚本一起打包；该生成器已纳入包自检。
 - **知识动画真实渲染**：默认将生成的 HTML + assets 交给 erduo 主引擎按其当前支持流程处理，并核验真实 MP4/PNG 产物；若不支持该 HTML，必须停止并请求用户明确批准 HyperFrames 降级。Vibe-Knowledge 仅提供按需视觉资产。两条真实宿主渲染路径仍未在用户 Intel Mac / 豆包端验收。
-- **外部 Skill 宿主闭环**：erduo 独立 Director / Creator / Reviewer、Wallstreet 逐镜调度、Vibe-Knowledge 真实资产生成、video-use helper 在豆包桌面端的实际调用仍需核验；不得伪称已调用。
-- **字幕动效**：当前合成器支持最终 SRT 烧录，但尚未把原有动态字幕样式完整迁入六态统一合成链。
+- **外部 Skill 宿主闭环**：报告器与调用记录规则已实现；erduo 独立 Director / Creator / Reviewer、Wallstreet 逐镜调度、Vibe-Knowledge 真实资产生成、video-use helper 在豆包桌面端的实际调用仍需核验；不得伪称已调用。
+- **字幕动效实机验收**：代码已迁入并通过 Ubuntu + FFmpeg/libass 的合成回归；仍需在用户 Intel Mac 的 FFmpeg/libass 环境确认字体回退、中文字形和最终视觉效果。
 - **真实端到端回归**：尚未用用户提供的 Intel Mac / 豆包环境，对 40–50 秒真实素材完成 Stage A → Stage B → 六态合成 → 原声/字幕 → 最终 QC。
 - 尚未发布 release、生成最终安装 ZIP、合并 main。
 
@@ -62,4 +62,4 @@
 5. 最终视频只回贴一次原声，字幕与画面时间轴一致。
 6. qc_gate 通过，关键帧联系表经视觉复核，交付 MP4、SRT、EDL、镜头计划、资产来源、集成报告和 QC JSON。
 
-在上述验收完成前，6.0.0-dev.4 只作为独立开发分支，不替换原生产版本。
+在上述验收完成前，6.0.0-dev.5 只作为独立开发分支，不替换原生产版本。
