@@ -44,3 +44,17 @@ On macOS, the executable path above is valid for the standard venv layout. If `V
 ## Capability boundary
 
 This module performs sparse frontal-face sampling and conservative head/shoulder envelopes. It is not person re-identification, hand tracking, pose estimation, or full-body tracking. A passing runtime does not authorize arbitrary overlays. The existing confidence, multi-face, caption-collision, and manual-review gates remain mandatory.
+
+
+## Shot-plan handoff
+
+After analysis, use the deterministic handoff helper to transfer the detected time-local regions into the shot plan:
+
+```bash
+python3 scripts/visual_director/apply_subject_analysis.py \
+  --plan project/shot-plan.json \
+  --analysis project/subject-analysis.json \
+  --out project/shot-plan-with-subjects.json
+```
+
+The helper checks source identity, duration and canvas. A failed analysis writes an empty subject-region list and a `fail_closed` report; the shot-plan validator then rejects overlay/split shots that require protected subject coordinates. A successful but low-confidence analysis preserves its measured regions and lets the validator reject unsafe windows. It never invents coordinates.
