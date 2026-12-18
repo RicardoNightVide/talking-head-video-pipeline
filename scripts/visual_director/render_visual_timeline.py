@@ -82,10 +82,12 @@ def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
     if treatment == "speaker" or (treatment == "overlay" and not has_asset):
         filters.append("[host]null[vout]")
     elif treatment == "cover" or treatment == "cutaway":
+        filters.append("[host]nullsink")
         filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps},format=yuv420p[vout]")
     elif treatment == "split":
         if not has_asset or not speaker_visible:
             if has_asset:
+                filters.append("[host]nullsink")
                 filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p[vout]")
             else:
                 filters.append("[host]null[vout]")
@@ -97,6 +99,7 @@ def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
     elif treatment == "pip":
         if not has_asset or not speaker_visible:
             if has_asset:
+                filters.append("[host]nullsink")
                 filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p[vout]")
             else:
                 filters.append("[host]null[vout]")
@@ -109,6 +112,7 @@ def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
         if not has_asset:
             filters.append("[host]null[vout]")
         elif not speaker_visible:
+            filters.append("[host]nullsink")
             filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},format=yuv420p[vout]")
         else:
             b=resolve_box(shot,0); x=int(W*float(b["x"])); y=int(H*float(b["y"])); w=max(2,int(W*float(b["w"]))//2*2); h=max(2,int(H*float(b["h"]))//2*2)
