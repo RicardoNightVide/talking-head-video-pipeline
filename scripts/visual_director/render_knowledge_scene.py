@@ -235,7 +235,7 @@ def main()->int:
             result={"status":"html_ready" if gsap_out else "html_ready_missing_gsap",
                     "html":str(args.out.resolve()),"composition_id":slug(scene["id"]),
                     "gsap_asset":str(gsap_out.resolve()) if gsap_out else None,
-                    "next_step":"Hand the composition HTML and assets to erduo for shot integration and final rendering; Vibe-Knowledge may supply visual assets but is not the final renderer."}
+                    "next_step":"Hand the composition HTML and assets to erduo for its supported shot-integration workflow; verify that it actually exports MP4/PNG. If unsupported, stop and request explicit approval for the HyperFrames fallback. Vibe-Knowledge may supply assets but is not the final renderer."}
         elif args.allow_hyperframes_fallback:
             result=render(scene,args.duration,args.out.resolve(),args.fps,args.crf)
         else:
