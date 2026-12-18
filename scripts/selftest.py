@@ -59,6 +59,20 @@ REQUIRED_FILES = [
     "schemas/director-plan.schema.json",
     "examples/director-plan.example.json",
     "scripts/validate_director_plan.py",
+    "scripts/visual_director/media_tool_resolver.py",
+    "scripts/visual_director/execute_camera.py",
+    "scripts/visual_director/camera_smoke_test.py",
+    "scripts/visual_director/extract_review_frames.py",
+    "scripts/visual_director/analyze_subject.py",
+    "scripts/visual_director/validate_shot_plan.py",
+    "scripts/visual_director/validate_knowledge_scene.py",
+    "v6/schemas/shot-plan.schema.json",
+    "v6/schemas/knowledge-scene.schema.json",
+    "v6/examples/shot-plan.example.json",
+    "v6/examples/knowledge-scene.example.json",
+    "v6/references/director-rules.md",
+    "v6/references/knowledge-visuals.md",
+    "v6/templates/paper-cut-task-breakdown.html",
     "references/cost-control.md",
     "references/pitfalls.md",
     "references/troubleshooting.md",
@@ -129,19 +143,20 @@ def check_version():
 
 def check_compile():
     bad = []
-    for fname in sorted(os.listdir(SCRIPTS)):
-        if not fname.endswith(".py"):
-            continue
-        src = os.path.join(SCRIPTS, fname)
+    sources = []
+    for base, _, files in os.walk(SCRIPTS):
+        for fname in files:
+            if fname.endswith(".py"):
+                sources.append(os.path.join(base, fname))
+    for src in sorted(sources):
         try:
             py_compile.compile(src, cfile=os.path.join(tempfile.gettempdir(),
-                                                       "selftest_" + fname + "c"),
+                                                       "selftest_" + str(abs(hash(src))) + ".pyc"),
                                doraise=True)
         except py_compile.PyCompileError as exc:
-            bad.append("{}: {}".format(fname, str(exc).splitlines()[-1][:120]))
+            bad.append("{}: {}".format(os.path.relpath(src, SKILL_DIR), str(exc).splitlines()[-1][:120]))
     return _result("compile", not bad,
-                   "{} 个脚本全部可编译".format(
-                       len([f for f in os.listdir(SCRIPTS) if f.endswith(".py")])),
+                   "{} 个脚本全部可编译".format(len(sources)),
                    "; ".join(bad) if bad else None)
 
 
