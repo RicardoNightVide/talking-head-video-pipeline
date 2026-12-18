@@ -16,7 +16,7 @@ def main():
     ap.add_argument("--out-dir",required=True,type=Path)
     ap.add_argument("--ffmpeg",default=None)
     args=ap.parse_args()
-    try: ffmpeg=resolve_tool(ffmpeg,args.ffmpeg)
+    try: ffmpeg=resolve_tool("ffmpeg",args.ffmpeg)
     except FileNotFoundError as exc: raise SystemExit(str(exc))
     plan=json.loads(args.plan.read_text(encoding="utf-8"))
     args.out_dir.mkdir(parents=True,exist_ok=True)
@@ -28,7 +28,7 @@ def main():
         for label,t in times.items():
             safe="".join(c if c.isalnum() or c in "-_" else "_" for c in str(shot["id"]))
             out=args.out_dir/f"{safe}-{label}-{t:.2f}s.jpg"
-            run(["ffmpeg","-hide_banner","-loglevel","error","-ss",f"{t:.3f}","-i",str(args.video),"-frames:v","1","-q:v","2","-y",str(out)])
+            run([ffmpeg,"-hide_banner","-loglevel","error","-ss",f"{t:.3f}","-i",str(args.video),"-frames:v","1","-q:v","2","-y",str(out)])
             manifest.append({"shot_id":shot["id"],"treatment":shot.get("treatment"),"point":label,"time_sec":round(t,3),"file":out.name})
     (args.out_dir/"review-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     try:
