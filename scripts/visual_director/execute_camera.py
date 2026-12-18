@@ -7,6 +7,7 @@ added once after the visual timeline (including covers/cutaways) is assembled.
 from __future__ import annotations
 import argparse, json, math, shutil, subprocess, sys
 from pathlib import Path
+from media_tool_resolver import resolve_tool
 
 
 def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
@@ -18,8 +19,8 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
     return p
 
 
-def probe(path: Path) -> dict:
-    p = run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)])
+def probe(path: Path, ffprobe: str = "ffprobe") -> dict:
+    p = run([ffprobe, "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)])
     data = json.loads(p.stdout)
     v = next((s for s in data.get("streams", []) if s.get("codec_type") == "video"), None)
     if not v:
@@ -129,16 +130,20 @@ def main() -> int:
     ap.add_argument("--crf", type=int, default=17)
     ap.add_argument("--preset", default="medium")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--ffmpeg", default=None, help="Explicit ffmpeg path; auto-detects WorkBuddy/Doubao local bins")
+    ap.add_argument("--ffprobe", default=None, help="Explicit ffprobe path; auto-detects WorkBuddy/Doubao local bins")
     args = ap.parse_args()
     if args.fps < 1 or args.fps > 120:
         raise SystemExit("--fps must be 1..120")
-    for tool in ("ffmpeg", "ffprobe"):
-        if not shutil.which(tool):
-            raise SystemExit(f"missing dependency: {tool}")
+    try:
+        ffmpeg = resolve_tool("ffmpeg", args.ffmpeg)
+        ffprobe = resolve_tool("ffprobe", args.ffprobe)
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc))
 
     video = args.video.resolve()
     plan = json.loads(args.plan.read_text(encoding="utf-8"))
-    meta = probe(video)
+    meta = probe(video, ffprobe)
     validate_plan_timing(plan, meta["duration"])
     canvas = plan["project"]["canvas"]
     out_w, out_h = map(int, canvas)
@@ -189,7 +194,7 @@ def main() -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     receipt_path = args.out.with_suffix(args.out.suffix + ".camera-receipt.json")
     cmd = [
-        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(video),
+        ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(video),
         "-filter_complex", ";".join(graph), "-map", "[vout]", "-an",
         "-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
         "-r", str(args.fps), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(args.out),
@@ -209,7 +214,7 @@ def main() -> int:
         return 0
 
     run(cmd)
-    rendered = probe(args.out)
+    rendered = probe(args.out, ffprobe)
     if rendered["width"] != out_w or rendered["height"] != out_h:
         raise SystemExit("rendered dimensions do not match plan canvas")
     expected_duration = float(plan["project"]["duration_sec"])
