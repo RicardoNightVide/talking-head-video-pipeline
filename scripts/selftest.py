@@ -288,9 +288,47 @@ def check_integration_reporter():
         final = subprocess.run([sys.executable, script, "finalize", "--report", report],
                                capture_output=True, text=True)
         data = json.load(open(report, encoding="utf-8"))
-        ok = rejected and blocked.returncode == 0 and final.returncode == 0 and data["overall_status"] == "partial"
-        return _result("integration_reporter", ok, "虚报 invoked 被拦截；PARTIAL 状态与证据日志可写入" if ok else "集成报告器门禁测试失败",
-                       None if ok else (fake.stderr + blocked.stderr + final.stderr)[-800:])
+        partial_ok = rejected and blocked.returncode == 0 and final.returncode == 0 and data["overall_status"] == "partial"
+
+        # A simulated complete record must still not become FULL until optional modules
+        # are explicitly marked skipped (or invoked) with reasons/evidence.
+        full_report = os.path.join(td, "full-report.json")
+        evidence = os.path.join(td, "real-test-evidence.txt")
+        with open(evidence, "w", encoding="utf-8") as fh:
+            fh.write("selftest evidence fixture\\n")
+        full_init = subprocess.run([sys.executable, script, "init", "--report", full_report, "--host", "doubao"],
+                                   capture_output=True, text=True)
+        phases = ("director", "fresh_creator", "parent_render", "independent_reviewer", "targeted_revision")
+        phase_results = []
+        for phase in phases:
+            phase_results.append(subprocess.run([sys.executable, script, "record", "--report", full_report,
+                "--module", "erduo-broll-loop-engineering", "--status", "invoked",
+                "--action", "selftest fixture phase", "--exit-code", "0",
+                "--phase", phase, "--evidence", evidence], capture_output=True, text=True).returncode)
+        wallstreet = subprocess.run([sys.executable, script, "record", "--report", full_report,
+            "--module", "wallstreet-explainer", "--status", "invoked",
+            "--action", "selftest fixture camera plan", "--exit-code", "0",
+            "--evidence", evidence, "--shot-count", "1", "--camera-fields-complete"],
+            capture_output=True, text=True)
+        before_skips = subprocess.run([sys.executable, script, "finalize", "--report", full_report],
+                                      capture_output=True, text=True)
+        before = json.load(open(full_report, encoding="utf-8"))
+        no_false_full = before["overall_status"] == "partial"
+        optional_skips = []
+        for module in ("vibe-knowledge", "video-use"):
+            optional_skips.append(subprocess.run([sys.executable, script, "record", "--report", full_report,
+                "--module", module, "--status", "skipped", "--reason", "selftest: optional module not needed"],
+                capture_output=True, text=True).returncode)
+        after_skips = subprocess.run([sys.executable, script, "finalize", "--report", full_report],
+                                     capture_output=True, text=True)
+        after = json.load(open(full_report, encoding="utf-8"))
+        full_ok = (full_init.returncode == 0 and all(x == 0 for x in phase_results)
+                   and wallstreet.returncode == 0 and before_skips.returncode == 0
+                   and no_false_full and all(x == 0 for x in optional_skips)
+                   and after_skips.returncode == 0 and after["overall_status"] == "full")
+        ok = partial_ok and full_ok
+        return _result("integration_reporter", ok, "虚报 invoked 被拦截；FULL 必须有 erduo 五阶段、Wallstreet 完整字段和显式 optional-skip 记录" if ok else "集成报告器门禁测试失败",
+                       None if ok else (fake.stderr + blocked.stderr + final.stderr + wallstreet.stderr + before_skips.stderr + after_skips.stderr)[-1000:])
 
 
 def check_env(require_ready):
