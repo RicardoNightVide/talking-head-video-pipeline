@@ -45,6 +45,7 @@ REQUIRED_FILES = [
     "scripts/build_srt_template.py",
     "scripts/selftest.py",
     "scripts/skill_integration_report.py",
+    "references/skill-integration-reporting.md",
     "scripts/visual_director/srt_to_ass.py",
     "references/environment.md",
     "references/pipeline-stage-a.md",
