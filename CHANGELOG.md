@@ -6,6 +6,7 @@
 - overlay / split / pip 必须声明 asset_ref；运行时可选素材缺失时安全回退主持人画面，并以 qc_pass_degraded 单独报告，不与完整通过混淆。
 - 知识场景 HTML 生成加入 learner_takeaway 自动排版、GSAP timeline 与本地资源交接；HyperFrames 仍需明确批准才可降级使用。
 - 环境自检新增 Doubao Desktop .user_skills 根目录扫描，使豆包内安装的 erduo / Wallstreet / Vibe / HyperFrames skills 能被统一发现，而不是只扫描 WorkBuddy / Agents 目录。
+- check_env 新增可选 vision_runtime 检查，验证独立 vision-venv 中 NumPy、cv2 与 Haar XML 真正可加载；它不阻塞 Stage A/B，但会明确报告人物检测是否就绪。
 
 ## 6.0.0-dev.3 — 2026-12-18
 
