@@ -1,3 +1,10 @@
+## 6.0.0-dev.4 — 2026-12-18
+
+- 统一合成器视觉分段采用 FFV1 10-bit 无损中间文件，最终阶段统一加底部安全带 / SRT，并只进行一次 H.264 有损编码。
+- shot-plan.source_file 支持相对项目目录解析；强制 shot-plan 覆盖完整 clean A-roll 时长，防止音轨与画面时间轴错配。
+- overlay / split / pip 必须声明 asset_ref；运行时可选素材缺失时安全回退主持人画面，并以 qc_pass_degraded 单独报告，不与完整通过混淆。
+- 知识场景 HTML 生成加入 learner_takeaway 自动排版、GSAP timeline 与本地资源交接；HyperFrames 仍需明确批准才可降级使用。
+
 ## 6.0.0-dev.3 — 2026-12-18
 
 - 六态统一合成器完成真实 FFmpeg 合成回归：speaker / overlay / split / pip / cover / cutaway 全部进入 16 秒竖屏测试片。
