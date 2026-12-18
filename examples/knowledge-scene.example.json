@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "id": "task-breakdown-paper-cut",
+  "concept": "把复杂作业拆成容易开始的第一步",
+  "diagram_type": "paper_cut",
+  "spoken_anchor": "大脑需要把一件复杂任务拆成可以开始的小步骤",
+  "learner_takeaway": "先让任务出现一个明确的入口，再逐步推进",
+  "factual_status": "illustrative",
+  "canvas": [540, 960],
+  "background": {"color": "#eef4fc", "opacity": 1.0},
+  "caption_safe_zone": {"x": 0.04, "y": 0.8, "w": 0.92, "h": 0.17},
+  "components": [
+    {"id": "title", "role": "title", "text": "原理示意 · 为什么把任务拆小，更容易开始？", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.12}, "layer": 1, "motion_capable": true},
+    {"id": "whole-task", "role": "object", "text": "完成一整套作业", "box": {"x": 0.16, "y": 0.29, "w": 0.68, "h": 0.12}, "layer": 2, "motion_capable": true},
+    {"id": "step-one", "role": "step", "text": "打开作业本", "box": {"x": 0.16, "y": 0.46, "w": 0.68, "h": 0.09}, "layer": 3, "motion_capable": true},
+    {"id": "step-two", "role": "step", "text": "找到第一道题", "box": {"x": 0.16, "y": 0.56, "w": 0.68, "h": 0.09}, "layer": 4, "motion_capable": true},
+    {"id": "step-three", "role": "step", "text": "只写第一步", "box": {"x": 0.16, "y": 0.66, "w": 0.68, "h": 0.09}, "layer": 5, "motion_capable": true}
+  ],
+  "events": [
+    {"at": 0.35, "action": "enter", "targets": ["whole-task"], "spoken_anchor": "一件复杂任务"},
+    {"at": 1.65, "action": "split", "targets": ["whole-task", "step-one", "step-two", "step-three"], "spoken_anchor": "拆成可以开始的小步骤"},
+    {"at": 2.7, "action": "highlight", "targets": ["step-one"], "spoken_anchor": "先找到一个可以开始的动作"},
+    {"at": 5.6, "action": "reveal", "targets": ["step-three"], "spoken_anchor": "先把第一步变小"}
+  ],
+  "sources": []
+}
