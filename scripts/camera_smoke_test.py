@@ -7,11 +7,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXEC = Path(__file__).with_name("execute_camera.py")
 
+
 def run(cmd):
     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if p.returncode:
         raise RuntimeError(p.stderr[-3000:])
     return p
+
 
 def write_ppm(path: Path, w=540, h=960):
     # A static high-frequency grid/gradient makes crop/zoom movement measurable.
@@ -24,6 +26,7 @@ def write_ppm(path: Path, w=540, h=960):
                 row.extend((grid, (x * 255) // (w - 1), (y * 255) // (h - 1)))
             f.write(row)
 
+
 def read_ppm(path: Path):
     data = path.read_bytes()
     parts = data.split(b"\n", 3)
@@ -33,10 +36,12 @@ def read_ppm(path: Path):
     raw = parts[3]
     return w, h, raw
 
+
 def mean_diff(a, b):
     if len(a) != len(b):
         raise ValueError("frame sizes differ")
     return sum(abs(x-y) for x, y in zip(a, b)) / len(a)
+
 
 def main():
     for tool in ("ffmpeg", "ffprobe"):
@@ -52,7 +57,7 @@ def main():
             "project": {"source_file": str(source), "duration_sec": 4, "canvas": [540, 960], "caption_safe_zone": {"x": 0.04, "y": 0.80, "w": 0.92, "h": 0.17}, "subject_regions": [], "speaker_visibility_target": 0.0, "max_zoom": 1.15},
             "shots": [
                 {"id": "push", "start_sec": 0, "end_sec": 2, "speaker_visible": False, "camera": {"movement": "push_in", "from": {"scale": 1, "cx": 0.5, "cy": 0.5}, "to": {"scale": 1.12, "cx": 0.5, "cy": 0.5}, "easing": "smoothstep"}},
-                {"id": "pan", "start_sec": 2, "end_sec": 4, "speaker_visible": False, "camera": {"movement": "pan_x", "from": {"scale": 1.12, "cx": 0.5, "cy": 0.5}, "to": {"scale": 1.12, "cx": 0.58, "cy": 0.5}, "easing": "smoothstep"}}
+                {"id": "pan", "start_sec": 2, "end_sec": 4, "speaker_visible": False, "camera": {"movement": "pan_x", "from": {"scale": 1.12, "cx": 0.5, "cy": 0.5}, "to": {"scale": 1.12, "cx": 0.54, "cy": 0.5}, "easing": "smoothstep"}}
             ]
         }
         plan_path.write_text(json.dumps(plan), encoding="utf-8")
@@ -67,11 +72,13 @@ def main():
         receipt = json.loads(output.with_suffix(".mp4.camera-receipt.json").read_text(encoding="utf-8"))
         if receipt.get("status") != "pass" or receipt.get("camera_events") != 2:
             raise SystemExit("FAIL: camera execution receipt did not record both events")
+        # Encoded H.264 noise is far below these thresholds on this static image.
         if push_delta < 3.0:
             raise SystemExit(f"FAIL: push-in was not visibly applied (mean pixel delta {push_delta:.2f})")
         if pan_delta < 3.0:
             raise SystemExit(f"FAIL: horizontal pan was not visibly applied (mean pixel delta {pan_delta:.2f})")
         print(json.dumps({"status": "pass", "push_mean_pixel_delta": round(push_delta, 2), "pan_mean_pixel_delta": round(pan_delta, 2), "camera_events": receipt["camera_events"], "rendered": receipt["rendered"]}, indent=2))
+
 
 if __name__ == "__main__":
     try:
