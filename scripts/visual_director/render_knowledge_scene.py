@@ -217,8 +217,25 @@ def main()->int:
         if args.html_only:
             args.out.parent.mkdir(parents=True,exist_ok=True)
             args.out.write_text(markup,encoding="utf-8")
-            result={"status":"html_ready","html":str(args.out.resolve()),"composition_id":slug(scene["id"]),
-                    "next_step":"Hand the composition HTML to the installed erduo/Vibe creative workflow for the approved render asset."}
+            env_report={}
+            try:
+                check=subprocess.run([sys.executable,str(SKILL_ROOT/"scripts"/"check_env.py"),"--json"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+                env_report=json.loads(check.stdout) if check.returncode==0 else {}
+            except Exception:
+                env_report={}
+            commands=env_report.get("commands",{})
+            runtime=Path(commands.get("hyperframes_runtime","/nonexistent"))
+            gsap=find_gsap(runtime,commands.get("skill_roots_checked",[]))
+            gsap_out=None
+            if gsap:
+                assets=args.out.parent/"assets"
+                assets.mkdir(exist_ok=True)
+                gsap_out=assets/"gsap.min.js"
+                shutil.copy2(gsap,gsap_out)
+            result={"status":"html_ready" if gsap_out else "html_ready_missing_gsap",
+                    "html":str(args.out.resolve()),"composition_id":slug(scene["id"]),
+                    "gsap_asset":str(gsap_out.resolve()) if gsap_out else None,
+                    "next_step":"Hand the composition HTML and its assets folder to the installed erduo/Vibe creative workflow for the approved MP4 render."}
         elif args.allow_hyperframes_fallback:
             result=render(scene,args.duration,args.out.resolve(),args.fps,args.crf)
         else:
