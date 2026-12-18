@@ -166,7 +166,7 @@ def check_compile():
 
 def check_doc_links():
     """SKILL.md / references 里点名的相对路径必须真实存在，防止改写后引用漂移。"""
-    pattern = re.compile(r"(references/[A-Za-z0-9_\-./]+\.(?:md|html)|scripts/[A-Za-z0-9_\-]+\.py)")
+    pattern = re.compile(r"(?<![A-Za-z0-9_./-])((?:v6/)?references/[A-Za-z0-9_\-./]+\.(?:md|html)|v6/templates/[A-Za-z0-9_\-./]+\.html|scripts/[A-Za-z0-9_\-./]+\.py)")
     broken = set()
     docs = [os.path.join(SKILL_DIR, "SKILL.md")]
     docs += [os.path.join(REFS, f) for f in os.listdir(REFS) if f.endswith(".md")]
