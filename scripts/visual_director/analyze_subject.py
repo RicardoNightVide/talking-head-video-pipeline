@@ -132,6 +132,7 @@ def main():
         ap.error("--window must be between 1 and 10 seconds")
     try:
         result=analyze(args.video, args.interval, args.window, args.min_face_ratio, args.cascade)
+        result["status"]="pass"
     except Exception as exc:
         failure={"status":"fail","stage":"subject_analysis","error":str(exc),"source_file":str(args.video)}
         out=json.dumps(failure,ensure_ascii=False,indent=2)
