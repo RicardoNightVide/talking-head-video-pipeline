@@ -43,8 +43,8 @@
 ## 尚未完成 / 不得宣称完成
 
 - **真实 OpenCV 安装**：尚未在用户 Intel Mac 的 Python 3.13 WorkBuddy venv 上实际安装并运行；setup 脚本与 CI 交接测试通过不等于用户主机检测成功。
-- **知识场景动态生成**：当前有 knowledge-scene Schema 与纸片动画 HTML 样板；尚未完成从任意 knowledge-scene.json 自动生成完整 HTML composition 的通用生成器。
-- **知识动画真实渲染**：HTML / JSON 场景必须先由当前宿主实际可用的 erduo / HyperFrames 创作渲染链输出 MP4/PNG；当前六态合成器不直接渲染 HTML。
+- **知识场景动态生成**：新增 render_knowledge_scene.py，可按 knowledge-scene Schema 将 JSON 转成 GSAP composition HTML，并在本机发现到 GSAP 时把本地脚本一起打包；该生成器已纳入包自检。
+- **知识动画真实渲染**：默认将生成的 HTML + assets 交给 erduo / Vibe 创作链产出 MP4/PNG；HyperFrames 仅允许用户明确批准后通过 --allow-hyperframes-fallback 降级渲染。两条真实宿主渲染路径仍未在用户 Intel Mac / 豆包端验收。
 - **外部 Skill 宿主闭环**：erduo 独立 Director / Creator / Reviewer、Wallstreet 逐镜调度、Vibe-Knowledge 真实资产生成、video-use helper 在豆包桌面端的实际调用仍需核验；不得伪称已调用。
 - **字幕动效**：当前合成器支持最终 SRT 烧录，但尚未把原有动态字幕样式完整迁入六态统一合成链。
 - **真实端到端回归**：尚未用用户提供的 Intel Mac / 豆包环境，对 40–50 秒真实素材完成 Stage A → Stage B → 六态合成 → 原声/字幕 → 最终 QC。
