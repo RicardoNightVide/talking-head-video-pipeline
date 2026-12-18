@@ -47,6 +47,7 @@ def main() -> int:
             source=work/"source.mp4"
             graphic=work/"graphic.png"
             cutaway=work/"cutaway.mp4"
+            cover=work/"cover.mp4"
             plan_path=work/"shot-plan.json"
             output=work/"v6-six-state-smoke.mp4"
             run(["ffmpeg","-hide_banner","-loglevel","error","-y",
@@ -60,6 +61,10 @@ def main() -> int:
             run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","lavfi",
                  "-i","color=c=0x1b9b70:s=270x480:r=30:d=2","-an",
                  "-c:v","libx264","-preset","ultrafast","-pix_fmt","yuv420p",str(cutaway)])
+            run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","lavfi",
+                 "-i","color=c=0xf0e6d2:s=270x480:r=30:d=2",
+                 "-vf","drawbox=x=30+40*t:y=180:w=120:h=80:color=0x003b7d:t=fill,drawbox=x=80-20*t:y=300:w=90:h=40:color=0xd45b43:t=fill",
+                 "-an","-c:v","libx264","-preset","ultrafast","-pix_fmt","yuv420p",str(cover)])
 
             subject=[{"start_sec":0,"end_sec":16,"box":{"x":0.05,"y":0.10,"w":0.38,"h":0.58},
                       "confidence":0.95,"max_faces":1}]
@@ -67,13 +72,14 @@ def main() -> int:
             box_split=[{"id":"right-panel","box":{"x":0.55,"y":0.20,"w":0.40,"h":0.42},"role":"hero"}]
             box_pip=[{"id":"presenter-bubble","box":{"x":0.05,"y":0.05,"w":0.25,"h":0.15},"role":"hero"}]
             none=visual()
+            overlay_diagram=visual("diagram","graphic.png",False,"A clear explanatory graphic for the spoken concept","vector","from_speech",0.82)
             diagram=visual("diagram","graphic.png",False,"A clear explanatory graphic for the spoken concept","vector","from_speech",1.0)
             pip_visual=visual("diagram","graphic.png",True,"Full-screen explanatory graphic with presenter picture-in-picture","vector","from_speech",1.0)
-            cover_visual=visual("paper_cut","graphic.png",True,"A layered paper-cut scene that explains the concept","vector","illustrative",1.0,3,2)
+            cover_visual=visual("paper_cut","cover.mp4",True,"A layered paper-cut scene that explains the concept","vector","illustrative",1.0,3,2)
             cutaway_visual=visual("real_broll","cutaway.mp4",True,"A full-frame contextual insert illustrating the spoken example","user","illustrative",1.0)
             shots=[
                 shot("s1-speaker",0,"speaker","主持人提出问题","建立问题情境","保持主持人原画并建立开场节奏",True,camera("push_in",1.0,1.05),none),
-                shot("s2-overlay",2,"overlay","解释第一个概念","突出核心关键词","在主持人旁侧展示与口播同步的解释图",True,camera(),diagram,box_overlay),
+                shot("s2-overlay",2,"overlay","解释第一个概念","突出核心关键词","在主持人旁侧展示与口播同步的解释图",True,camera(),overlay_diagram,box_overlay),
                 shot("s3-split",4,"split","比较两个部分","形成并列对照","主持人与知识图解左右分屏展示",True,camera(),diagram,box_split),
                 shot("s4-pip",6,"pip","进入机制解释","图解为主并保留讲者信任感","全屏图解作为主画面并保留主持人小窗",True,camera(),pip_visual,box_pip),
                 shot("s5-cover",8,"cover","总结完整机制","完整理解步骤关系","用全屏纸片图解呈现分步机制",False,camera(),cover_visual,[],True),
