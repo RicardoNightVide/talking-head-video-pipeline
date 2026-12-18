@@ -78,7 +78,7 @@ def render_shot(ffmpeg: str, source: Path, plan: dict, plan_path: Path,
     movement_map={"push_in":"push_in","pull_out":"pull_out","pan_x":"pan_x","pan_y":"pan_y","reframe_cut":"reframe_cut","locked":"locked"}
     cam_for_filter={"movement":movement_map.get(movement,"locked"),"from":cam.get("from",{"scale":1,"cx":.5,"cy":.5}),"to":cam.get("to",{"scale":1,"cx":.5,"cy":.5}),"easing":cam.get("easing","smoothstep")}
     filters.append(f"[0:v]{crop_filter(cam_for_filter,dur,W,H,fps)},setsar=1[host]")
-    if treatment in {"speaker","overlay"} and (not has_asset or not speaker_visible):
+    if treatment == "speaker" or (treatment == "overlay" and not has_asset):
         filters.append("[host]null[vout]")
     elif treatment == "cover" or treatment == "cutaway":
         filters.append(f"[1:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps},format=yuv420p[vout]")
