@@ -2,7 +2,7 @@ name: Skill self-test
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "v6.0.0-full-production"]
   pull_request:
     branches: [main]
 
