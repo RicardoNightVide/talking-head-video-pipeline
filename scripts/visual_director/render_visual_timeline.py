@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from media_tool_resolver import resolve_tool
 from execute_camera import crop_filter, probe
+from validate_shot_plan import validate as validate_shot_plan
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
@@ -138,6 +139,9 @@ def main() -> int:
     ffmpeg=resolve_tool("ffmpeg",args.ffmpeg); ffprobe=resolve_tool("ffprobe",args.ffprobe)
     source=args.video.resolve(); plan_path=args.plan.resolve(); out=args.out.resolve()
     plan=json.loads(plan_path.read_text(encoding="utf-8"))
+    validation_errors, validation_warnings = validate_shot_plan(plan)
+    if validation_errors:
+        raise SystemExit("Shot plan validation failed: " + " | ".join(validation_errors))
     meta=probe(source,ffprobe)
     shots=plan.get("shots") or []
     if not shots: raise SystemExit("plan.shots is empty")
@@ -151,7 +155,7 @@ def main() -> int:
     W,H=map(int,plan["project"]["canvas"])
     if (W,H)!=(meta["width"],meta["height"]): raise SystemExit(f"Canvas {W}x{H} must match source {meta['width']}x{meta['height']} for this renderer")
     out.parent.mkdir(parents=True,exist_ok=True)
-    report={"status":"running","source":str(source),"plan":str(plan_path),"output":str(out),"shots":[],"audio_source":str(source),"audio_mapped_once":False,"subtitles":None}
+    report={"status":"running","source":str(source),"plan":str(plan_path),"output":str(out),"shots":[],"audio_source":str(source),"audio_mapped_once":False,"subtitles":None,"plan_warnings":validation_warnings}
     with tempfile.TemporaryDirectory(prefix="v6-visual-") as td:
         td=Path(td); segs=[]
         for i,shot in enumerate(shots):
