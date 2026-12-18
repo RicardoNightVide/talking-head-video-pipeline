@@ -163,7 +163,7 @@ def main() -> int:
         visual=td/"visual-only.mp4"
         run([ffmpeg,"-y","-f","concat","-safe","0","-i",str(concat_list),"-c","copy","-movflags","+faststart",str(visual)])
         # Constant bottom caption-safe brand band prevents frame-to-frame black-strip variation.
-        vf="drawbox=x=0:y=ih*0.89:w=iw:h=ih*0.11:color=#003b7d:t=fill,drawbox=x=0:y=ih*0.89:w=iw:h=2:color=#7fb3e6:t=fill"
+        vf="drawbox=x=0:y=ih*0.89:w=iw:h=ih*0.11:color=0x003b7d:t=fill,drawbox=x=0:y=ih*0.89:w=iw:h=2:color=0x7fb3e6:t=fill"
         if args.srt:
             srt=args.srt.resolve()
             if not srt.is_file(): raise SystemExit(f"SRT not found: {srt}")
