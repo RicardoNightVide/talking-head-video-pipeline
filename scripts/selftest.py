@@ -60,6 +60,7 @@ REQUIRED_FILES = [
     "examples/director-plan.example.json",
     "scripts/validate_director_plan.py",
     "scripts/visual_director/media_tool_resolver.py",
+    "scripts/visual_director/selftest.py",
     "scripts/visual_director/execute_camera.py",
     "scripts/visual_director/camera_smoke_test.py",
     "scripts/visual_director/extract_review_frames.py",
