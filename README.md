@@ -2,7 +2,7 @@
 
 可在豆包或 WorkBuddy 任一软件内运行的口播视频流水线 Skill：两步剪辑（auto-editor + 本地 Whisper）→ SRT / 逐字稿 → erduo v1.1.1 父 Skill 角色接力作为 B-roll 主引擎；Wallstreet 提供镜头调度、Vibe-Knowledge 提供按需视觉资产、video-use 提供转写/时间线辅助。
 
-v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；v4.2 的模块接口、导演计划校验和包自检由 CI 验证。erduo 上游 v1.1.1 已停止维护，且 Doubao / WorkBuddy 不在其官方支持矩阵内；四个模块的真实宿主调用与最终视觉效果仍需在用户本机用真实素材验收。当前版本 `4.2.0`（见 `VERSION` / `CHANGELOG.md`）。
+v3.x 本地剪辑/HyperFrames 降级链路曾在真实口播片上实测；原生产基线 v4.2.0 保留在归档分支。当前 V6 开发分支版本为 `6.0.0-dev.3`，已通过 GitHub Actions 的六态 FFmpeg 合成与 QC 合成回归，但尚未完成用户 Intel Mac / 豆包真实素材验收。erduo 上游 v1.1.1 已停止维护，Doubao / WorkBuddy 不在其官方支持矩阵内；外部 Skill 的宿主调用必须在实际环境中核验。
 
 ## 目录结构
 
@@ -113,3 +113,12 @@ python3 scripts/visual_director/render_visual_timeline.py \
 ```
 
 `visual.asset_ref` 必须指向已存在的 PNG/JPG/WEBP 或 MP4/MOV/WEBM/MKV 文件，路径相对 shot-plan JSON。cover/cutaway 缺少素材会停止渲染；其他状态缺少素材时按安全策略退回主持人画面。当前脚本不直接渲染 HTML/JSON 场景，必须先由当前宿主已安装的 HyperFrames / erduo 创作链产出真实媒体文件。正常执行自动调用 `qc_gate.py`；只有 QC 返回 pass 才报告 qc_pass。此渲染器目前仍需真实宿主端到端验收，不能视为 V6 正式发布。
+
+
+## V6 人物检测环境（首次使用时）
+
+```bash
+python3 scripts/visual_director/setup_vision_env.py
+```
+
+该命令只创建独立 vision-venv，不修改豆包 Python 或 Docling 环境。分析 clean A-roll 后，使用 `apply_subject_analysis.py` 将检测结果按源文件、时长和画布写入 shot-plan；失败时自动 fail-closed。
