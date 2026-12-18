@@ -23,6 +23,8 @@ def main() -> int:
         raise SystemExit("plan.project must be an object")
     expected=Path(str(project.get("source_file",""))).expanduser()
     actual=Path(str(analysis.get("source_file",""))).expanduser()
+    if expected and not expected.is_absolute(): expected=(args.plan.parent/expected).resolve()
+    if actual and not actual.is_absolute(): actual=(Path.cwd()/actual).resolve()
     if expected and actual and expected.resolve()!=actual.resolve():
         raise SystemExit(f"Source mismatch: plan={expected} analysis={actual}")
     failed=analysis.get("status")=="fail" or not isinstance(analysis.get("subject_regions"),list)
