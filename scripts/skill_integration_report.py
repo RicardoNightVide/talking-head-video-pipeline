@@ -123,7 +123,13 @@ def finalize(args):
                      and report["director_coverage"].get("camera_fields_complete") is True
                      and report["director_coverage"].get("shot_count", 0) > 0)
     erduo_ok = modules["erduo-broll-loop-engineering"]["status"] == "invoked" and required_loop
-    hard_block = any(m["status"] in ("partial", "blocked") for m in modules.values())
+    # A later successful retry must not erase a prior blocked/partial stage.
+    # Keep the entire task history fail-closed rather than trusting only the latest status.
+    hard_block = any(
+        m["status"] in ("partial", "blocked")
+        or any(e.get("status") in ("partial", "blocked") for e in m.get("events", []))
+        for m in modules.values()
+    )
     unresolved = any(
         m["status"] == "available"
         or (m["status"] == "skipped" and not any(e.get("status") == "skipped" for e in m["events"]))

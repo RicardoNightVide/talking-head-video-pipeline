@@ -326,8 +326,28 @@ def check_integration_reporter():
                    and wallstreet.returncode == 0 and before_skips.returncode == 0
                    and no_false_full and all(x == 0 for x in optional_skips)
                    and after_skips.returncode == 0 and after["overall_status"] == "full")
+        # A later successful retry must not erase a historical PARTIAL event.
+        tainted_report = os.path.join(td, "tainted-report.json")
+        with open(full_report, encoding="utf-8") as src_fh, open(tainted_report, "w", encoding="utf-8") as dst_fh:
+            dst_fh.write(src_fh.read())
+        taint_event = subprocess.run([sys.executable, script, "record", "--report", tainted_report,
+            "--module", "wallstreet-explainer", "--status", "partial",
+            "--reason", "selftest: simulated initial camera-plan failure"], capture_output=True, text=True)
+        recovery_event = subprocess.run([sys.executable, script, "record", "--report", tainted_report,
+            "--module", "wallstreet-explainer", "--status", "invoked",
+            "--action", "selftest fixture successful retry", "--exit-code", "0",
+            "--evidence", evidence, "--shot-count", "1", "--camera-fields-complete"],
+            capture_output=True, text=True)
+        tainted_finalize = subprocess.run([sys.executable, script, "finalize", "--report", tainted_report],
+                                           capture_output=True, text=True)
+        tainted = json.load(open(tainted_report, encoding="utf-8"))
+        history_fail_closed = (taint_event.returncode == 0 and recovery_event.returncode == 0
+                               and tainted_finalize.returncode == 0
+                               and tainted["modules"]["wallstreet-explainer"]["status"] == "invoked"
+                               and tainted["overall_status"] == "partial")
+        full_ok = full_ok and history_fail_closed
         ok = partial_ok and full_ok
-        return _result("integration_reporter", ok, "虚报 invoked 被拦截；FULL 必须有 erduo 五阶段、Wallstreet 完整字段和显式 optional-skip 记录" if ok else "集成报告器门禁测试失败",
+        return _result("integration_reporter", ok, "虚报 invoked 被拦截；FULL 必须有 erduo 五阶段、Wallstreet 完整字段、显式 optional-skip，且历史 PARTIAL 不可被后续成功覆盖" if ok else "集成报告器门禁测试失败",
                        None if ok else (fake.stderr + blocked.stderr + final.stderr + wallstreet.stderr + before_skips.stderr + after_skips.stderr)[-1000:])
 
 
