@@ -69,6 +69,16 @@ def record(args):
     evidence = [Path(x).expanduser() for x in (args.evidence or [])]
     outputs = [Path(x).expanduser() for x in (args.output or [])]
     missing = [str(p) for p in evidence + outputs if not p.exists()]
+    if args.status == "invoked" and args.module == "erduo-broll-loop-engineering" and args.phase:
+        current_paths = {str(p.resolve()) for p in evidence + outputs}
+        prior_phase_paths = set()
+        for prior in report["modules"][args.module]["events"]:
+            if prior.get("phase") and prior.get("phase") != args.phase:
+                prior_phase_paths.update(prior.get("evidence", []))
+                prior_phase_paths.update(prior.get("outputs", []))
+        reused = sorted(current_paths & prior_phase_paths)
+        if reused:
+            raise SystemExit("拒绝记录 erduo 阶段证据：不同阶段不能复用同一文件：" + ", ".join(reused))
     if args.status == "invoked":
         if not args.action:
             raise SystemExit("拒绝记录 invoked：必须提供真实执行的 action/tool 命令")
@@ -79,7 +89,7 @@ def record(args):
         if missing:
             raise SystemExit("拒绝记录 invoked：证据/产物文件不存在：" + ", ".join(missing))
     event = {
-        "timestamp": now(), "status": args.status, "action": args.action,
+        "timestamp": now(), "status": args.status, "phase": args.phase, "action": args.action,
         "exit_code": args.exit_code, "skill_path": args.skill_path,
         "version": args.version, "evidence": [str(p.resolve()) for p in evidence],
         "outputs": [str(p.resolve()) for p in outputs], "reason": args.reason

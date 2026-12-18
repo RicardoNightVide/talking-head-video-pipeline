@@ -1,3 +1,10 @@
+## 6.0.0-dev.9 — 2026-12-18
+
+- 加固 erduo 证据门禁：Director、fresh Creator、Parent render、independent Reviewer、targeted revision 五阶段必须分别提交不同的真实证据/产物文件，禁止重复使用同一 plan 或日志凑齐五阶段。
+- 集成报告事件现在保存 phase 字段，并对跨阶段证据路径复用直接拒绝。
+- 增加回归测试：验证五阶段证据独立、历史 PARTIAL 无法被后续成功覆盖。
+- 继续保留 dev.8 的历史失败状态 fail-closed 规则。
+
 ## 6.0.0-dev.8 — 2026-12-18
 
 - 加固 Skill 集成报告器：历史任一阶段出现 PARTIAL / BLOCKED，即使后续重试成功，也不能把整次任务追认为 FULL，避免最新状态覆盖失败历史。

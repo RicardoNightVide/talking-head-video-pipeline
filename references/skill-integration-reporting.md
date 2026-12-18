@@ -76,7 +76,7 @@ python3 scripts/skill_integration_report.py record --report skill-integration-re
   --version "1.1.1" --phase director --evidence "broll-plan.json"
 ```
 
-把 `--phase` 依次替换为 `fresh_creator`、`parent_render`、`independent_reviewer`、`targeted_revision`。每次证据文件都必须真实存在。
+把 `--phase` 依次替换为 `fresh_creator`、`parent_render`、`independent_reviewer`、`targeted_revision`。每次证据文件都必须真实存在；erduo 五个阶段必须分别提供不同的阶段产物/证据文件，不能把同一个 plan 或日志重复登记为五个阶段的证据。报告器会拒绝跨阶段复用同一路径。
 
 ### Wallstreet
 

@@ -300,11 +300,16 @@ def check_integration_reporter():
                                    capture_output=True, text=True)
         phases = ("director", "fresh_creator", "parent_render", "independent_reviewer", "targeted_revision")
         phase_results = []
+        phase_evidence = {}
         for phase in phases:
+            phase_file = os.path.join(td, "evidence-" + phase + ".txt")
+            with open(phase_file, "w", encoding="utf-8") as fh:
+                fh.write("phase-specific selftest evidence: " + phase + "\\n")
+            phase_evidence[phase] = phase_file
             phase_results.append(subprocess.run([sys.executable, script, "record", "--report", full_report,
                 "--module", "erduo-broll-loop-engineering", "--status", "invoked",
                 "--action", "selftest fixture phase", "--exit-code", "0",
-                "--phase", phase, "--evidence", evidence], capture_output=True, text=True).returncode)
+                "--phase", phase, "--evidence", phase_file], capture_output=True, text=True).returncode)
         wallstreet = subprocess.run([sys.executable, script, "record", "--report", full_report,
             "--module", "wallstreet-explainer", "--status", "invoked",
             "--action", "selftest fixture camera plan", "--exit-code", "0",
@@ -314,6 +319,12 @@ def check_integration_reporter():
                                       capture_output=True, text=True)
         before = json.load(open(full_report, encoding="utf-8"))
         no_false_full = before["overall_status"] == "partial"
+        duplicate_phase_evidence = subprocess.run([sys.executable, script, "record", "--report", full_report,
+            "--module", "erduo-broll-loop-engineering", "--status", "invoked",
+            "--action", "selftest attempted evidence reuse", "--exit-code", "0",
+            "--phase", "targeted_revision", "--evidence", phase_evidence["director"]],
+            capture_output=True, text=True)
+        evidence_reuse_blocked = duplicate_phase_evidence.returncode != 0
         optional_skips = []
         for module in ("vibe-knowledge", "video-use"):
             optional_skips.append(subprocess.run([sys.executable, script, "record", "--report", full_report,
@@ -324,7 +335,7 @@ def check_integration_reporter():
         after = json.load(open(full_report, encoding="utf-8"))
         full_ok = (full_init.returncode == 0 and all(x == 0 for x in phase_results)
                    and wallstreet.returncode == 0 and before_skips.returncode == 0
-                   and no_false_full and all(x == 0 for x in optional_skips)
+                   and no_false_full and evidence_reuse_blocked and all(x == 0 for x in optional_skips)
                    and after_skips.returncode == 0 and after["overall_status"] == "full")
         # A later successful retry must not erase a historical PARTIAL event.
         tainted_report = os.path.join(td, "tainted-report.json")
