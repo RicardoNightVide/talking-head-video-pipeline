@@ -67,7 +67,13 @@ talking-head-video-pipeline/
 把整个目录放到本机 Skill 搜索路径之一：
 
 - `~/.workbuddy/skills/talking-head-video-pipeline/`
-- 或 `~/Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace/.skills/talking-head-video-pipeline/`
+- 豆包 Desktop：`~/Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace/.user_skills/talking-head-video-pipeline/`
+
+豆包 macOS 可直接通过安装脚本安装 ZIP（先备份同名旧版）：
+
+```bash
+bash scripts/install.sh talking-head-video-pipeline-6.0.0-dev.10.zip --doubao
+```
 
 装完先跑包自检：
 

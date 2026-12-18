@@ -12,10 +12,12 @@
 #   2. 已安装旧版时整目录备份到 ~/.workbuddy/skill-backups/<名字>-<时间戳>
 #   3. 镜像到 ~/.workbuddy/skills/talking-head-video-pipeline（排除 __pycache__/.DS_Store）
 #   4. 跑 check_env.py 与 selftest.py，把结论打出来
-# 环境变量: WORKBUDDY_SKILLS_DIR 可覆盖安装根目录
+# 豆包安装: bash scripts/install.sh pkg.zip --doubao
+# 环境变量: WORKBUDDY_SKILLS_DIR / DOUBAO_SKILLS_DIR 可覆盖安装根目录
 set -euo pipefail
 
 NAME="talking-head-video-pipeline"
+HOST_MODE="workbuddy"
 SKILLS_DIR="${WORKBUDDY_SKILLS_DIR:-$HOME/.workbuddy/skills}"
 TARGET="$SKILLS_DIR/$NAME"
 BACKUP_ROOT="$HOME/.workbuddy/skill-backups"
@@ -25,10 +27,20 @@ SRC_ARG=""
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=1 ;;
+    --doubao) HOST_MODE="doubao" ;;
+    --workbuddy) HOST_MODE="workbuddy" ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) SRC_ARG="$arg" ;;
   esac
 done
+
+if [ "$HOST_MODE" = "doubao" ]; then
+  if [ "$(uname -s)" != "Darwin" ]; then
+    die "--doubao 当前自动安装目标仅支持 macOS；请在豆包 Skill 管理界面手动导入"
+  fi
+  SKILLS_DIR="${DOUBAO_SKILLS_DIR:-$HOME/Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace/.user_skills}"
+  TARGET="$SKILLS_DIR/$NAME"
+fi
 
 say() { printf '%s\n' "$*"; }
 die() { printf '✗ %s\n' "$*" >&2; exit 1; }
@@ -69,6 +81,7 @@ fi
 
 VERSION="$(cat "$SRC_ROOT/VERSION" 2>/dev/null || echo unknown)"
 say "版本: v$VERSION"
+say "宿主: $HOST_MODE"
 say "目标: $TARGET"
 
 # ---------- 2. 备份 ----------
@@ -100,8 +113,12 @@ PY="${PYTHON:-python3}"
 say ""
 say "== 环境自检 =="
 set +e
-"$PY" "$TARGET/scripts/check_env.py" --write-env "$HOME/.workbuddy/video-pipeline/env.sh" >/dev/null 2>&1
-ENV_RC=$?
+if [ "$HOST_MODE" = "workbuddy" ]; then
+  "$PY" "$TARGET/scripts/check_env.py" --write-env "$HOME/.workbuddy/video-pipeline/env.sh" >/dev/null 2>&1
+  ENV_RC=$?
+else
+  ENV_RC=0
+fi
 "$PY" "$TARGET/scripts/check_env.py" | sed -n '1,12p'
 say ""
 say "== 包自检 =="
@@ -111,7 +128,11 @@ set -e
 
 say ""
 if [ "$ST_RC" -eq 0 ]; then
-  say "✓ 安装完成。阶段 B 渲染前先执行: source $HOME/.workbuddy/video-pipeline/env.sh"
+  if [ "$HOST_MODE" = "workbuddy" ]; then
+    say "✓ 安装完成。阶段 B 渲染前先执行: source $HOME/.workbuddy/video-pipeline/env.sh"
+  else
+    say "✓ 文件已安装到豆包 Desktop Skill 目录。请刷新/重启豆包后运行包自检。"
+  fi
 else
   say "✗ 包装上了，但自检没过，按上面的 FAIL 项修完再用（旧版在 $BACKUP_ROOT）"
 fi
