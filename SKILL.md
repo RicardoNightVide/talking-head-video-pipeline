@@ -267,7 +267,7 @@ python3 <skill_dir>/scripts/preflight_composition.py --assert-index shots/index.
 4. **成片复核**：重新转写确认删减正确、扫黑段/长静音/削波
 5. **字幕交付**：对最终成片重新转写导出 SRT + 逐字稿 txt + 带时间码 md（含同音字校对表与待确认清单）
 
-## 阶段 B · 动效包装（概要）
+## 阶段 B · 动效包装（概要）\n\n**V6 调用证据门禁：** 每次任务开始时先用 `scripts/skill_integration_report.py init` 创建 `skill-integration-report.json`；每次真实读取/调用 erduo、Wallstreet、Vibe-Knowledge、video-use 后，使用 `record` 写入 action、退出码和真实存在的证据/产物；结束时执行 `finalize`。禁止仅凭安装存在记录 invoked。详细命令见 `references/skill-integration-reporting.md`。
 
 详细 SOP、镜头规划规则、专业 Skill 调用契约与质检项见 **references/pipeline-stage-b.md** 和 **references/skill-integration-contract.md**；**HyperFrames 降级路径、命令、实测坑与可复制模板见 references/stage-b-rendering.md**。骨架：
 
@@ -284,7 +284,7 @@ python3 <skill_dir>/scripts/preflight_composition.py --assert-index shots/index.
 ## Resources
 
 - `scripts/check_env.py` — **Step 0 必跑**：环境自检，输出绝对路径与 ready/degraded/blocked 状态；`--write-env <path>` 落盘 env.sh（v3.8）
-- `scripts/selftest.py` — **v3.8 · 安装校验**：包自检（文件/版本/编译/文档引用/模板门禁/环境六项），`--json`、`--require-ready`、`--skip-env`，fail 退出码 1
+- `scripts/selftest.py` — **V6 · 安装校验**：包自检（文件/版本/编译/文档引用/模板门禁/六态合成/字幕 ASS/Skill 调用报告器/环境检查），`--json`、`--require-ready`、`--skip-env`，fail 退出码 1
 - `scripts/install.sh` — **v3.8 · 一键安装/升级**：吃 zip 或目录，自动备份旧版、装完自动自检，`--dry-run` 预演
 - `VERSION` / `CHANGELOG.md` — **v3.8**：当前版本号与逐版变更记录（selftest 会校验两者一致）
 - `scripts/preflight_composition.py` — **v3.6 · Step 0.5 必跑**：渲染前静态门禁，12 类断言 + 时间轴覆盖/连续性 + 实验三断言；`--json`，fail 退出码 1
@@ -296,7 +296,7 @@ python3 <skill_dir>/scripts/preflight_composition.py --assert-index shots/index.
 - `scripts/build_srt_template.py` — **v3.2 新增模板**：字符级对齐生成 SRT / 逐字稿 / 带时间码 md（响度归一化后 `spacing=0` 时的退化方案）
 - `references/pipeline-stage-a.md` — 两步剪辑完整流水线（命令、参数、复核清单）
 - `references/pipeline-stage-b.md` — erduo 主引擎与专业 Skill 协作 SOP（镜头规划、资产生成、返修与质检）
-- `references/skill-integration-contract.md` — erduo / Wallstreet / Vibe-Knowledge / video-use 的真实调用边界与输入输出契约
+- `references/skill-integration-contract.md` — erduo / Wallstreet / Vibe-Knowledge / video-use 的真实调用边界与输入输出契约\n- `references/skill-integration-reporting.md` — V6 外部 Skill 调用证据记录、命令示例与状态门禁
 - `references/stage-b-rendering.md` — **v3.3 新增**：阶段 B 首次跑通的 HyperFrames 确定性渲染路径（资源本地化、项目结构、composition 契约、lint 预检、渲染命令、拼接、独立审核、9 个实测坑表）
 - `references/templates/broll/` — **v3.9**：11 个可直接改用的 composition 模板，**分属 6 种骨架家族可轮换**：shot1–5 玻璃拟态系（5 镜成片版，已内嵌字幕 + 素材决策页）、shot6 全屏概念图解（番茄钟圆盘/循环流程）、shot7 对比双卡（误区 vs 正解）、shot8 关键词大字报（金句/关键词轰炸）、shot9 主持人+浮动证据窗、shot10 递进链落到结论；shot6–10 均已通过 preflight 门禁与 lint（assets 需复制进真实项目）
 - `references/broll-variety.md` — **v3.7 新增 · 阶段 B 出分镜 plan 前必读**：样式多样性规则（按时长分档设置骨架数量、同构即 revise）、概念驱动图解流程（先检索再设计，映射表）、结尾节奏规范、停顿剪辑精进清单、模板库对照表与分镜验收清单
