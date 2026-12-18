@@ -83,3 +83,23 @@ erduo 交付的 B-roll 镜头必须保留原始 cue / 输出时间轴映射。�
 ## 7. 本仓库自有 HyperFrames 模板 fallback（仅用户明确同意降级时）
 
 仅当 erduo 不可用或宿主不兼容，且用户明确接受降级后，才允许使用本仓库自有的 HyperFrames + GSAP 通用模板（不是 erduo 自身锁定的 HyperFrames runtime 主链）。此路径必须标注 `fallback_engine=hyperframes`，不能宣称完成 erduo 原生创作接力；Wallstreet camera_direction 和 Vibe 真实图片资产仍必须落到镜头中。渲染前继续执行 `preflight_composition.py`，渲染后执行 `qc_gate.py` 和关键帧复核。
+
+
+## 8. V6 六态统一主时间轴合成
+
+完成 erduo 镜头创作、Wallstreet 调度字段核验、Vibe 资产落镜之后，使用 scripts/visual_director/render_visual_timeline.py 作为唯一主时间轴装配器。它不生成替代性 B-roll，也不覆盖 erduo 的镜头创作权。
+
+六种状态的执行定义：
+
+| treatment | 合成行为 | 缺少素材时 |
+|---|---|---|
+| speaker | 主持人全画面 + 计划内运镜 | 继续主持人画面 |
+| overlay | 主持人全画面，素材按 overlays[0].box 叠加 | 回退主持人画面并记录 |
+| split | 主持人与素材左右分屏 | 有主持人则主持人全画面；无主持人则素材全屏 |
+| pip | 素材全屏，主持人按 overlays[0].box 缩小叠加 | 素材存在但主持人隐藏时素材全屏 |
+| cover | 素材全屏覆盖主持人 | 缺素材即停止 |
+| cutaway | 真实素材全屏切出 | 缺素材即停止 |
+
+资产引用支持 PNG/JPG/WEBP 与 MP4/MOV/M4V/WEBM/MKV；相对路径以 shot-plan JSON 所在目录为基准。HTML/JSON 知识场景不能直接传入合成器，必须先由当前宿主实际安装的 HyperFrames / erduo 渲染链输出媒体文件。不得用静态占位图冒充知识动画。
+
+合成器从 clean A-roll 读取每段主持人画面，视觉段拼接后只从同一 clean A-roll 映射一次原声；字幕在最后阶段叠加。固定底部品牌/字幕安全带沿用既有 #003b7d 深蓝与亮边规则。渲染后自动调用 qc_gate.py，传入 clean A-roll 作为音频时长基准。只有 qc_gate.status=pass 才能报告 QC 通过。当前仍须在豆包 Intel Mac 宿主用真实 9:16 HEVC 素材完成端到端回归。
