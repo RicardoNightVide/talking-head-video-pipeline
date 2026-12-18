@@ -34,6 +34,7 @@ def union(boxes):
     return {"x": round(x, 4), "y": round(y, 4), "w": round(r-x, 4), "h": round(bot-y, 4)}
 
 def analyze(video: Path, interval: float, window: float, min_face_ratio: float, cascade_override: Path | None = None):
+    video = video.expanduser().resolve()
     try:
         import cv2
     except ImportError as exc:
@@ -134,7 +135,7 @@ def main():
         result=analyze(args.video, args.interval, args.window, args.min_face_ratio, args.cascade)
         result["status"]="pass"
     except Exception as exc:
-        failure={"status":"fail","stage":"subject_analysis","error":str(exc),"source_file":str(args.video)}
+        failure={"status":"fail","stage":"subject_analysis","error":str(exc),"source_file":str(args.video.expanduser().resolve())}
         out=json.dumps(failure,ensure_ascii=False,indent=2)
         if args.out:
             args.out.parent.mkdir(parents=True,exist_ok=True)
