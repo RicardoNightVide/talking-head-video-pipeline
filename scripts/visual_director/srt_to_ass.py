@@ -23,11 +23,11 @@ def ass_time(value: str) -> str:
     return f"{h}:{minute:02d}:{sec:02d}.{centis:02d}"
 
 def clean_text(value: str) -> str:
-    value = re.sub(r"<br\s*/?>", r"\\N", value, flags=re.I)
+    value = re.sub(r"<br\s*/?>", r"\N", value, flags=re.I)
     value = re.sub(r"</?(?:i|b|u)>", "", value, flags=re.I)
     value = re.sub(r"<[^>]+>", "", value)
-    value = value.replace("{", r"\\{").replace("}", r"\\}")
-    return value.replace("\n", r"\\N").strip()
+    value = value.replace("{", r"\{").replace("}", r"\}")
+    return value.replace("\n", r"\N").strip()
 
 def convert(srt_text: str, width: int = 1080, height: int = 1920,
             fade_ms: int = 90) -> str:
