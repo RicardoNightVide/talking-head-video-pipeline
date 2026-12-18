@@ -68,6 +68,7 @@ REQUIRED_FILES = [
     "scripts/visual_director/setup_vision_env.py",
     "scripts/visual_director/render_visual_timeline.py",
     "scripts/visual_director/smoke_test_render.py",
+    "scripts/visual_director/apply_subject_analysis.py",
     "v6/references/subject-detection-runtime.md",
     "scripts/visual_director/validate_shot_plan.py",
     "scripts/visual_director/validate_knowledge_scene.py",
@@ -271,6 +272,8 @@ def main():
     checks.append(check_integration_contract())
     renderer_help = subprocess.run([sys.executable, os.path.join(SCRIPTS, "visual_director", "render_visual_timeline.py"), "--help"], capture_output=True, text=True)
     checks.append(_result("v6_renderer_cli", renderer_help.returncode == 0, "V6 六态合成器 CLI / imports 可启动" if renderer_help.returncode == 0 else "V6 六态合成器无法启动", None if renderer_help.returncode == 0 else (renderer_help.stdout + renderer_help.stderr)[-1000:]))
+    subject_help = subprocess.run([sys.executable, os.path.join(SCRIPTS, "visual_director", "apply_subject_analysis.py"), "--help"], capture_output=True, text=True)
+    checks.append(_result("v6_subject_handoff_cli", subject_help.returncode == 0, "人物检测结果交接 CLI 可启动" if subject_help.returncode == 0 else "人物检测结果交接 CLI 无法启动", None if subject_help.returncode == 0 else (subject_help.stdout + subject_help.stderr)[-1000:]))
     env_report = {}
     if not args.skip_env:
         env_check, env_report = check_env(args.require_ready)
