@@ -24,6 +24,9 @@ BACKUP_ROOT="$HOME/.workbuddy/skill-backups"
 DRY_RUN=0
 SRC_ARG=""
 
+say() { printf '%s\n' "$*"; }
+die() { printf '✗ %s\n' "$*" >&2; exit 1; }
+
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=1 ;;
@@ -41,9 +44,6 @@ if [ "$HOST_MODE" = "doubao" ]; then
   SKILLS_DIR="${DOUBAO_SKILLS_DIR:-$HOME/Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace/.user_skills}"
   TARGET="$SKILLS_DIR/$NAME"
 fi
-
-say() { printf '%s\n' "$*"; }
-die() { printf '✗ %s\n' "$*" >&2; exit 1; }
 
 # ---------- 1. 解析来源 ----------
 TMP_DIR=""

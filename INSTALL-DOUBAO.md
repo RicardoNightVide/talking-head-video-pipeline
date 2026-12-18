@@ -3,12 +3,13 @@
 ## 安装
 
 1. 从本仓库 GitHub Actions 最近一次成功的 **Skill self-test** 运行记录中，下载名为 `talking-head-video-pipeline-v6.0.0-dev.10` 的 ZIP Artifact。
-2. 解压后，将其中的 `talking-head-video-pipeline` 文件夹整体放入豆包 Desktop 的 Skill 目录：
+2. 解压 ZIP，得到 `talking-head-video-pipeline` 文件夹。
+3. 打开终端，进入解压出来的文件夹，执行 `bash scripts/install.sh --doubao`。脚本会自动备份同名旧版，再安装到豆包 Desktop Skill 目录：
 
    `~/Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace/.user_skills/talking-head-video-pipeline/`
 
-3. 确认该目录第一层直接包含 `SKILL.md`、`VERSION`、`scripts/`、`references/`、`v6/`。不要把文件夹再套一层同名目录。
-4. 旧版先保留，不要覆盖或删除。若已有同名目录，先改名备份，再放入新版本。
+4. 确认该目录第一层直接包含 `SKILL.md`、`VERSION`、`scripts/`、`references/`、`v6/`。不要把文件夹再套一层同名目录。
+5. 安装脚本会保留旧版备份；不要手动删除备份。
 
 ## 豆包内一次性验收指令
 

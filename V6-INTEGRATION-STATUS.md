@@ -27,7 +27,8 @@
 5. **六态统一合成器**：render_visual_timeline.py 实现 speaker / overlay / split / pip / cover / cutaway；支持图片与视频资产；全屏 takeover 缺素材时停止；主持人运镜按镜头计划执行。
 6. **唯一原声与最终合成**：视觉段使用 FFV1 10-bit 无损中间文件，拼接后从 clean A-roll 只映射一次原声；最后叠加固定底部安全带与可选最终 SRT，再统一进行一次 H.264 有损编码。
 7. **自动最终 QC**：合成器默认调用 qc_gate.py；只有 QC 通过才返回 qc_pass，QC 失败则阻止成功退出。
-8. **回归测试**：GitHub Actions 执行 16 秒、270×480、30fps 合成视频，逐一覆盖六种画面状态；同时验证人物检测成功交接与失败 fail-closed。\n9. **品牌动态字幕**：新增 SRT→ASS 转换，白色粗体、半透明 #004da2 品牌蓝底、逐条约 90ms 淡入淡出、11% 底部安全边距；字幕作为最后一道视频滤镜叠加，原始 SRT 不改写。\n10. **Skill 调用证据报告器**：新增 skill_integration_report.py 与操作手册；虚报 invoked 会被拒绝，FULL 必须有 erduo 五阶段各自独立的真实证据文件和 Wallstreet 每镜完整调度字段。
+8. **回归测试**：GitHub Actions 执行 16 秒、270×480、30fps 合成视频，逐一覆盖六种画面状态；同时验证人物检测成功交接与失败 fail-closed。
+9. **品牌动态字幕**：新增 SRT→ASS 转换，白色粗体、半透明 #004da2 品牌蓝底、逐条约 90ms 淡入淡出、11% 底部安全边距；字幕作为最后一道视频滤镜叠加，原始 SRT 不改写。\n10. **Skill 调用证据报告器**：新增 skill_integration_report.py 与操作手册；虚报 invoked 会被拒绝，FULL 必须有 erduo 五阶段各自独立的真实证据文件和 Wallstreet 每镜完整调度字段。
 
 ## 已通过的自动化验收
 
@@ -49,7 +50,7 @@
 - **外部 Skill 宿主闭环**：报告器与调用记录规则已实现；erduo 独立 Director / Creator / Reviewer、Wallstreet 逐镜调度、Vibe-Knowledge 真实资产生成、video-use helper 在豆包桌面端的实际调用仍需核验；不得伪称已调用。
 - **字幕动效实机验收**：代码已迁入并通过 Ubuntu + FFmpeg/libass 的六态合成回归，render-report 会记录样式与 cue 数；仍需在用户 Intel Mac 的 FFmpeg/libass 环境确认字体回退、中文字形和最终视觉效果。
 - **真实端到端回归**：尚未用用户提供的 Intel Mac / 豆包环境，对 40–50 秒真实素材完成 Stage A → Stage B → 六态合成 → 原声/字幕 → 最终 QC。
-- 尚未发布 release、生成最终安装 ZIP、合并 main。
+- 本分支已配置 GitHub Actions 自动构建并上传豆包安装 ZIP；待当前提交的工作流成功后即可下载。尚未创建正式 Release，也未合并 main。
 
 ## 最终验收标准
 
