@@ -188,7 +188,7 @@ def main() -> int:
     W,H=map(int,plan["project"]["canvas"])
     if (W,H)!=(meta["width"],meta["height"]): raise SystemExit(f"Canvas {W}x{H} must match source {meta['width']}x{meta['height']} for this renderer")
     out.parent.mkdir(parents=True,exist_ok=True)
-    report={"status":"running","source":str(source),"plan":str(plan_path),"output":str(out),"shots":[],"audio_source":str(source),"audio_mapped_once":False,"subtitles":None,"plan_warnings":validation_warnings}
+    report={"status":"running","source":str(source),"plan":str(plan_path),"output":str(out),"shots":[],"audio_source":str(source),"audio_mapped_once":False,"subtitles":None,"subtitle_render":None,"plan_warnings":validation_warnings}
     with tempfile.TemporaryDirectory(prefix="v6-visual-") as td:
         td=Path(td); segs=[]
         for i,shot in enumerate(shots):
@@ -207,9 +207,15 @@ def main() -> int:
             # Preserve the legacy brand treatment: white bold Chinese text on a
             # semi-transparent company-blue backing, with a subtle cue fade.
             ass_path=td/"final-subtitles.ass"
-            ass_path.write_text(srt_to_ass(srt.read_text(encoding="utf-8-sig"),W,H,90),encoding="utf-8")
-            if "[Events]" not in ass_path.read_text(encoding="utf-8"):
+            ass_content=srt_to_ass(srt.read_text(encoding="utf-8-sig"),W,H,90)
+            ass_path.write_text(ass_content,encoding="utf-8")
+            cue_count=ass_content.count("Dialogue: ")
+            if cue_count == 0 or "[Events]" not in ass_content:
                 raise SystemExit("SRT contains no valid subtitle cues")
+            report["subtitle_render"]={"format":"ASS","cue_count":cue_count,
+                "font":"Noto Sans CJK SC","text_color":"#FFFFFF",
+                "backing_color":"#004DA2","backing_opacity":0.53,
+                "cue_fade_ms":90,"bottom_margin_percent":11}
             vf += f",ass=filename='{esc_filter_path(ass_path)}'"
         mux_cmd=[ffmpeg,"-y","-i",str(visual),"-i",str(source),"-map","0:v:0","-map","1:a:0?","-vf",vf,"-c:v","libx264","-preset",args.preset,"-crf",str(args.crf),"-pix_fmt","yuv420p","-r",str(args.fps),"-c:a","aac","-b:a","192k","-ar","48000","-ac","2","-t",f"{expected:.6f}","-shortest","-movflags","+faststart",str(out)]
         run(mux_cmd)
