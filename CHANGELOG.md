@@ -1,3 +1,11 @@
+## 6.0.0-dev.1 — 2026-12-18
+
+- 以 archive/pre-rebuild-main-20261217（v4.2.0）为完整生产基线，保留阶段 A / B、Whisper、EDL、SRT、B-roll 路由、音频、HyperFrames 降级渲染与 QC。
+- 将 V6 Alpha2 视觉导演代码迁入 scripts/visual_director/，规格、Schema、样例与纸片动画模板迁入 v6/。
+- 新增统一 FFmpeg / FFprobe 解析器：支持 VIDEO_PIPELINE_HOME、VIDEO_PIPELINE_FFMPEG、VIDEO_PIPELINE_FFPROBE、旧 pipeline 默认 bin、已知 WorkBuddy 离线目录与 PATH；不要求修改 shell 配置。
+- 修复 V6 运镜执行、冒烟测试、审片抽帧脚本只依赖 PATH 的问题。
+- 当前仍是集成开发版：六态全片统一合成、真实干净 A-roll 人物检测、豆包端端到端渲染与最终 QC 尚未验收，不宣称完整版。
+
 ## 4.2.0 — 2026-12-06
 
 - 明确 erduo-broll-loop-engineering 为唯一 B-roll 创作主引擎；旧的 legacy/read-only stage 不再作为绕开父 Skill 的理由。
