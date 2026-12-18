@@ -7,8 +7,16 @@
   "learner_takeaway": "先让任务出现一个明确的入口，再逐步推进",
   "factual_status": "illustrative",
   "canvas": [540, 960],
-  "background": {"color": "#eef4fc", "opacity": 1.0},
-  "caption_safe_zone": {"x": 0.04, "y": 0.8, "w": 0.92, "h": 0.17},
+  "background": {
+    "color": "#eef4fc",
+    "opacity": 1.0
+  },
+  "caption_safe_zone": {
+    "x": 0.04,
+    "y": 0.8,
+    "w": 0.92,
+    "h": 0.17
+  },
   "components": [
     {"id": "title", "role": "title", "text": "原理示意 · 为什么把任务拆小，更容易开始？", "box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.12}, "layer": 1, "motion_capable": true},
     {"id": "whole-task", "role": "object", "text": "完成一整套作业", "box": {"x": 0.16, "y": 0.29, "w": 0.68, "h": 0.12}, "layer": 2, "motion_capable": true},
