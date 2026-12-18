@@ -37,7 +37,8 @@ REPOS = ROOT / "repos"
 ERDUO_REPO = REPOS / "erduo"
 SKILLS = HOME / ".workbuddy" / "skills"
 AGENT_SKILLS = HOME / ".agents" / "skills"
-EXTRA_SKILL_ROOTS = [HOME / ".claude" / "skills", HOME / ".codex" / "skills"]
+DOUBAO_SKILLS = HOME / "Library" / "Application Support" / "Doubao" / "Default" / ".doubao" / "agent_mode" / "workspace" / ".user_skills" if SYSTEM == "darwin" else HOME / ".doubao" / "agent_mode" / "workspace" / ".user_skills"
+EXTRA_SKILL_ROOTS = [HOME / ".claude" / "skills", HOME / ".codex" / "skills", DOUBAO_SKILLS]
 
 if SYSTEM == "darwin":
     ERDUO_APP = HOME / "Library" / "Application Support" / "erduo-hyperframes-broll"
