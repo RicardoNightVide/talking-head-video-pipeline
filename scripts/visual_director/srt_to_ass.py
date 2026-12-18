@@ -66,7 +66,7 @@ PlayResY: {height}
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: V6Brand,Noto Sans CJK SC,{max(28,round(height*0.030))},&H00FFFFFF,&H00FFFFFF,&H00A24D00,&H88A24D00,-1,0,0,0,100,100,0,0,3,0,0,2,{round(width*0.07)},{round(width*0.07)},{round(height*0.11)},1
+Style: V6Brand,Noto Sans CJK SC,{max(28,round(height*0.030))},&H00FFFFFF,&H00FFFFFF,&H00A24D00,&H77A24D00,-1,0,0,0,100,100,0,0,3,0,0,2,{round(width*0.07)},{round(width*0.07)},{round(height*0.11)},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

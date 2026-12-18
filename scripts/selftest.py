@@ -258,7 +258,7 @@ def check_v6_subtitles():
             "cue_count": ass.count("Dialogue: ") == 2,
             "fade": r"\fad(" in ass,
             "line_break": r"\N" in ass,
-            "brand_blue": "&H88A24D00" in ass,
+            "brand_blue": "&H77A24D00" in ass,
         }
         # MarginV is derived from canvas height and must equal 211 (11% rounded).
         checks["safe_margin"] = "211,1" in ass.split("[Events]")[0]
