@@ -289,7 +289,13 @@ def main():
         if html_ok:
             generated = open(html_out, encoding="utf-8").read()
             html_ok = 'data-composition-id=' in generated and 'gsap.timeline' in generated and 'window.__timelines' in generated and '先让任务出现一个明确的入口' in generated
-        checks.append(_result("v6_knowledge_html", html_ok, "V6 知识场景 JSON 可生成 GSAP composition HTML" if html_ok else "V6 知识场景 HTML 生成失败", None if html_ok else (html_run.stdout + html_run.stderr)[-1200:]))
+            preflight = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "preflight_composition.py"), "--files", html_out, "--mode", "final", "--expected-duration", "8", "--check-continuity", "--json"], capture_output=True, text=True)
+            try:
+                preflight_ok = preflight.returncode == 0 and json.loads(preflight.stdout).get("status") == "pass"
+            except Exception:
+                preflight_ok = False
+            html_ok = html_ok and preflight_ok
+        checks.append(_result("v6_knowledge_html", html_ok, "V6 知识场景 JSON 可生成并通过 composition preflight" if html_ok else "V6 知识场景 HTML 生成或 preflight 失败", None if html_ok else (html_run.stdout + html_run.stderr + preflight.stdout + preflight.stderr)[-1600:]))
     env_report = {}
     if not args.skip_env:
         env_check, env_report = check_env(args.require_ready)
