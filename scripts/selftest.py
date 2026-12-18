@@ -289,7 +289,7 @@ def main():
         if html_ok:
             generated = open(html_out, encoding="utf-8").read()
             html_ok = 'data-composition-id=' in generated and 'gsap.timeline' in generated and 'window.__timelines' in generated and '先让任务出现一个明确的入口' in generated
-            preflight = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "preflight_composition.py"), "--files", html_out, "--mode", "final", "--expected-duration", "8", "--check-continuity", "--json"], capture_output=True, text=True)
+            preflight = subprocess.run([sys.executable, os.path.join(SKILL_DIR, "scripts", "preflight_composition.py"), "--files", html_out, "--mode", "final", "--expected-duration", "8", "--check-continuity", "--json"], capture_output=True, text=True)
             try:
                 preflight_ok = preflight.returncode == 0 and json.loads(preflight.stdout).get("status") == "pass"
             except Exception:
