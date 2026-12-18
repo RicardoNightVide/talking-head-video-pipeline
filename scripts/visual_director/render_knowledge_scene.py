@@ -162,6 +162,15 @@ def find_gsap(runtime:Path,skill_roots:list[str])->Path|None:
             candidates.append(base/name/"node_modules"/"gsap"/"dist"/"gsap.min.js")
     for p in candidates:
         if p.is_file(): return p
+    for root in skill_roots:
+        for name in ("hyperframes-animation","hyperframes-creative","hyperframes"):
+            base=Path(root).expanduser()/name
+            if base.is_dir():
+                try:
+                    for candidate in base.rglob("gsap.min.js"):
+                        if candidate.is_file(): return candidate
+                except OSError:
+                    pass
     return None
 
 def render(scene:dict,duration:float,out:Path,fps:int,crf:int)->dict:
