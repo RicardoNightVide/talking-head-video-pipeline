@@ -16,5 +16,12 @@ jobs:
           python-version: "3.11"
       - name: Run offline package self-test
         run: python scripts/selftest.py --skip-env
+      - name: Install FFmpeg and pixel-QC dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install pillow
+      - name: Run synthetic V6 six-state render and final QC
+        run: python scripts/visual_director/smoke_test_render.py
       - name: Validate bundled director-plan example
         run: python scripts/validate_director_plan.py examples/director-plan.example.json --json
