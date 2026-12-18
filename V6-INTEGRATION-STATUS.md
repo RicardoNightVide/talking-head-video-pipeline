@@ -1,54 +1,64 @@
 # V6.0 集成状态与验收边界
 
-当前分支以 `archive/pre-rebuild-main-20261217` 的 v4.2.0 为生产基线。原则是增量升级，不重写、不删除旧链路。
+更新时间：2026-12-18  
+当前开发版本：6.0.0-dev.3  
+开发分支：v6.0.0-full-production  
+生产基线：archive/pre-rebuild-main-20261217（v4.2.0）
+
+本分支始终以 v4.2.0 完整生产链路为基础增量开发。没有修改 main，也没有合并或覆盖归档生产基线。
 
 ## 已保留的原生产能力
 
-以下文件直接继承自 v4.2.0 基线，未由 V6 Alpha2 替换：
+以下生产核心直接继承自 v4.2.0，SHA 校验确认未被本轮 V6 改写：
 
-- 阶段 A：auto-editor 静音粗剪、faster-whisper 本地转写、保守去口误/重复表达、VAD 分段、EDL 渲染、SRT/逐字稿生成。
+- 阶段 A：auto-editor 静音粗剪、本地 faster-whisper 转写、保守语义删减/EDL、SRT / 逐字稿生成。
 - 阶段 B：erduo B-roll 主引擎调用契约、Wallstreet 镜头调度、Vibe-Knowledge 视觉资产路由、video-use 时间线辅助。
-- HyperFrames 降级渲染流程、composition preflight、原声/字幕合成规则。
+- HyperFrames 降级渲染、composition preflight、原声/字幕合成规则。
 - qc_gate：规格、解码、黑段、静音、响度、时长、抽帧与底部一致性质检。
 
-注意：erduo / Wallstreet / Vibe-Knowledge / video-use 是外部 Skill，仓库保留调用契约，不把“文档存在”误报成这些外部 Skill 已安装或成功调用。
+外部 Skill 的安装与调用仍必须以当前宿主的真实执行记录为准；仓库文档不代表外部 Skill 已安装或成功调用。
 
-## 已迁入的 V6 模块
+## 已完成的 V6 开发工作
 
-- 六状态导演计划门禁：speaker / overlay / split / pip / cover / cutaway。
-- 人物区域保护分析（可选 OpenCV；依赖缺失时 fail-closed）。
-- FFmpeg zoompan 数字运镜执行器及执行收据。
-- 知识画面结构门禁、纸片动画 HTML 样板、镜头入口/中段/退场抽帧审片。
-- V6 模块位于 `scripts/visual_director/`；样例、Schema、导演规则与模板位于 `v6/`。
+1. **FFmpeg / FFprobe 解析器**：显式参数、环境变量、VIDEO_PIPELINE_HOME、已知 WorkBuddy 离线目录与 PATH 多级解析；不要求修改 shell 配置。
+2. **独立 OpenCV 环境引导**：setup_vision_env.py 在独立 vision-venv 安装 NumPy / opencv-python-headless，并验证 cv2 导入、Haar XML 存在且可加载。
+3. **人物区域安全交接**：analyze_subject.py 成功结果显式返回 status=pass；apply_subject_analysis.py 校验源文件、时长、画布，将区域写入 shot-plan；检测失败则清空区域并 fail-closed。
+4. **六态统一合成器**：render_visual_timeline.py 实现 speaker / overlay / split / pip / cover / cutaway；支持图片与视频资产；全屏 takeover 缺素材时停止；主持人运镜按镜头计划执行。
+5. **唯一原声与最终合成**：视觉段先渲染拼接，再从 clean A-roll 只映射一次原声；最后叠加固定底部安全带与可选最终 SRT。
+6. **自动最终 QC**：合成器默认调用 qc_gate.py；只有 QC 通过才返回 qc_pass，QC 失败则阻止成功退出。
+7. **回归测试**：GitHub Actions 执行 16 秒、270×480、30fps 合成视频，逐一覆盖六种画面状态；同时验证人物检测成功交接与失败 fail-closed。
 
-## 本轮已修复的本机调用根因
+## 已通过的自动化验收
 
-V6 Alpha2 原有三个脚本只调用 `shutil.which()`，而豆包 Agent 的 PATH 不包含本机离线 FFmpeg 目录。
+最新已通过的六态合成工作流：
 
-新增 `scripts/visual_director/media_tool_resolver.py`，解析顺序：
+- 8 个连续镜头，覆盖 speaker / overlay / split / pip / cover / cutaway。
+- 生成 16 秒竖屏测试片，输出 270×480、30fps。
+- clean A-roll 音轨只映射一次。
+- QC：0 errors、0 warnings。
+- 另验证 OpenCV 分析失败时人物区域清空，以及成功分析时区域正确写入 shot-plan。
 
-1. CLI 显式参数；
-2. `VIDEO_PIPELINE_FFMPEG` / `VIDEO_PIPELINE_FFPROBE` 环境变量；
-3. `VIDEO_PIPELINE_HOME/bin`，默认 `~/.workbuddy/video-pipeline/bin`；
-4. 用户验收报告中已存在的 `~/WorkBuddy/2026-12-01-14-33-38/neuron-video/bin`；
-5. `/usr/local/bin`、`/opt/homebrew/bin`；
-6. 当前 PATH。
-
-因此不需要改动 .zshrc / .bash_profile，也不需要重复安装机器上已有的 FFmpeg。执行器会把解析出的绝对路径传递给下游子进程。
+这证明当前合成器在 GitHub Ubuntu + FFmpeg 环境下能完成六态媒体合成、音轨回贴和 QC。**这不是用户 Intel Mac 的实机验收，也不是 1080×1920 真实口播片验收。**
 
 ## 尚未完成 / 不得宣称完成
 
-- 六种状态统一时间轴渲染器（目前 V6 运镜脚本只输出无声 A-roll 中间片）。
-- B-roll 自动检索/下载/授权记录与最终镜头合成；原有 erduo 路由仍需在豆包宿主中实测调用能力。
-- OpenCV 在豆包 Python 3.14.7 环境的安装与真人干净 A-roll 检测。
-- V6 知识画面/纸片动画在实际 HyperFrames 0.7.104 环境中的渲染。
-- 字幕、唯一原声、全部视觉状态、B-roll 与音轨最终装配后的端到端 QC。
-- 用户 Intel Mac + 豆包宿主的完整 40–50 秒真实成片验收。
+- **真实 OpenCV 安装**：尚未在用户 Intel Mac 的 Python 3.13 WorkBuddy venv 上实际安装并运行；setup 脚本与 CI 交接测试通过不等于用户主机检测成功。
+- **知识场景动态生成**：当前有 knowledge-scene Schema 与纸片动画 HTML 样板；尚未完成从任意 knowledge-scene.json 自动生成完整 HTML composition 的通用生成器。
+- **知识动画真实渲染**：HTML / JSON 场景必须先由当前宿主实际可用的 erduo / HyperFrames 创作渲染链输出 MP4/PNG；当前六态合成器不直接渲染 HTML。
+- **外部 Skill 宿主闭环**：erduo 独立 Director / Creator / Reviewer、Wallstreet 逐镜调度、Vibe-Knowledge 真实资产生成、video-use helper 在豆包桌面端的实际调用仍需核验；不得伪称已调用。
+- **字幕动效**：当前合成器支持最终 SRT 烧录，但尚未把原有动态字幕样式完整迁入六态统一合成链。
+- **真实端到端回归**：尚未用用户提供的 Intel Mac / 豆包环境，对 40–50 秒真实素材完成 Stage A → Stage B → 六态合成 → 原声/字幕 → 最终 QC。
+- 尚未发布 release、生成最终安装 ZIP、合并 main。
 
-## 验收原则
+## 最终验收标准
 
-- 不以计划 JSON 通过代替渲染通过。
-- 不以无声中间片代替最终 MP4。
-- 不以合成测试图代替真人口播审片。
-- 不以外部 Skill 已安装代替实际调用。
-- 最终验收必须输入一段原片，输出一条完整 MP4、SRT、EDL、镜头计划、模块调用报告、关键帧审片图与 QC JSON；原始素材只读。
+必须在用户指定的单一宿主软件内，使用真实 9:16 HEVC 口播素材完成：
+
+1. 原片只读备份；Stage A 输出 clean A-roll、EDL、SRT、逐字稿。
+2. 人物检测结果真实可用；失败时 overlay / split 自动 fail-closed。
+3. erduo / Wallstreet / Vibe / video-use 按职责真实调用并写入 skill-integration-report.json。
+4. 六种画面状态至少在适用镜头中真实落画；知识动画和 B-roll 必须是实际媒体资产，不得只交 JSON 或 HTML。
+5. 最终视频只回贴一次原声，字幕与画面时间轴一致。
+6. qc_gate 通过，关键帧联系表经视觉复核，交付 MP4、SRT、EDL、镜头计划、资产来源、集成报告和 QC JSON。
+
+在上述验收完成前，6.0.0-dev.3 只作为独立开发分支，不替换原生产版本。
