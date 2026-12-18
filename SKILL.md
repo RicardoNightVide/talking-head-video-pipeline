@@ -18,7 +18,7 @@ V6 视觉导演模块位于原有阶段 A 之后、阶段 B 镜头创作/渲染�
 
 **OpenCV 规则：** 人物检测依赖未就绪或检测不可靠时 fail-closed：关闭 overlay / 人物避让依赖的浮层，不得假装检测通过；不影响原有粗剪、字幕、B-roll 和基础渲染链路。
 
-人物检测环境必须独立于豆包 Python 沙箱和 Docling/MCP 环境。首次部署时运行 `python3 scripts/visual_director/setup_vision_env.py`，在 `~/.workbuddy/video-pipeline/vision-venv` 建立隔离环境，并验证 NumPy、cv2、`haarcascade_frontalface_alt2.xml` 文件存在且可加载。只有验证 JSON 返回 `status=pass` 且 `cascade_loadable=true`，才允许调用该环境执行 `analyze_subject.py`；调用时必须使用 `~/.workbuddy/video-pipeline/vision-venv/bin/python`。详细流程见 `v6/references/subject-detection-runtime.md`。不得复用 Docling 的 cv2，也不得把 pip 安装成功当作检测器可用。
+人物检测环境必须独立于豆包 Python 沙箱和 Docling/MCP 环境。首次部署时运行 `python3 scripts/visual_director/setup_vision_env.py`，在 `~/.workbuddy/video-pipeline/vision-venv` 建立隔离环境，并验证 NumPy、cv2、`haarcascade_frontalface_alt2.xml` 文件存在且可加载。只有验证 JSON 返回 `status=pass` 且 `cascade_loadable=true`，才允许调用该环境执行 `analyze_subject.py`；调用时必须使用 `~/.workbuddy/video-pipeline/vision-venv/bin/python`。检测完成后，必须运行 `scripts/visual_director/apply_subject_analysis.py`，将检测结果按源文件、时长、画布校验后写入 shot-plan；失败时清空人物区域并 fail-closed，不得自行补画坐标。详细流程见 `v6/references/subject-detection-runtime.md`。不得复用 Docling 的 cv2，也不得把 pip 安装成功当作检测器可用。
 
 **六态统一合成器：** 阶段 A 锁定 clean A-roll、最终时间轴 SRT 与 EDL 后，必须由 erduo / 当前宿主创作链完成镜头资产，再调用 scripts/visual_director/render_visual_timeline.py 统一装配六种 treatment（speaker / overlay / split / pip / cover / cutaway）。该脚本只负责确定性主时间轴合成，不替代 erduo 的视觉创作权。cover/cutaway 缺少真实媒体资产必须停止；其他状态缺素材可安全退回主持人原画并在报告标记。HTML/JSON 知识场景必须先由已安装的创作渲染引擎输出 MP4/PNG，不能把 HTML 文件直接当作视频素材。
 
