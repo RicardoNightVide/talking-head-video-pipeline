@@ -70,7 +70,7 @@ def main() -> int:
                       "confidence":0.95,"max_faces":1}]
             box_overlay=[{"id":"graphic","box":{"x":0.56,"y":0.25,"w":0.34,"h":0.28},"role":"hero"}]
             box_split=[{"id":"right-panel","box":{"x":0.55,"y":0.20,"w":0.40,"h":0.42},"role":"hero"}]
-            box_pip=[{"id":"presenter-bubble","box":{"x":0.05,"y":0.05,"w":0.25,"h":0.15},"role":"hero"}]
+            box_pip=[{"id":"presenter-bubble","box":{"x":0.05,"y":0.05,"w":0.28,"h":0.28},"role":"hero"}]
             none=visual()
             overlay_diagram=visual("diagram","graphic.png",False,"A clear explanatory graphic for the spoken concept","vector","from_speech",0.82)
             diagram=visual("diagram","graphic.png",False,"A clear explanatory graphic for the spoken concept","vector","from_speech",1.0)
