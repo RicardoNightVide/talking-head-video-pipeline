@@ -41,6 +41,8 @@ def build_html(scene:dict,duration:float,fps:int=30)->str:
         raise ValueError("Knowledge scene validation failed: "+" | ".join(errors))
     if duration<=0 or duration>14:
         raise ValueError("duration must be >0 and <=14 seconds")
+    if any(float(e["at"])+0.55>duration+0.001 for e in scene["events"]):
+        raise ValueError("duration is too short for the final knowledge-scene animation beat")
     sid=slug(scene["id"])
     bg=color(scene.get("background",{}).get("color"),"#eef4fc")
     comps=scene["components"]
