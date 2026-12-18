@@ -51,8 +51,8 @@ print(json.dumps({"ok": True, "python": sys.version.split()[0],
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--python", default=sys.executable,
-                    help="Python interpreter used only to create the isolated venv")
+    ap.add_argument("--python", default=None,
+                    help="Python interpreter used only to create the isolated venv; auto-prefers the existing WorkBuddy Python 3.13 venv")
     ap.add_argument("--venv", type=Path,
                     default=Path(os.environ.get("VIDEO_PIPELINE_HOME",
                          str(Path.home() / ".workbuddy" / "video-pipeline"))) / "vision-venv")
@@ -62,10 +62,21 @@ def main() -> int:
     base = Path(args.venv).expanduser()
     py = base / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not args.no_install:
-        if not Path(args.python).expanduser().exists():
+        candidates = [args.python, os.environ.get("VIDEO_PIPELINE_PYTHON"),
+                      str(Path.home() / ".workbuddy" / "video-pipeline" / "venv" / "bin" / "python"),
+                      sys.executable]
+        source_python = next((str(Path(x).expanduser()) for x in candidates
+                              if x and Path(x).expanduser().is_file()), None)
+        if not source_python:
             print(json.dumps({"status":"fail","stage":"interpreter",
-                              "error":f"Python interpreter not found: {args.python}"}, ensure_ascii=False))
+                              "error":"No usable Python interpreter found"}, ensure_ascii=False))
             return 2
+        version = run([source_python, "-c", "import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")"])
+        version_text = version.stdout.strip().splitlines()[-1] if version.returncode == 0 and version.stdout.strip() else "unknown"
+        if version_text == "3.14":
+            print(json.dumps({"status":"warning","stage":"interpreter_selection",
+                              "message":"Using Python 3.14 fallback; OpenCV wheel import and cascade verification are mandatory before use.",
+                              "source_python":source_python}, ensure_ascii=False))
         base.parent.mkdir(parents=True, exist_ok=True)
         if not py.exists():
             venv.EnvBuilder(with_pip=True, clear=False).create(base)
