@@ -269,6 +269,10 @@ def main():
               check_compile(), check_doc_links(), check_templates()]
     plan_test = subprocess.run([sys.executable, os.path.join(SCRIPTS, "validate_director_plan.py"), "--self-test"], capture_output=True, text=True)
     checks.append(_result("director_plan", plan_test.returncode == 0, "导演计划正反例自检通过" if plan_test.returncode == 0 else "导演计划自检失败", None if plan_test.returncode == 0 else (plan_test.stdout + plan_test.stderr)[-500:]))
+    v6_plan_test = subprocess.run([sys.executable, os.path.join(SCRIPTS, "visual_director", "selftest.py")], capture_output=True, text=True)
+    checks.append(_result("v6_shot_plan", v6_plan_test.returncode == 0, "V6 六态导演计划正反例自检通过" if v6_plan_test.returncode == 0 else "V6 六态导演计划自检失败", None if v6_plan_test.returncode == 0 else (v6_plan_test.stdout + v6_plan_test.stderr)[-1000:]))
+    v6_scene_test = subprocess.run([sys.executable, os.path.join(SCRIPTS, "visual_director", "validate_knowledge_scene.py"), os.path.join(SKILL_DIR, "v6", "examples", "knowledge-scene.example.json"), "--json"], capture_output=True, text=True)
+    checks.append(_result("v6_knowledge_scene", v6_scene_test.returncode == 0, "V6 知识场景样例校验通过" if v6_scene_test.returncode == 0 else "V6 知识场景样例校验失败", None if v6_scene_test.returncode == 0 else (v6_scene_test.stdout + v6_scene_test.stderr)[-1000:]))
     checks.append(check_integration_contract())
     renderer_help = subprocess.run([sys.executable, os.path.join(SCRIPTS, "visual_director", "render_visual_timeline.py"), "--help"], capture_output=True, text=True)
     checks.append(_result("v6_renderer_cli", renderer_help.returncode == 0, "V6 六态合成器 CLI / imports 可启动" if renderer_help.returncode == 0 else "V6 六态合成器无法启动", None if renderer_help.returncode == 0 else (renderer_help.stdout + renderer_help.stderr)[-1000:]))
