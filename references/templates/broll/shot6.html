@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=540, height=960" />
+    <title>模板 · 镜头 6 · 全屏概念图解（番茄钟圆盘 / 循环流程）</title>
+    <!--
+      v3.7 新增异构骨架 ①：全屏概念图解
+      适用：口播中被点名的方法论（番茄钟、费曼循环、任何"循环/倒计时/进度"隐喻）
+      与 shot1–5 玻璃拟态家族的差异：无题签胶囊、无竖轴节点、无玻璃卡堆叠；
+      改为全屏浅蓝信息空间 + 大圆盘环形扫掠 + 底部步骤 chips 依次点亮。
+      使用方法：改 data-duration / data-media-start / 音频文件名 / 文案与 cue 时间，
+      然后**必跑 preflight_composition.py 门禁**再渲染（见 SKILL.md Step 0.5）。
+      底部 y78–100% 仍为字幕安全区，字幕是唯一占用元素。
+    -->
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-400.woff2") format("woff2");
+        font-weight: 400; font-display: block;
+      }
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-700.woff2") format("woff2");
+        font-weight: 700; font-display: block;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 540px; height: 960px; overflow: hidden; background: #eef4fc;
+        font-family: "NotoSC", sans-serif;
+      }
+      #root { position: relative; width: 540px; height: 960px; overflow: hidden; }
+      #vp-base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+      /* 全屏浅色信息空间：盖住原画，但不透明度首帧交给 clip 机制 + GSAP */
+      .vp-stage {
+        position: absolute; inset: 0;
+        background: linear-gradient(178deg, #f6faff 0%, #eef4fc 55%, #e3eefb 100%);
+      }
+
+      .vp-title {
+        position: absolute; top: 8.5%; left: 0; right: 0; text-align: center;
+        font-size: 40px; font-weight: 700; color: #003b7d; letter-spacing: 4px;
+      }
+      .vp-subtitle {
+        position: absolute; top: 15%; left: 0; right: 0; text-align: center;
+        font-size: 21px; font-weight: 400; color: #2b74c9; letter-spacing: 2px;
+      }
+
+      /* 大圆盘：SVG 环形进度，GASP 动 stroke-dashoffset（不碰 transform） */
+      .vp-dial { position: absolute; top: 21%; left: 50%; margin-left: -210px; width: 420px; height: 420px; }
+      .vp-dial-track { fill: none; stroke: rgba(0, 77, 162, 0.14); stroke-width: 26; }
+      .vp-dial-arc {
+        fill: none; stroke: #004da2; stroke-width: 26; stroke-linecap: round;
+        stroke-dasharray: 100; stroke-dashoffset: 100;
+        transform: rotate(-90deg); transform-origin: 210px 210px;
+      }
+      .vp-dial-core {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        text-align: center;
+      }
+      .vp-dial-time { font-size: 74px; font-weight: 700; color: #003b7d; letter-spacing: 2px; }
+      .vp-dial-unit { margin-top: 4px; font-size: 19px; font-weight: 400; color: #2b74c9; letter-spacing: 3px; }
+
+      /* 四步循环 chips：横排两行，依次点亮 */
+      .vp-chip {
+        position: absolute; width: 232px; height: 92px;
+        border-radius: 18px; background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(0, 77, 162, 0.22);
+        box-shadow: 0 10px 28px rgba(0, 59, 125, 0.18);
+        display: flex; align-items: center; gap: 12px; padding: 0 16px;
+      }
+      .vp-chip-1 { left: 36px;  top: 596px; }
+      .vp-chip-2 { right: 36px; top: 596px; }
+      .vp-chip-3 { left: 36px;  top: 704px; }
+      .vp-chip-4 { right: 36px; top: 704px; }
+      .vp-chip-num {
+        flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+        background: #004da2; color: #ffffff; font-size: 22px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .vp-chip-text { font-size: 21px; font-weight: 700; color: #102a4c; line-height: 1.25; }
+
+      /* 共享开关（硬性偏好⑤⑥：贯穿全片保留） */
+      .vp-switch {
+        position: absolute; top: 4.8%; right: 6.5%;
+        width: 92px; height: 92px; border-radius: 50%;
+        background: rgba(238, 244, 252, 0.88);
+        border: 1px solid rgba(0, 77, 162, 0.26);
+        box-shadow: 0 14px 36px rgba(0, 59, 125, 0.34), inset 0 1px 0 rgba(255,255,255,0.7);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
+      .vp-switch-dot {
+        width: 26px; height: 26px; border-radius: 50%; background: #004da2;
+        box-shadow: 0 0 0 5px rgba(0, 77, 162, 0.14), 0 6px 14px rgba(0, 59, 125, 0.45);
+      }
+      .vp-switch-label { margin-top: 7px; font-size: 14px; font-weight: 700; color: #003b7d; letter-spacing: 1px; }
+
+      /* 口播字幕：bottom 必须 >=11%（渲染层底部约 9% 有裁切） */
+      .vp-caption {
+        position: absolute !important; left: 4% !important; right: 4% !important; bottom: 11% !important;
+        height: 60px !important; min-height: 60px !important;
+        display: block !important; overflow: visible !important; z-index: 9999 !important;
+        padding: 0 16px !important; line-height: 60px !important; border-radius: 14px !important;
+        background: rgba(0, 41, 86, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 10px 26px rgba(0, 25, 60, 0.35);
+        color: #ffffff;
+        font-size: 24px; font-weight: 700;
+        letter-spacing: 0.5px; text-align: center; white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="shot6" data-start="0" data-width="540" data-height="960" data-duration="8.00" data-fps="15">
+      <video id="vp-base" src="assets/base.mp4" data-start="0" data-duration="8.00" data-track-index="0" data-media-start="21.36" muted playsinline></video>
+      <audio id="vp-audio" src="assets/s6.m4a" data-start="0" data-duration="8.00" data-track-index="10" data-volume="1"></audio>
+
+      <div id="vp-stage6" class="clip vp-stage" data-start="0.20" data-duration="7.80" data-track-index="1"></div>
+      <div id="vp-title6" class="clip vp-title" data-start="0.40" data-duration="7.60" data-track-index="2">番茄钟学习法</div>
+      <div id="vp-subtitle6" class="clip vp-subtitle" data-start="0.60" data-duration="7.40" data-track-index="3">25 分钟 · 一个循环</div>
+
+      <div id="vp-dial6" class="clip vp-dial" data-start="0.70" data-duration="7.30" data-track-index="4">
+        <svg width="420" height="420" viewBox="0 0 420 420">
+          <circle class="vp-dial-track" cx="210" cy="210" r="178" />
+          <circle id="vp-dial-arc" class="vp-dial-arc" cx="210" cy="210" r="178" pathLength="100" />
+        </svg>
+        <div class="vp-dial-core">
+          <div class="vp-dial-time">25:00</div>
+          <div class="vp-dial-unit">专注倒计时</div>
+        </div>
+      </div>
+
+      <div id="vp-chip61" class="clip vp-chip vp-chip-1" data-start="2.20" data-duration="5.80" data-track-index="5">
+        <div class="vp-chip-num">1</div><div class="vp-chip-text">选定一个任务</div>
+      </div>
+      <div id="vp-chip62" class="clip vp-chip vp-chip-2" data-start="3.40" data-duration="4.60" data-track-index="6">
+        <div class="vp-chip-num">2</div><div class="vp-chip-text">专注 25 分钟</div>
+      </div>
+      <div id="vp-chip63" class="clip vp-chip vp-chip-3" data-start="4.60" data-duration="3.40" data-track-index="7">
+        <div class="vp-chip-num">3</div><div class="vp-chip-text">休息 5 分钟</div>
+      </div>
+      <div id="vp-chip64" class="clip vp-chip vp-chip-4" data-start="5.80" data-duration="2.20" data-track-index="8">
+        <div class="vp-chip-num">4</div><div class="vp-chip-text">4 轮后长休息</div>
+      </div>
+
+      <div id="vp-switch6" class="clip vp-switch" data-start="0.55" data-duration="7.45" data-track-index="9">
+        <div class="vp-switch-dot"></div><div class="vp-switch-label">03 / 05</div>
+      </div>
+
+      <!-- 字幕占位：按本项目 SRT cue 换算相对时间后替换 -->
+      <div id="vp-cap-s6-1" class="clip vp-caption" data-start="0.0" data-duration="3.2" data-track-index="20">字幕占位：第一句 cue 文案（替换）</div>
+      <div id="vp-cap-s6-2" class="clip vp-caption" data-start="3.2" data-duration="2.6" data-track-index="21">字幕占位：第二句 cue 文案（替换）</div>
+      <div id="vp-cap-s6-3" class="clip vp-caption" data-start="5.8" data-duration="2.2" data-track-index="22">字幕占位：第三句 cue 文案（替换）</div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#vp-stage6", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.out" }, 0.20);
+      tl.fromTo("#vp-title6", { y: -26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.40);
+      tl.fromTo("#vp-subtitle6", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.60);
+      tl.fromTo("#vp-dial6", { scale: 0.82, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.5)" }, 0.70);
+      tl.fromTo("#vp-switch6", { scale: 0.62, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)" }, 0.55);
+      // 环形扫掠：只动 stroke-dashoffset（pathLength=100），不碰 transform
+      tl.fromTo("#vp-dial-arc",
+        { attr: { "stroke-dashoffset": 100 } },
+        { attr: { "stroke-dashoffset": 0 }, duration: 4.2, ease: "none" }, 0.90);
+      // 四步 chips 依次点亮（与口播讲到的步骤对齐）
+      tl.fromTo("#vp-chip61", { x: -26, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 2.20);
+      tl.fromTo("#vp-chip62", { x: 26, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 3.40);
+      tl.fromTo("#vp-chip63", { x: -26, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 4.60);
+      tl.fromTo("#vp-chip64", { x: 26, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 5.80);
+      // 停稳后统一退场（结尾镜头请按 broll-variety.md 第三节放宽退场，留呼吸感）
+      tl.to(["#vp-title6", "#vp-subtitle6", "#vp-dial6", "#vp-chip61", "#vp-chip62", "#vp-chip63", "#vp-chip64", "#vp-switch6"],
+        { opacity: 0, duration: 0.35, ease: "power2.in" }, 7.55);
+      window.__timelines["shot6"] = tl;
+    </script>
+  </body>
+</html>

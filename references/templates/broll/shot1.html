@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=540, height=960" />
+    <title>试看片 · 镜头 1 · 保留原画（开场钩子）</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-400.woff2") format("woff2");
+        font-weight: 400;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-700.woff2") format("woff2");
+        font-weight: 700;
+        font-display: block;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 540px; height: 960px; overflow: hidden;
+        background: #eef4fc;
+        font-family: "NotoSC", sans-serif;
+      }
+      #root {
+        position: relative; width: 540px; height: 960px; overflow: hidden;
+      }
+      /* 原片全幅保留：零滤镜、零压暗、零调色 */
+      #vp-base {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+        object-fit: cover;
+      }
+      /* 顶部题签胶囊（玻璃拟态） */
+      .vp-tag {
+        position: absolute; top: 5.2%; left: 7%;
+        padding: 13px 24px;
+        border-radius: 999px;
+        background: rgba(238, 244, 252, 0.84);
+        border: 1px solid rgba(0, 77, 162, 0.28);
+        box-shadow: 0 12px 34px rgba(0, 59, 125, 0.30), inset 0 1px 0 rgba(255,255,255,0.65);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: #003b7d;
+        font-size: 25px; font-weight: 700; letter-spacing: 1px;
+        white-space: nowrap;
+      }
+      /* 共享物件：启动开关（贯穿全片，本镜为 1/4 起点） */
+      .vp-switch {
+        position: absolute; top: 5.0%; right: 6.5%;
+        width: 92px; height: 92px;
+        border-radius: 50%;
+        background: rgba(238, 244, 252, 0.86);
+        border: 1px solid rgba(0, 77, 162, 0.26);
+        box-shadow: 0 14px 36px rgba(0, 59, 125, 0.34), inset 0 1px 0 rgba(255,255,255,0.7);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+      }
+      .vp-switch-dot {
+        width: 26px; height: 26px; border-radius: 50%;
+        background: #004da2;
+        box-shadow: 0 0 0 5px rgba(0, 77, 162, 0.14), 0 6px 14px rgba(0, 59, 125, 0.45);
+      }
+      .vp-switch-label {
+        margin-top: 7px; font-size: 14px; font-weight: 700;
+        color: #003b7d; letter-spacing: 1px;
+      }
+      /* 说明：底部 y78–100% 整条留空，不放置任何元素 */
+          /* 口播字幕：底部字幕安全区，白字 + 公司蓝半透明底板
+         实测坑：HyperFrames 渲染层在底部约 9% 处有裁切/覆盖，
+         bottom 必须 >= 11%，否则字幕条会被拦腰截断、白字只剩上半截 */
+      .vp-caption {
+        position: absolute !important; left: 4% !important; right: 4% !important; bottom: 11% !important;
+        height: 60px !important; min-height: 60px !important;
+        display: block !important; overflow: visible !important; z-index: 9999 !important;
+        padding: 0 16px !important; line-height: 60px !important; border-radius: 14px !important;
+        background: rgba(0, 41, 86, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 10px 26px rgba(0, 25, 60, 0.35);
+        color: #ffffff;
+        font-size: 24px; font-weight: 700;
+        letter-spacing: 0.5px; text-align: center; white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="shot1"
+      data-start="0"
+      data-width="540"
+      data-height="960"
+      data-duration="6.38"
+      data-fps="15"
+    >
+      <video
+        id="vp-base"
+        src="assets/base.mp4"
+        data-start="0"
+        data-duration="6.38"
+        data-track-index="0"
+        data-media-start="0"
+        muted
+        playsinline
+      ></video>
+      <audio
+        id="vp-audio"
+        src="assets/s1.m4a"
+        data-start="0"
+        data-duration="6.38"
+        data-track-index="10"
+        data-volume="1"
+      ></audio>
+
+      <div id="vp-tag1" class="clip vp-tag" data-start="0" data-duration="6.38" data-track-index="1">
+        天天写作业，可一问三不知？
+      </div>
+
+      <div id="vp-switch1" class="clip vp-switch" data-start="0" data-duration="6.38" data-track-index="2">
+        <div class="vp-switch-dot"></div>
+        <div class="vp-switch-label">01 / 05</div>
+      </div>
+
+      <div id="vp-cap-s1-1" class="clip vp-caption" data-start="0.0" data-duration="1.28" data-track-index="20">孩子天天写作业</div>
+      <div id="vp-cap-s1-2" class="clip vp-caption" data-start="1.28" data-duration="1.22" data-track-index="21">可一问三不知</div>
+      <div id="vp-cap-s1-3" class="clip vp-caption" data-start="2.5" data-duration="1.46" data-track-index="22">因为他在假学习</div>
+      <div id="vp-cap-s1-4" class="clip vp-caption" data-start="3.96" data-duration="1.38" data-track-index="23">只是机械的抄写</div>
+      <div id="vp-cap-s1-5" class="clip vp-caption" data-start="5.34" data-duration="1.04" data-track-index="24">没有真正记住</div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      // 入场：CSS 不写 transform，初始态全部交给 GSAP 独占，避免 lint 冲突
+      tl.fromTo("#vp-tag1",
+        { y: -22, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.35);
+      tl.fromTo("#vp-switch1",
+        { scale: 0.62, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)" }, 0.55);
+      // 停稳：1.2s 起所有元素保持静止，无 repeat / 无随机
+      // 退场：末尾轻微淡出，不引入新的位移
+      tl.to(["#vp-tag1", "#vp-switch1"],
+        { opacity: 0, duration: 0.35, ease: "power2.in" }, 5.95);
+      window.__timelines["shot1"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=540, height=960" />
+    <title>模板 · 镜头 8 · 关键词大字报（金句 / 关键词轰炸）</title>
+    <!--
+      v3.7 新增异构骨架 ③：关键词大字报
+      适用：金句、关键词轰炸、段落强调、情绪高点
+      与 shot1–5 玻璃拟态家族的差异：无任何卡片/轴/开关以外的容器；
+      信息主体是居中堆叠的巨型关键词逐词弹出 + 彩带式下划线扫掠，
+      视觉密度极低、字即画面。
+      使用方法：改 data-duration / data-media-start / 音频文件名 / 关键词与 cue 时间，
+      然后**必跑 preflight_composition.py 门禁**再渲染。
+    -->
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-400.woff2") format("woff2");
+        font-weight: 400; font-display: block;
+      }
+      @font-face {
+        font-family: "NotoSC";
+        src: url("assets/NotoSansSC-700.woff2") format("woff2");
+        font-weight: 700; font-display: block;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 540px; height: 960px; overflow: hidden; background: #eef4fc;
+        font-family: "NotoSC", sans-serif;
+      }
+      #root { position: relative; width: 540px; height: 960px; overflow: hidden; }
+      #vp-base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+      /* 半透明浅色纱幕：压住原画杂讯但保留人物轮廓隐约可见（不用黑底） */
+      .vp-veil {
+        position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(238, 244, 252, 0.62) 0%, rgba(238, 244, 252, 0.86) 60%, rgba(227, 238, 251, 0.94) 100%);
+      }
+
+      .vp-kw {
+        position: absolute; left: 0; right: 0; text-align: center;
+        font-weight: 700; color: #003b7d; letter-spacing: 6px; line-height: 1;
+        white-space: nowrap;
+      }
+      .vp-kw-1 { top: 200px; font-size: 96px; }
+      .vp-kw-2 { top: 330px; font-size: 76px; color: #2b74c9; }
+      .vp-kw-3 { top: 442px; font-size: 76px; }
+      .vp-kw-4 { top: 554px; font-size: 96px; color: #004da2; }
+
+      /* 下划线扫掠条：宽度由 GSAP 控制（CSS 不写 width/transform 初值之外的动画属性冲突） */
+      .vp-underline {
+        position: absolute; height: 12px; border-radius: 6px;
+        background: #004da2; opacity: 0.85;
+        left: 96px; width: 348px;
+      }
+      .vp-ul-1 { top: 312px; }
+      .vp-ul-2 { top: 664px; }
+      .vp-underline-fill { width: 0; }
+
+      .vp-kicker {
+        position: absolute; top: 8.0%; left: 0; right: 0; text-align: center;
+        font-size: 22px; font-weight: 400; color: #2b74c9; letter-spacing: 6px;
+      }
+
+      /* 共享开关（硬性偏好⑤⑥：贯穿全片保留） */
+      .vp-switch {
+        position: absolute; top: 4.8%; right: 6.5%;
+        width: 92px; height: 92px; border-radius: 50%;
+        background: rgba(238, 244, 252, 0.88);
+        border: 1px solid rgba(0, 77, 162, 0.26);
+        box-shadow: 0 14px 36px rgba(0, 59, 125, 0.34), inset 0 1px 0 rgba(255,255,255,0.7);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
+      .vp-switch-dot {
+        width: 26px; height: 26px; border-radius: 50%; background: #004da2;
+        box-shadow: 0 0 0 5px rgba(0, 77, 162, 0.14), 0 6px 14px rgba(0, 59, 125, 0.45);
+      }
+      .vp-switch-label { margin-top: 7px; font-size: 14px; font-weight: 700; color: #003b7d; letter-spacing: 1px; }
+
+      /* 口播字幕：bottom 必须 >=11% */
+      .vp-caption {
+        position: absolute !important; left: 4% !important; right: 4% !important; bottom: 11% !important;
+        height: 60px !important; min-height: 60px !important;
+        display: block !important; overflow: visible !important; z-index: 9999 !important;
+        padding: 0 16px !important; line-height: 60px !important; border-radius: 14px !important;
+        background: rgba(0, 41, 86, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 10px 26px rgba(0, 25, 60, 0.35);
+        color: #ffffff;
+        font-size: 24px; font-weight: 700;
+        letter-spacing: 0.5px; text-align: center; white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="shot8" data-start="0" data-width="540" data-height="960" data-duration="6.80" data-fps="15">
+      <video id="vp-base" src="assets/base.mp4" data-start="0" data-duration="6.80" data-track-index="0" data-media-start="35.70" muted playsinline></video>
+      <audio id="vp-audio" src="assets/s8.m4a" data-start="0" data-duration="6.80" data-track-index="10" data-volume="1"></audio>
+
+      <div id="vp-veil8" class="clip vp-veil" data-start="0.15" data-duration="6.65" data-track-index="1"></div>
+      <div id="vp-kicker8" class="clip vp-kicker" data-start="0.35" data-duration="6.45" data-track-index="2">记 住 这 四 个 词</div>
+
+      <div id="vp-kw81" class="clip vp-kw vp-kw-1" data-start="0.70" data-duration="6.10" data-track-index="3">输出</div>
+      <div id="vp-kw82" class="clip vp-kw vp-kw-2" data-start="1.90" data-duration="4.90" data-track-index="4">教别人</div>
+      <div id="vp-kw83" class="clip vp-kw vp-kw-3" data-start="3.10" data-duration="3.70" data-track-index="5">发现漏洞</div>
+      <div id="vp-kw84" class="clip vp-kw vp-kw-4" data-start="4.30" data-duration="2.50" data-track-index="6">回炉重学</div>
+
+      <div id="vp-ul81" class="clip vp-underline vp-ul-1 vp-underline-fill" data-start="2.10" data-duration="4.70" data-track-index="7"></div>
+      <div id="vp-ul82" class="clip vp-underline vp-ul-2 vp-underline-fill" data-start="4.50" data-duration="2.30" data-track-index="8"></div>
+
+      <div id="vp-switch8" class="clip vp-switch" data-start="0.55" data-duration="6.25" data-track-index="9">
+        <div class="vp-switch-dot"></div><div class="vp-switch-label">05 / 05</div>
+      </div>
+
+      <!-- 字幕占位：按本项目 SRT cue 换算相对时间后替换 -->
+      <div id="vp-cap-s8-1" class="clip vp-caption" data-start="0.0" data-duration="2.6" data-track-index="20">字幕占位：第一句 cue 文案（替换）</div>
+      <div id="vp-cap-s8-2" class="clip vp-caption" data-start="2.6" data-duration="2.2" data-track-index="21">字幕占位：第二句 cue 文案（替换）</div>
+      <div id="vp-cap-s8-3" class="clip vp-caption" data-start="4.8" data-duration="2.0" data-track-index="22">字幕占位：第三句 cue 文案（替换）</div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#vp-veil8", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out" }, 0.15);
+      tl.fromTo("#vp-kicker8", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.35);
+      tl.fromTo("#vp-switch8", { scale: 0.62, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)" }, 0.55);
+      // 关键词逐词弹出：字即画面，节奏与口播重音对齐
+      tl.fromTo("#vp-kw81", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.9)" }, 0.70);
+      tl.fromTo("#vp-kw82", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.9)" }, 1.90);
+      tl.fromTo("#vp-kw83", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.9)" }, 3.10);
+      tl.fromTo("#vp-kw84", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(2)" }, 4.30);
+      // 下划线扫掠：GSAP 独占 width
+      tl.fromTo("#vp-ul81", { width: 0, opacity: 0 }, { width: 348, opacity: 0.85, duration: 0.45, ease: "power2.out" }, 2.10);
+      tl.fromTo("#vp-ul82", { width: 0, opacity: 0 }, { width: 348, opacity: 0.85, duration: 0.45, ease: "power2.out" }, 4.50);
+      // 结尾镜头：按 broll-variety.md 第三节放宽退场——最后关键词多停留，退场更晚更缓
+      tl.to(["#vp-kicker8", "#vp-kw81", "#vp-kw82", "#vp-kw83", "#vp-ul81"],
+        { opacity: 0, duration: 0.3, ease: "power2.in" }, 6.20);
+      tl.to(["#vp-kw84", "#vp-ul82", "#vp-switch8"],
+        { opacity: 0, duration: 0.4, ease: "power1.in" }, 6.40);
+      window.__timelines["shot8"] = tl;
+    </script>
+  </body>
+</html>
